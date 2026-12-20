@@ -2,6 +2,8 @@
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light"><meta name="theme-color" content="#14532d"><link rel="icon" href="data:,">
 <title>Inventaris Sampel dan Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f3efe3;color:#1c2a1e;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 button,input,select,textarea{font:inherit;min-height:40px}button{cursor:pointer}
@@ -53,7 +55,7 @@ table{display:block;overflow-x:auto;white-space:nowrap}}
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <script>
-var VERSION="1.0.0";document.getElementById('ver').textContent=VERSION;
+var VERSION="1.1.0";document.getElementById('ver').textContent=VERSION;
 var KEY="inventaris-sampel-lab-v1";
 function dOff(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
 function seed(){return{sampel:[
@@ -144,11 +146,11 @@ function render(){renderNav();var m=document.getElementById('main');var c=counts
   +(Object.keys(byLab).map(function(k){return '<tr><td>'+esc(k)+'</td><td>'+byLab[k]+'</td></tr>'}).join("")||'<tr><td colspan="2">Belum ada pengiriman.</td></tr>')+'</table></div>';
  }
  else if(view==="ekspor"){
-  m.innerHTML='<h2>Ekspor</h2><p class="sub">Unduh rekap inventaris sampel dan lab.</p><div class="card"><div class="row">'
+  m.innerHTML='<h2>Ekspor</h2><p class="sub">Unduh laporan Desain A — Formal Kop Hijau: kop hijau sawit aksen emas, angka kunci, tabel status, kesimpulan, tanda tangan, dan lampiran hasil.</p><div class="card"><div class="row">'
   +'<button class="btn" onclick="exportExcel()">📗 Excel (.xls)</button><button class="btn" onclick="exportWord()">📘 Word (.doc)</button>'
   +'<button class="btn" onclick="exportPDF()">📕 PDF (HTML Cetak)</button><button class="btn2" onclick="exportCSV()">CSV</button></div>'
   +'<p class="meta" style="margin-top:12px">PDF diunduh sebagai laporan HTML siap cetak — buka file lalu pilih Simpan sebagai PDF dari browser perangkat.</p></div>'
-  +'<div class="card"><h3 style="margin-top:0">Pratinjau laporan</h3>'+reportTable()+'</div>';
+  +'<h3>Pratinjau laporan</h3><div class="report-preview">'+reportHTML()+'</div>';
  }
  else if(view==="lainnya"){
   var checks=["Tambah sampel daun/tanah","Kirim sampel ke lab","Input hasil + foto/file hasil","Pengingat lewat target tampil","Rekap per kebun/periode","Ekspor Excel/Word/PDF","Backup & pulihkan data","Reset kosongkan data","Buka offline (PWA terpasang)"];
@@ -209,10 +211,134 @@ function formHasil(id){var s=byId(id);
   var done=function(){save();closeSheet();toast("Hasil "+s.kode+" tersimpan");render()};
   if(file){s.fileNama=file.name;if(file.type.indexOf("image")===0&&file.size<1500000){var r=new FileReader();r.onload=function(){s.fileData=r.result;done()};r.readAsDataURL(file)}else{s.fileData="";done()}}else done()}}
 function hapus(id){var s=byId(id);openSheet('<h2>Hapus Sampel?</h2><p>'+esc(s.kode)+' — '+esc(s.kebun)+' Blok '+esc(s.blok)+' akan dihapus permanen.</p><div class="row"><button class="btn-danger" onclick="DB.sampel=DB.sampel.filter(function(x){return x.id!=='+id+'});save();closeSheet();toast(\'Sampel dihapus\');render()">Ya, Hapus</button><button class="btn2" onclick="closeSheet()">Batal</button></div>')}
-function reportTable(){return '<table><tr><th>Kode</th><th>Jenis</th><th>Pelanggan</th><th>Kebun/Blok</th><th>Tgl Ambil</th><th>Pengambil</th><th>Jml</th><th>Status</th><th>Lab</th><th>Tgl Kirim</th><th>Target Hasil</th><th>Tgl Hasil</th><th>Hasil</th><th>Tindak Lanjut</th></tr>'
- +DB.sampel.map(function(s){return '<tr><td>'+esc(s.kode)+'</td><td>'+esc(s.jenis)+'</td><td>'+esc(s.pelanggan)+'</td><td>'+esc(s.kebun)+' / '+esc(s.blok)+'</td><td>'+fmtD(s.tglAmbil)+'</td><td>'+esc(s.pengambil)+'</td><td>'+esc(s.jumlah)+' '+esc(s.satuan)+'</td><td>'+statusLabel(s)+(lewat(s)?' (lewat target)':'')+'</td><td>'+esc(s.lab)+'</td><td>'+fmtD(s.tglKirim)+'</td><td>'+fmtD(s.targetHasil)+'</td><td>'+fmtD(s.tglHasil)+'</td><td>'+esc(s.hasil)+'</td><td>'+esc(s.tindak)+' ('+esc(s.statusTindak)+')</td></tr>'}).join("")+'</table>'}
+/* ===== Desain A — Formal Kop Hijau (output laporan) ===== */
+var REPORT_CSS=[
+'.report-preview{max-width:860px;margin:0 auto}',
+'.report-a{background:#fff;color:#1c2419;font-family:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 2px 6px rgba(20,35,20,.18),0 18px 44px rgba(20,35,20,.16);padding:0 0 26px;overflow:hidden;text-align:left}',
+'.report-a .report-body{padding:0 40px}',
+'.report-a table{width:100%;border-collapse:collapse;display:table;white-space:normal;overflow:visible}',
+'.report-a td,.report-a th{white-space:normal}',
+'.report-a .kop-t{background:linear-gradient(120deg,#0e3a22 0%,#14532d 58%,#1d6a3e 100%);color:#f2f6ee;border-bottom:4px double #c19a3d}',
+'.report-a .kop-t td{border:0;padding:22px 0 18px;vertical-align:middle;background:transparent}',
+'.report-a .kop-t td.kop-leaf{width:76px;padding-left:40px;color:#f3d98b}',
+'.report-a .kop-t td.kop-doc{text-align:right;padding-right:40px;font-size:12px;line-height:1.6;color:#e7efe0;white-space:nowrap}',
+'.report-a .kop-org{font-family:"Archivo",sans-serif;font-weight:800;letter-spacing:.06em;font-size:18px;color:#fff}',
+'.report-a .kop-tag{font-size:12.5px;opacity:.88;margin-top:2px;color:#e7efe0}',
+'.report-a .titleblock{text-align:center;margin:28px 0 22px}',
+'.report-a .titleblock .kicker{font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#8a6d1f;margin:0 0 6px}',
+'.report-a .titleblock h1{font-family:"Newsreader",Georgia,serif;font-weight:700;font-size:32px;line-height:1.15;color:#123c24;margin:0}',
+'.report-a .titleblock .subtitle{color:#4c5a47;font-size:14px;margin:8px 0 0}',
+'.report-a .ident-t{border:1.5px solid #b9c8ae;background:#f6f9f2}',
+'.report-a .ident-t td{border:0;padding:7px 10px;font-size:13px;line-height:1.45;vertical-align:top;background:transparent}',
+'.report-a .ident-t td.lbl{font-weight:700;color:#14532d;width:17%;white-space:nowrap}',
+'.report-a .ident-t td.val{width:33%}',
+'.report-a .kpi-t{margin:20px 0 2px;border-top:2.5px solid #14532d;border-bottom:1px solid #cdd8c4}',
+'.report-a .kpi-t td{border:0;border-left:1px solid #dfe7d6;padding:13px 8px 12px;text-align:center;width:25%;background:transparent}',
+'.report-a .kpi-t td:first-child{border-left:0}',
+'.report-a .kpi-num{font-family:"Archivo",sans-serif;font-weight:800;font-size:28px;line-height:1;color:#14532d}',
+'.report-a .kpi-lbl{font-size:11px;color:#5d6b58;text-transform:uppercase;letter-spacing:.07em;font-weight:600;margin-top:5px;line-height:1.35}',
+'.report-a .sec{margin-top:24px}',
+'.report-a .sec h3{font-family:"Newsreader",Georgia,serif;font-size:19px;color:#123c24;border-bottom:2px solid #c19a3d;padding-bottom:5px;margin:0 0 10px}',
+'.report-a .sec p{font-size:14px;line-height:1.62;margin:0}',
+'.report-a table.rt{font-size:12.5px;table-layout:fixed}',
+'.report-a table.rt th{background:#14532d;color:#fff;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;padding:9px 8px;text-align:left;border:0}',
+'.report-a table.rt td{padding:8px;border:0;border-bottom:1px solid #e2e8da;vertical-align:top;line-height:1.45;overflow-wrap:anywhere}',
+'.report-a table.rt tr.alt td{background:#f6f9f2}',
+'.report-a .small{font-size:11.5px;color:#5d6b58}',
+'.report-a .pill{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}',
+'.report-a .pill.ok{background:#e0f0e2;color:#175c2e}.report-a .pill.warn{background:#fdf0d3;color:#7a5605}.report-a .pill.attn{background:#fbe3dc;color:#8c3418}',
+'.report-a ol.follow{margin:0;padding-left:1.35em;font-size:14px;line-height:1.62}',
+'.report-a ol.follow li{margin-bottom:5px}',
+'.report-a .sign-t{margin-top:32px;font-size:13.5px}',
+'.report-a .sign-t td{border:0;width:50%;padding:0 30px 0 0;vertical-align:top;background:transparent}',
+'.report-a .sign-t .place{margin-bottom:2px}.report-a .sign-t .role{font-weight:600}',
+'.report-a .sign-t .space{height:70px}',
+'.report-a .sign-t .name{border-top:1.5px solid #43503e;padding-top:6px;font-weight:700}',
+'.report-a .sign-t .sub2{font-size:12px;color:#5d6b58}',
+'.report-a .lampiran figure{margin:0 0 20px}',
+'.report-a .lampiran img{max-width:100%;display:block;border:1px solid #cdd8c4;padding:5px;background:#fff}',
+'.report-a .lampiran figcaption{font-size:13px;line-height:1.55;margin-top:8px;color:#3c4738}',
+'.report-a .paper-foot{margin-top:30px;padding-top:10px;border-top:1px solid #dfe4da;font-size:11px;color:#75816f}',
+'.report-a .paper-foot td{border:0;padding:0;background:transparent}.report-a .paper-foot td.r{text-align:right}',
+'@media(max-width:640px){.report-a .report-body{padding:0 16px}.report-a .kop-t td.kop-leaf{width:52px;padding-left:16px}.report-a .kop-t td.kop-doc{padding-right:16px;font-size:10.5px;white-space:normal}.report-a .kop-org{font-size:14px}.report-a .titleblock h1{font-size:23px}.report-a .ident-t td{display:block;width:auto;padding:3px 12px}.report-a .ident-t td.lbl{padding-top:8px;white-space:normal;width:auto}.report-a .ident-t td.val{width:auto}.report-a .kpi-num{font-size:20px}.report-a .kpi-lbl{font-size:9px}.report-a table.rt{font-size:10.5px}.report-a table.rt th{padding:6px 4px;font-size:9px}.report-a table.rt td{padding:6px 4px}.report-a .pill{white-space:normal;padding:1px 5px;font-size:9.5px}.report-a .sign-t td{padding-right:12px}}',
+'@media print{.report-a{box-shadow:none}.report-a .lampiran{page-break-before:always}.report-a table.rt thead{display:table-header-group}.report-a table.rt tr{page-break-inside:avoid}}'
+].join("\n");
+(function(){var st=document.createElement('style');st.textContent=REPORT_CSS;document.head.appendChild(st)})();
+var BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+function fmtLong(d){if(!d)return"—";var p=d.split("-");return Number(p[2])+" "+BULAN[Number(p[1])-1]+" "+p[0]}
+function uniq(list){var out=[];list.forEach(function(x){if(x&&out.indexOf(x)<0)out.push(x)});return out}
+function rangeDate(field){var ds=DB.sampel.map(function(s){return s[field]}).filter(Boolean).sort();if(!ds.length)return"—";return ds[0]===ds[ds.length-1]?fmtLong(ds[0]):fmtLong(ds[0])+" – "+fmtLong(ds[ds.length-1])}
+function docNo(){var d=new Date();var p=function(n){return String(n).padStart(2,"0")};return "LAB-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())}
+function reportHTML(){
+ var list=DB.sampel.slice().sort(function(a,b){return a.tglAmbil<b.tglAmbil?-1:(a.tglAmbil>b.tglAmbil?1:(a.kode<b.kode?-1:1))});
+ var c=counts(DB.sampel);
+ var daun=DB.sampel.filter(function(s){return s.jenis==="Daun"}).length,tanah=c.total-daun;
+ var terkirim=DB.sampel.filter(function(s){return s.tglKirim}).length;
+ var belumKirim=DB.sampel.filter(function(s){return!s.tglKirim});
+ var lewatList=DB.sampel.filter(lewat);
+ var tindakBelum=DB.sampel.filter(function(s){return s.tglHasil&&s.statusTindak!=="Selesai"});
+ var perlu=tindakBelum.length+lewatList.length;
+ var no=docNo(),today=dOff(0);
+ var leaf='<svg width="38" height="38" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 42c0-10 0-20 0-30" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M24 14C18 8 11 6 4 8c2 7 7 12 14 13" fill="currentColor" opacity=".85"/><path d="M24 14c6-6 13-8 20-6-2 7-7 12-14 13" fill="currentColor" opacity=".6"/><path d="M24 24c-6-4-12-5-18-3 2 6 7 10 13 11" fill="currentColor" opacity=".6"/><path d="M24 24c6-4 12-5 18-3-2 6-7 10-13 11" fill="currentColor" opacity=".85"/></svg>';
+ var kop='<table class="kop-t" bgcolor="#14532d"><tr><td class="kop-leaf">'+leaf+'</td>'
+  +'<td><div class="kop-org">TIM AGRONOMI</div><div class="kop-tag">Perkebunan Kelapa Sawit · Inventaris Sampel dan Lab</div></td>'
+  +'<td class="kop-doc">No. '+no+'<br>'+fmtLong(today)+'</td></tr></table>';
+ var ident=[["Periode pengambilan",rangeDate("tglAmbil")],["Lokasi",uniq(DB.sampel.map(function(s){return s.kebun})).join(", ")||"—"],
+  ["Jenis sampel","Daun ("+daun+") dan tanah ("+tanah+")"],["Laboratorium",uniq(DB.sampel.map(function(s){return s.lab})).join(", ")||"Belum ada pengiriman"],
+  ["Tanggal kirim",rangeDate("tglKirim")],["Petugas",uniq(DB.sampel.map(function(s){return s.pengambil})).join(", ")||"—"]];
+ var identHTML='<table class="ident-t" bgcolor="#f6f9f2">';
+ for(var i=0;i<ident.length;i+=2){identHTML+='<tr><td class="lbl">'+esc(ident[i][0])+'</td><td class="val">'+esc(ident[i][1])+'</td><td class="lbl">'+esc(ident[i+1][0])+'</td><td class="val">'+esc(ident[i+1][1])+'</td></tr>'}
+ identHTML+='</table>';
+ var kpi=[[terkirim,"Sampel terkirim"],[c.selesai,"Hasil diterima"],[c.lab,"Menunggu hasil"],[perlu,"Perlu tindak lanjut"]];
+ var kpiHTML='<table class="kpi-t"><tr>'+kpi.map(function(k){return '<td><div class="kpi-num">'+k[0]+'</div><div class="kpi-lbl">'+k[1]+'</div></td>'}).join("")+'</tr></table>';
+ var ringkasan=c.total===0?"Belum ada sampel yang tercatat pada periode ini."
+  :"Sebanyak "+c.total+" sampel ("+daun+" daun dan "+tanah+" tanah) tercatat dari "+uniq(DB.sampel.map(function(s){return s.kebun})).length+" kebun. "
+  +terkirim+" sampel telah dikirim ke laboratorium, "+c.selesai+" hasil sudah diterima, dan "+c.lab+" masih menunggu hasil."
+  +(belumKirim.length?" "+belumKirim.length+" sampel belum dikirim.":"")
+  +(lewatList.length?" "+lewatList.length+" sampel telah melewati target tanggal hasil dan perlu ditagih ke laboratorium.":"")
+  +(tindakBelum.length?" "+tindakBelum.length+" hasil masih memerlukan penyelesaian tindak lanjut rekomendasi.":"");
+ var rows=list.map(function(s,idx){
+  var pill=lewat(s)?'<span class="pill attn">Lewat target</span>':(s.tglHasil?'<span class="pill ok">Hasil diterima</span>':(s.tglKirim?'<span class="pill warn">Menunggu hasil</span>':'<span class="pill attn">Belum dikirim</span>'));
+  var labCell=s.tglKirim?esc(s.lab)+'<div class="small">Kirim '+fmtD(s.tglKirim)+(s.resi?' · '+esc(s.resi):'')+'<br>Target hasil '+fmtD(s.targetHasil)+'</div>':'<span class="small">Belum dikirim ke lab</span>';
+  var hasilCell=s.tglHasil?esc(s.hasil)+'<div class="small">Hasil '+fmtD(s.tglHasil)+(s.fileNama?' · File: '+esc(s.fileNama):'')+'<br>Tindak lanjut ('+esc(s.statusTindak)+'): '+esc(s.tindak||"—")+'</div>'
+   :(s.catatan?esc(s.catatan):'<span class="small">—</span>');
+  return '<tr'+(idx%2?' class="alt"':'')+'><td><b>'+esc(s.kode)+'</b></td>'
+   +'<td>'+esc(s.kebun)+' · Blok '+esc(s.blok)+'<div class="small">'+esc(s.pelanggan)+'</div></td>'
+   +'<td>'+esc(s.jenis)+'<div class="small">'+esc(s.jumlah)+' '+esc(s.satuan)+'</div></td>'
+   +'<td>'+fmtD(s.tglAmbil)+'<div class="small">'+esc(s.pengambil)+'</div></td>'
+   +'<td>'+pill+'</td><td>'+labCell+'</td><td>'+hasilCell+'</td></tr>'}).join("");
+ var tableHTML='<table class="rt"><colgroup><col style="width:13%"><col style="width:18%"><col style="width:10%"><col style="width:13%"><col style="width:13%"><col style="width:15%"><col style="width:18%"></colgroup><thead><tr><th bgcolor="#14532d">Kode Sampel</th><th bgcolor="#14532d">Kebun / Blok</th><th bgcolor="#14532d">Jenis</th><th bgcolor="#14532d">Tgl Ambil</th><th bgcolor="#14532d">Status Lab</th><th bgcolor="#14532d">Laboratorium</th><th bgcolor="#14532d">Catatan Hasil &amp; Tindak Lanjut</th></tr></thead><tbody>'
+  +(rows||'<tr><td colspan="7">Belum ada data sampel.</td></tr>')+'</tbody></table>';
+ var items=[];
+ if(belumKirim.length)items.push("Kirim sampel yang belum terkirim ke laboratorium: "+belumKirim.map(function(s){return s.kode+" ("+s.kebun+" Blok "+s.blok+")"}).join(", ")+".");
+ if(lewatList.length)items.push("Tagih hasil yang melewati target ke laboratorium: "+lewatList.map(function(s){return s.kode+" ("+s.lab+", target "+fmtD(s.targetHasil)+")"}).join(", ")+".");
+ tindakBelum.slice(0,10).forEach(function(s){items.push(s.kode+" ("+s.kebun+" Blok "+s.blok+"): "+(s.tindak||"susun tindak lanjut rekomendasi dari hasil lab")+" — status "+s.statusTindak+".")});
+ if(tindakBelum.length>10)items.push("Selesaikan tindak lanjut "+(tindakBelum.length-10)+" hasil lainnya yang belum tuntas.");
+ if(c.lab&&!lewatList.length)items.push(c.lab+" sampel masih menunggu hasil laboratorium sesuai target tanggal hasil masing-masing.");
+ if(!items.length)items.push(c.total?"Seluruh sampel telah terkirim, hasil diterima, dan tindak lanjut rekomendasi selesai.":"Belum ada sampel yang perlu ditindaklanjuti.");
+ var kesimpulan='<ol class="follow">'+items.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ol>';
+ var withImg=DB.sampel.filter(function(s){return s.fileData&&s.fileData.indexOf("data:image")===0});
+ var withFile=DB.sampel.filter(function(s){return s.fileNama&&!(s.fileData&&s.fileData.indexOf("data:image")===0)});
+ var lampiran='<div class="sec lampiran"><h3>Lampiran — Hasil Laboratorium</h3>';
+ if(withImg.length||withFile.length){
+  lampiran+=withImg.map(function(s,i){return '<figure><img src="'+esc(s.fileData)+'" alt="Foto hasil lab '+esc(s.kode)+'"><figcaption><strong>Foto '+(i+1)+' — Hasil lab '+esc(s.kode)+' ('+esc(s.kebun)+' Blok '+esc(s.blok)+').</strong> '+esc(s.hasil||"")+(s.fileNama?' <span class="small">('+esc(s.fileNama)+')</span>':'')+'</figcaption></figure>'}).join("");
+  if(withFile.length)lampiran+='<ol class="follow">'+withFile.map(function(s){return '<li><b>'+esc(s.kode)+'</b> ('+esc(s.kebun)+' Blok '+esc(s.blok)+') — file hasil: '+esc(s.fileNama)+'. '+esc(s.hasil||"")+'</li>'}).join("")+'</ol>';
+ }else lampiran+='<p>Belum ada foto atau file hasil laboratorium yang dilampirkan.</p>';
+ lampiran+='</div>';
+ var sign='<table class="sign-t"><tr><td><div class="place">____________, '+fmtLong(today)+'</div><div class="role">Dibuat oleh,</div><div class="space"></div><div class="name">( Agronomis )</div><div class="sub2">Petugas sampel</div></td>'
+  +'<td><div class="place">&nbsp;</div><div class="role">Mengetahui,</div><div class="space"></div><div class="name">( Manajer Kebun )</div><div class="sub2">Manajemen kebun terkait</div></td></tr></table>';
+ var foot='<table class="paper-foot"><tr><td>Inventaris Sampel dan Lab v'+VERSION+' · '+no+'</td><td class="r">Dicetak '+fmtLong(today)+'</td></tr></table>';
+ return '<article class="report-a">'+kop+'<div class="report-body">'
+  +'<div class="titleblock"><p class="kicker">Inventaris Sampel dan Lab · Rekap Sampel</p><h1>Laporan Inventaris Sampel &amp; Hasil Laboratorium</h1><p class="subtitle">Status pengiriman sampel daun dan tanah serta ringkasan hasil analisis.</p></div>'
+  +identHTML+kpiHTML
+  +'<div class="sec"><h3>Ringkasan</h3><p>'+esc(ringkasan)+'</p></div>'
+  +'<div class="sec"><h3>Status Sampel per Blok</h3>'+tableHTML+'</div>'
+  +'<div class="sec"><h3>Kesimpulan &amp; Rekomendasi Tindak Lanjut</h3>'+kesimpulan+'</div>'
+  +sign+lampiran+foot+'</div></article>'}
+function reportDoc(){return '<html xmlns:o="urn:schemas-microsoft-com:office:office"><head><meta charset="utf-8"><title>Laporan Inventaris Sampel dan Lab</title>'
+ +'<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">'
+ +'<style>@page{size:A4 portrait;margin:12mm}body{margin:0;background:#fff;font-family:Calibri,Arial,sans-serif}'+REPORT_CSS+'</style></head><body>'+reportHTML()+'</body></html>'}
 function download(name,content,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:type}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);toast("Mengunduh "+name)}
-function reportDoc(){return '<html xmlns:o="urn:schemas-microsoft-com:office:office"><head><meta charset="utf-8"><style>table{border-collapse:collapse}td,th{border:1px solid #888;padding:5px;font-family:Calibri}</style></head><body><h2>Inventaris Sampel dan Lab</h2><p>Dicetak '+fmtD(dOff(0))+' · '+DB.sampel.length+' sampel</p>'+reportTable()+'</body></html>'}
 function exportExcel(){download("inventaris-sampel-lab.xls",reportDoc(),"application/vnd.ms-excel")}
 function exportWord(){download("inventaris-sampel-lab.doc",reportDoc(),"application/msword")}
 function exportCSV(){var rows=[["Kode","Jenis","Pelanggan","Kebun","Blok","Tgl Ambil","Pengambil","Jumlah","Satuan","Status","Lab","Tgl Kirim","Target Hasil","Tgl Hasil","Hasil","Tindak Lanjut","Status Tindak"]];
