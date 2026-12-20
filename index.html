@@ -55,18 +55,11 @@ table{display:block;overflow-x:auto;white-space:nowrap}}
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <script>
-var VERSION="1.1.0";document.getElementById('ver').textContent=VERSION;
+var VERSION="1.1.1";document.getElementById('ver').textContent=VERSION;
 var KEY="inventaris-sampel-lab-v1";
 function dOff(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
-function seed(){return{sampel:[
-{id:1,kode:"SPL-D-001",jenis:"Daun",pelanggan:"CONTOH PT Sawit Makmur",kebun:"Kebun Sungai Rokan",blok:"A01",tglAmbil:dOff(-20),pengambil:"Agronomis Wilayah",jumlah:30,satuan:"pelepah",catatan:"LSU rutin semester",tglKirim:dOff(-18),lab:"Lab CONTOH Agro Analitik",resi:"KRM-001",targetHasil:dOff(-4),tglHasil:dOff(-5),hasil:"N 2,45% · P 0,16% · K 0,92% · Mg 0,24%",fileNama:"",fileData:"",tindak:"Rekomendasi pemupukan semester berikut disusun",statusTindak:"Selesai"},
-{id:2,kode:"SPL-T-001",jenis:"Tanah",pelanggan:"CONTOH PT Sawit Makmur",kebun:"Kebun Sungai Rokan",blok:"A03",tglAmbil:dOff(-16),pengambil:"Agronomis Wilayah",jumlah:12,satuan:"titik bor",catatan:"SSU kedalaman 0–30 cm",tglKirim:dOff(-14),lab:"Lab CONTOH Agro Analitik",resi:"KRM-002",targetHasil:dOff(-2),tglHasil:"",hasil:"",fileNama:"",fileData:"",tindak:"",statusTindak:"Belum"},
-{id:3,kode:"SPL-D-002",jenis:"Daun",pelanggan:"CONTOH KUD Tani Sejahtera",kebun:"Kebun Bukit Hijau",blok:"B02",tglAmbil:dOff(-6),pengambil:"Mandor Blok B",jumlah:25,satuan:"pelepah",catatan:"Gejala menguning pelepah tua",tglKirim:"",lab:"",resi:"",targetHasil:"",tglHasil:"",hasil:"",fileNama:"",fileData:"",tindak:"",statusTindak:"Belum"},
-{id:4,kode:"SPL-T-002",jenis:"Tanah",pelanggan:"CONTOH KUD Tani Sejahtera",kebun:"Kebun Bukit Hijau",blok:"B05",tglAmbil:dOff(-9),pengambil:"Agronomis Wilayah",jumlah:10,satuan:"titik bor",catatan:"pH dan P tersedia",tglKirim:dOff(-7),lab:"Lab CONTOH Tanah Nusantara",resi:"KRM-003",targetHasil:dOff(3),tglHasil:"",hasil:"",fileNama:"",fileData:"",tindak:"",statusTindak:"Belum"},
-{id:5,kode:"SPL-D-003",jenis:"Daun",pelanggan:"CONTOH PT Rimba Lestari",kebun:"Kebun Muara Indah",blok:"C01",tglAmbil:dOff(-2),pengambil:"Agronomis Wilayah",jumlah:30,satuan:"pelepah",catatan:"LSU tahunan",tglKirim:"",lab:"",resi:"",targetHasil:"",tglHasil:"",hasil:"",fileNama:"",fileData:"",tindak:"",statusTindak:"Belum"},
-{id:6,kode:"SPL-T-003",jenis:"Tanah",pelanggan:"CONTOH PT Rimba Lestari",kebun:"Kebun Muara Indah",blok:"C04",tglAmbil:dOff(-28),pengambil:"Tim Survei",jumlah:15,satuan:"titik bor",catatan:"SSU lengkap",tglKirim:dOff(-26),lab:"Lab CONTOH Tanah Nusantara",resi:"KRM-004",targetHasil:dOff(-12),tglHasil:dOff(-11),hasil:"pH 4,6 · C-organik 1,82% · P tersedia 8,4 ppm",fileNama:"",fileData:"",tindak:"Aplikasi dolomite direncanakan",statusTindak:"Diproses"}
-],checklist:{},seq:7}}
-var DB;try{DB=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){DB=seed()}
+function emptyDB(){return{sampel:[],checklist:{},seq:1}}
+var DB;try{DB=JSON.parse(localStorage.getItem(KEY));if(!DB||!Array.isArray(DB.sampel))DB=emptyDB();if(!DB.checklist||typeof DB.checklist!=="object")DB.checklist={};if(!DB.seq||DB.seq<1)DB.seq=DB.sampel.length+1}catch(e){DB=emptyDB()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast("Penyimpanan penuh — file hasil terlalu besar")}}
 save();
 var view="dashboard",filterQ="",filterStatus="",filterJenis="",rekapBulan=new Date().toISOString().slice(0,7);
@@ -162,7 +155,7 @@ function render(){renderNav();var m=document.getElementById('main');var c=counts
   +'<p class="meta">Backup berisi seluruh sampel, pengiriman, hasil, dan checklist dengan checksum verifikasi.</p></div>'
   +'<div class="card"><h3 style="margin-top:0">Checklist Uji Perangkat</h3>'
   +checks.map(function(ch,i){var v=DB.checklist[i]||"Belum diuji";return '<div class="row" style="margin-bottom:8px"><span style="flex:1">'+esc(ch)+'</span><select style="width:150px" onchange="DB.checklist['+i+']=this.value;save();toast(\'Checklist disimpan\')"><option'+(v==="Belum diuji"?" selected":"")+'>Belum diuji</option><option'+(v==="Lulus"?" selected":"")+'>Lulus</option><option'+(v==="Gagal"?" selected":"")+'>Gagal</option></select></div>'}).join("")+'</div>'
-  +'<div class="card"><h3 style="margin-top:0">Reset Data</h3><div class="row"><button class="btn2" onclick="resetContoh()">↩️ Kembalikan Data Contoh</button><button class="btn-danger" onclick="resetKosong()">🗑️ Reset Kosongkan Semua Data</button></div></div>';
+  +'<div class="card"><h3 style="margin-top:0">Reset Data</h3><div class="row"><button class="btn-danger" onclick="resetKosong()">🗑️ Reset Kosongkan Semua Data</button></div></div>';
  }
 }
 function renderKeep(){var q=document.getElementById('fq');var pos=q?q.selectionStart:0;render();var n=document.getElementById('fq');if(n){n.focus();n.setSelectionRange(pos,pos)}}
@@ -366,7 +359,6 @@ function restore(input){var f=input.files[0];if(!f)return;var r=new FileReader()
  document.getElementById('okRestore').onclick=function(){DB=data;save();closeSheet();toast("Backup dipulihkan");go("dashboard")};
  }catch(e){toast("File backup tidak valid")}};r.readAsText(f)}
 function resetKosong(){openSheet('<h2>Reset Kosong?</h2><p>Semua data sampel akan dihapus dan sistem kosong seperti baru. Backup dulu bila perlu.</p><div class="row"><button class="btn-danger" onclick="DB={sampel:[],checklist:{},seq:1};save();closeSheet();toast(\'Semua data dikosongkan\');go(\'dashboard\')">Ya, Kosongkan</button><button class="btn2" onclick="closeSheet()">Batal</button></div>')}
-function resetContoh(){DB=seed();save();toast("Data contoh fiktif dikembalikan");go("dashboard")}
 function cekUpdate(){toast("Memeriksa update…");setTimeout(function(){toast("Sudah versi terbaru v"+VERSION)},700)}
 render();
 </script><script>
