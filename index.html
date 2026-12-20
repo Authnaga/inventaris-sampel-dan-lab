@@ -55,11 +55,31 @@ table{display:block;overflow-x:auto;white-space:nowrap}}
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <script>
-var VERSION="1.1.1";document.getElementById('ver').textContent=VERSION;
+var VERSION="1.1.2";document.getElementById('ver').textContent=VERSION;
 var KEY="inventaris-sampel-lab-v1";
+var WIPE_KEY="inventaris-sampel-lab-wipe-v1.1.2";
 function dOff(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
 function emptyDB(){return{sampel:[],checklist:{},seq:1}}
-var DB;try{DB=JSON.parse(localStorage.getItem(KEY));if(!DB||!Array.isArray(DB.sampel))DB=emptyDB();if(!DB.checklist||typeof DB.checklist!=="object")DB.checklist={};if(!DB.seq||DB.seq<1)DB.seq=DB.sampel.length+1}catch(e){DB=emptyDB()}
+/* Migrasi kosong sekali jalan (v1.1.2): hapus data fiktif & data/snapshot lama
+   yang sudah tersimpan di perangkat, lalu tandai selesai. Data baru yang
+   diinput sesudah migrasi ini tetap tersimpan normal dan tidak ikut terhapus. */
+var DB;
+try{
+ if(localStorage.getItem(WIPE_KEY)!=="done"){
+  var lama=[];
+  for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k!==WIPE_KEY&&k.indexOf("inventaris-sampel-lab")===0)lama.push(k)}
+  lama.forEach(function(k){localStorage.removeItem(k)});
+  localStorage.removeItem(KEY);
+  DB=emptyDB();
+  localStorage.setItem(KEY,JSON.stringify(DB));
+  localStorage.setItem(WIPE_KEY,"done");
+ }else{
+  DB=JSON.parse(localStorage.getItem(KEY));
+  if(!DB||!Array.isArray(DB.sampel))DB=emptyDB();
+  if(!DB.checklist||typeof DB.checklist!=="object")DB.checklist={};
+  if(!DB.seq||DB.seq<1)DB.seq=DB.sampel.length+1;
+ }
+}catch(e){DB=emptyDB()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast("Penyimpanan penuh — file hasil terlalu besar")}}
 save();
 var view="dashboard",filterQ="",filterStatus="",filterJenis="",rekapBulan=new Date().toISOString().slice(0,7);
