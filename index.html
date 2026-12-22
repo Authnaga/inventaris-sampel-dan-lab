@@ -60,7 +60,7 @@ table{display:block;overflow-x:auto;white-space:nowrap}}
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <script>
-var VERSION="1.2.3";document.getElementById('ver').textContent=VERSION;
+var VERSION="1.2.4";document.getElementById('ver').textContent=VERSION;
 var KEY="inventaris-sampel-lab-v1";
 var WIPE_KEY="inventaris-sampel-lab-wipe-v1.1.2";
 function dOff(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
@@ -171,8 +171,8 @@ function setCheck(i,v){if(!guardEdit()){render();return}DB.checklist[i]=v;save()
 function render(){renderUserbar();var m=document.getElementById('main');
  if(!currentUser()){
   document.getElementById('sideNav').innerHTML="";document.getElementById('bottomNav').innerHTML="";
-  m.innerHTML='<div class="loginwrap"><div class="card"><h2 style="text-align:center">🔐 Masuk</h2>'
-  +'<p class="sub" style="text-align:center">Login lokal di perangkat ini saja — bukan akun server/online. Akun, sesi, dan log aktivitas tersimpan di perangkat dan tetap berfungsi offline.</p>'
+  m.innerHTML='<div class="loginwrap"><div class="card"><h2 style="text-align:center">🔐 Masuk Inventaris Sampel dan Lab</h2>'
+  +'<p class="sub" style="text-align:center">Inventaris Sampel dan Lab v'+VERSION+' - pantau sampel dari pengambilan sampai hasil lab</p>'
   +'<form onsubmit="doLogin(event)"><label>ID Pengguna<input name="username" aria-label="username" autocomplete="username" required placeholder="ID pengguna"></label>'
   +'<label style="margin-top:12px">Password<input type="password" name="password" aria-label="password" autocomplete="current-password" required placeholder="••••••"></label>'
   +'<button class="btn" style="width:100%;margin-top:16px">Masuk</button></form>'
