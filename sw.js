@@ -1,4 +1,4 @@
-const CACHE='inventaris-sampel-dan-lab-v15';
+const CACHE='inventaris-sampel-dan-lab-v16';
 const PREFIX='inventaris-sampel-dan-lab-';
 const ASSETS=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));});

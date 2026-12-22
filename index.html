@@ -96,7 +96,7 @@ table{display:block;overflow-x:auto;white-space:nowrap}}
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <script>
-var VERSION="1.3.1";document.getElementById('ver').textContent=VERSION;
+var VERSION="1.3.2";document.getElementById('ver').textContent=VERSION;
 var KEY="inventaris-sampel-lab-v1";
 var WIPE_KEY="inventaris-sampel-lab-wipe-v1.1.2";
 function dOff(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
@@ -587,9 +587,7 @@ function kirimHTML(){
     ||'<div class="empty">Tidak ada sampel Belum dikirim sesuai filter.</div>')
   +'</div>'
   +'<div class="card"><h3 style="margin-top:0">2. Buat Batch &amp; Surat Pengantar</h3><form id="formBatch" onsubmit="submitBatch(event)">'
-  +'<p class="meta" style="margin-top:0">Pisah: LSU dan SSU jadi dua batch/surat. Gabungan: satu batch/surat. Kalau pilihan hanya satu jenis, suratnya jenis itu saja.</p>'
-  +'<div class="radioRow"><label><input type="radio" name="mode" value="PISAH" checked><b>Pisah</b><br><span class="meta">Surat LSU dan SSU terpisah</span></label>'
-  +'<label><input type="radio" name="mode" value="GABUNGAN"><b>Gabungan</b><br><span class="meta">Satu surat LSU+SSU</span></label></div>'
+  +'<p class="meta" style="margin-top:0">LSU dan SSU otomatis pisah: centang keduanya sekaligus jadi dua batch/surat terpisah ke lab yang sama. Kalau pilihan hanya satu jenis, suratnya jenis itu saja.</p>'
   +'<div class="grid" style="margin-top:12px">'
   +'<label>Lab Tujuan<input name="lab" list="daftarLab" required placeholder="nama laboratorium" oninput="isiAlamatLab(this)"></label>'
   +'<datalist id="daftarLab">'+p.labs.map(function(x){return '<option value="'+esc(x.nama)+'">'}).join("")+'</datalist>'
@@ -630,6 +628,9 @@ function kodeBatchBerikutnya(mode,tanggal){
  return mode==="GABUNGAN"?"KRM-"+tgl+"-"+seq:"KRM-"+mode+"-"+tgl+"-"+seq;
 }
 function buatSatuBatch(mode,list,lab,alamatLab,paramLSU,paramSSU,targetHasil){
+ if(mode!=="LSU"&&mode!=="SSU")return null;
+ list=list.filter(function(s){return s.jenis===mode});
+ if(!list.length)return null;
  var tanggal=dOff(0);
  var id=DB.batch.reduce(function(m,b){return Math.max(m,Number(b.id)||0)},0)+1;
  var u=currentUser();
@@ -647,16 +648,10 @@ function submitBatch(e){
  if(!dipilih.length){toast("Centang minimal satu sampel Belum dikirim dulu.");return}
  var lab=String(fd.get("lab")||"").trim();if(!lab){toast("Lab tujuan wajib diisi.");return}
  var alamatLab=String(fd.get("alamatLab")||"").trim();
- var modePilih=String(fd.get("mode")||"PISAH");
  var paramLSU=String(fd.get("parameterLSU")||"").trim(),paramSSU=String(fd.get("parameterSSU")||"").trim();
  var target=String(fd.get("targetHasil")||"");
  var dibuat=[];
- if(modePilih==="GABUNGAN"){
-   var mode=dipilih.every(function(s){return s.jenis==="LSU"})?"LSU":(dipilih.every(function(s){return s.jenis==="SSU"})?"SSU":"GABUNGAN");
-   dibuat.push(buatSatuBatch(mode,dipilih,lab,alamatLab,paramLSU,paramSSU,target));
- }else{
-   ["LSU","SSU"].forEach(function(j){var list=dipilih.filter(function(s){return s.jenis===j});if(list.length)dibuat.push(buatSatuBatch(j,list,lab,alamatLab,paramLSU,paramSSU,target))});
- }
+ ["LSU","SSU"].forEach(function(j){var list=dipilih.filter(function(s){return s.jenis===j});if(list.length){var nb=buatSatuBatch(j,list,lab,alamatLab,paramLSU,paramSSU,target);if(nb)dibuat.push(nb)}});
  batchPilihan={};
  if(!save())return;
  dibuat.forEach(function(b){addLog("Surat","Batch & surat pengantar dibuat",b.kodeBatch+" · surat "+b.nomorSurat+" · "+modeLabel(b.mode)+" · "+b.sampelIds.length+" sampel ke "+b.lab)});
