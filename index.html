@@ -84,6 +84,37 @@ table{display:block;overflow-x:auto;white-space:nowrap}}
 .label .meta{font-size:14px;color:#33402f}
 .label.paket{grid-column:1/-1;border-style:solid;background:#f6f9f2;text-align:center}
 .label.paket .kode{font-size:30px}
+.b-invoice{background:#ffedd5;color:#9a3412}.b-diajukan{background:#fef9c3;color:#854d0e}.b-dibayar{background:#cffafe;color:#155e75}.b-diserahkan{background:#14532d;color:#fff}
+.berkas-mini{margin-top:8px;font-size:13px;line-height:1.7}.berkas-mini .ok{color:var(--green);font-weight:700}.berkas-mini .no{color:var(--red);font-weight:700}
+.formbayar{background:#fff;color:#000;width:1123px;min-height:720px;margin:0 auto;padding:28px 34px;box-shadow:0 4px 24px rgba(20,35,20,.22);font-family:Arial,Helvetica,sans-serif;font-size:19px;line-height:1.5;position:relative;box-sizing:border-box}
+.formbayar .bingkai{border:2px dashed #000;padding:26px 34px 30px;position:relative;min-height:640px}
+.formbayar h1{text-align:center;font-size:26px;margin:0 90px 34px;text-decoration:underline}
+.formbayar .tgm{position:absolute;top:22px;right:30px;border:1.5px solid #000;padding:4px 14px;font-size:20px}
+.formbayar .kolom{display:flex;gap:34px}.formbayar .kiri{flex:1;min-width:0}.formbayar .kanan{flex:1.15;min-width:0}
+.formbayar .dari{margin:26px 0 8px}.formbayar .rekening{font-style:italic;margin-left:34px;line-height:2}
+.formbayar .rekening .pilih{display:inline-block;border:2px solid #000;border-radius:50%;width:34px;height:34px;line-height:30px;text-align:center;margin-left:-8px}
+.formbayar table.isian{width:100%;border-collapse:collapse;display:table;white-space:normal;font-size:18px;table-layout:fixed}.formbayar table.isian td{overflow-wrap:anywhere}
+.formbayar table.isian td{border:0;padding:10px 4px;vertical-align:bottom;background:transparent}
+.formbayar table.isian td.lbl{width:150px}.formbayar table.isian td.sep{width:22px}
+.formbayar .garis{border-bottom:1.5px solid #000;min-height:30px}
+.formbayar .bawah{display:flex;gap:22px;margin-top:28px;align-items:flex-start}.formbayar .bawah>*{min-width:0}
+.formbayar .nilai{flex:1.15}.formbayar .terbilang{font-style:italic;margin:10px 0 18px 120px}
+.formbayar .note{border:1.5px solid #000;padding:8px 12px}
+.formbayar .note table{width:100%;border-collapse:collapse;display:table;white-space:normal;font-size:18px}
+.formbayar .note td{border:0;padding:2px 4px;background:transparent}.formbayar .note td.angka{text-align:right;white-space:nowrap}
+.formbayar .total-note{text-align:right;margin-top:6px;padding-right:16px}
+.formbayar .kotak-ttd{display:flex;gap:14px;flex:1.15}
+.formbayar .kotak{border:1.5px solid #000;flex:1;min-height:210px;padding:12px 8px;text-align:center;position:relative}
+.formbayar .kotak .tgl{margin-top:8px}.formbayar .kotak .nama{position:absolute;left:8px;right:8px;bottom:14px}
+.surat table.berkas{width:100%;border-collapse:collapse;display:table;white-space:normal;font-size:16px;margin:10px 0 22px}
+.surat table.berkas th,.surat table.berkas td{border:1px solid #000;padding:6px 10px;background:#fff;color:#000}
+.surat table.berkas th{text-align:center;background:#eee}
+.surat table.berkas td.cek{text-align:center;white-space:nowrap}
+.surat .judul-ba{text-align:center;font-weight:700;text-decoration:underline;font-size:20px;margin:26px 0}
+.surat table.pihak{width:100%;border-collapse:collapse;display:table;white-space:normal;font-size:17px;margin:0 0 16px}
+.surat table.pihak td{border:0;padding:1px 0;background:transparent}.surat table.pihak td.lbl{width:150px}.surat table.pihak td.sep{width:20px}
+.surat .ttd-dua{display:flex;gap:40px;margin-top:30px;margin-bottom:36px}.surat .ttd-dua>div{flex:1;text-align:center}
+@media print{.formbayar{box-shadow:none;width:auto;min-height:auto;padding:0}.formbayar .bingkai{min-height:auto}}
 @media(max-width:760px){.docwrap{padding:8px}.kpis{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}}
 @media print{header,nav,.no-print{display:none!important}body{background:#fff}main{padding:0}}
 </style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14432c"><meta name="mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon-192.png"></head><body>
@@ -96,7 +127,7 @@ table{display:block;overflow-x:auto;white-space:nowrap}}
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <script>
-var VERSION="1.3.3";var NOMOR_BERSAMA_KEY="agronomis_nomor_surat_v1";document.getElementById('ver').textContent=VERSION;
+var VERSION="1.4.0";var NOMOR_BERSAMA_KEY="agronomis_nomor_surat_v1";document.getElementById('ver').textContent=VERSION;
 var KEY="inventaris-sampel-lab-v1";
 var WIPE_KEY="inventaris-sampel-lab-wipe-v1.1.2";
 function dOff(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
@@ -111,7 +142,7 @@ function normalizeDB(data){
  var out=emptyDB();if(!data||typeof data!=="object")return out;
  out.checklist=(data.checklist&&typeof data.checklist==="object"&&!Array.isArray(data.checklist))?data.checklist:{};
  out.seq=Number(data.seq)>0?Number(data.seq):1;
- if(data.pengaturan&&typeof data.pengaturan==="object"){var dp=defaultPengaturan();Object.keys(dp).forEach(function(k){if(k==="labs")out.pengaturan.labs=Array.isArray(data.pengaturan.labs)?data.pengaturan.labs.map(function(x){if(x&&typeof x==="object")return{nama:String(x.nama||"").slice(0,200),alamat:String(x.alamat||"").slice(0,600)};return{nama:String(x).slice(0,200),alamat:""}}).filter(function(x){return x.nama}).slice(0,50):[];else if(typeof data.pengaturan[k]==="string")out.pengaturan[k]=data.pengaturan[k].slice(0,k==="logoData"?2000000:1000)});
+ if(data.pengaturan&&typeof data.pengaturan==="object"){var dp=defaultPengaturan();Object.keys(dp).forEach(function(k){if(k==="labs")out.pengaturan.labs=Array.isArray(data.pengaturan.labs)?data.pengaturan.labs.map(function(x){if(x&&typeof x==="object")return{nama:String(x.nama||"").slice(0,200),alamat:String(x.alamat||"").slice(0,600),bank:String(x.bank||"").slice(0,100),noRek:String(x.noRek||"").slice(0,60),namaRek:String(x.namaRek||"").slice(0,200)};return{nama:String(x).slice(0,200),alamat:"",bank:"",noRek:"",namaRek:""}}).filter(function(x){return x.nama}).slice(0,50):[];else if(typeof data.pengaturan[k]==="string")out.pengaturan[k]=data.pengaturan[k].slice(0,k==="logoData"?2000000:1000)});
   if(out.pengaturan.paramLSU==="N, P, K, Mg, Ca, B")out.pengaturan.paramLSU=PARAM_LSU_DEFAULT;
   if(out.pengaturan.paramSSU==="pH, C-organik, N, P, K, Mg, Ca, KTK")out.pengaturan.paramSSU=PARAM_SSU_DEFAULT;
   if(!out.pengaturan.kotaSurat)out.pengaturan.kotaSurat="Padang";
@@ -139,6 +170,7 @@ function normalizeDB(data){
   var nu=parseInt(r.nomorUrut,10);b.nomorUrut=nu>0?nu:0;
   if(!b.nomorUrut){var mm=String(b.nomorSurat||"").match(/^(\d+)\/Agronomis-/);if(mm)b.nomorUrut=parseInt(mm[1],10)}
   b.sampelIds=Array.isArray(r.sampelIds)?r.sampelIds.map(Number).filter(function(id){return out.sampel.some(function(s){return s.id===id})}):[];
+  b.keuangan=normalizeKeuangan(r.keuangan);
   out.batch.push(b)});
  /* Sampel yang menunjuk batch tidak ada/batal dilepas; batch siap/terkirim menyelaraskan daftarnya. */
  out.sampel.forEach(function(s){if(s.batchId){var b=out.batch.find(function(x){return String(x.id)===String(s.batchId)});if(!b||b.status==="batal"){s.batchId="";if(!s.tglKirim){s.lab="";s.targetHasil=""}}else if(b.sampelIds.indexOf(s.id)<0)b.sampelIds.push(s.id)}});
@@ -222,8 +254,8 @@ var view="dashboard",logQ="",logKategori="",filterQ="",filterStatus="",filterJen
 var NAV=[["dashboard","🏠","Dashboard"],["sampel","🌿","Sampel"],["kirim","🚚","Pengiriman Lab"],["hasil","🔬","Hasil Lab"],["pengingat","⏰","Pengingat"],["rekap","📊","Rekap"],["ekspor","⬇️","Ekspor"],["infologin","👤","Info Login"],["log","📜","Log Aktivitas"],["lainnya","⚙️","Lainnya"]];
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function batchOf(s){return s&&s.batchId?DB.batch.find(function(b){return String(b.id)===String(s.batchId)}):null}
-function status(s){if(s.tglHasil)return"selesai";if(s.tglKirim)return"lab";var b=batchOf(s);if(b&&b.status==="siap")return"siap";return"belum"}
-function statusLabel(s){return{belum:"Belum dikirim",siap:"Siap kirim",lab:"Di lab",selesai:"Hasil keluar"}[status(s)]}
+function status(s){var b=batchOf(s);if(b&&keuanganTahap(b)==="diserahkan")return"diserahkan";if(s.tglHasil)return"selesai";if(b){var t=keuanganTahap(b);if(t==="invoice"||t==="diajukan"||t==="dibayar")return t;if(b.status==="siap")return"siap"}if(s.tglKirim)return"lab";return"belum"}
+function statusLabel(s){return{belum:"Belum dikirim",siap:"Siap kirim",lab:"Di lab",invoice:"Invoice diterima",diajukan:"Diajukan ke keuangan",dibayar:"Dibayar, menunggu hasil",selesai:"Hasil keluar",diserahkan:"Berkas diserahkan ke keuangan"}[status(s)]}
 function jenisLabel(j){return jenisBaru(j)==="LSU"?"LSU (daun)":"SSU (tanah)"}
 function terkunci(s){var b=batchOf(s);return!!(s.tglHasil||s.tglKirim||(b&&b.status==="terkirim"))}
 function lewat(s){return s.tglKirim&&!s.tglHasil&&s.targetHasil&&s.targetHasil<dOff(0)}
@@ -243,13 +275,13 @@ function itemHTML(s,actions){
  +'<div class="meta">'+esc(s.pelanggan)+' — '+esc(s.kebun)+' · Blok '+esc(s.blok)+'<br>Ambil '+fmtD(s.tglAmbil)+' oleh '+esc(s.pengambil)+' · '+esc(s.jumlah)+' '+esc(s.satuan)
  +(teknis?'<br>'+esc(teknis):'')
  +(s.catatan?'<br>'+esc(s.catatan):'')
- +(b&&b.status==="siap"?'<br>Surat '+esc(nomorLabel(b))+' · batch '+esc(b.kodeBatch)+' · tujuan '+esc(b.lab)+' · target hasil '+fmtD(b.targetHasil):'')
+ +(b&&b.status!=="batal"?'<br>Surat '+esc(nomorLabel(b))+' · batch '+esc(b.kodeBatch)+' · tujuan '+esc(b.lab)+' · target hasil '+fmtD(b.targetHasil)+keuanganRingkas(b):'')
  +(s.tglKirim?'<br>Kirim '+fmtD(s.tglKirim)+' ke '+esc(s.lab)+(s.resi?' · '+esc(s.resi):'')+' · target hasil '+fmtD(s.targetHasil):'')
  +(s.tglHasil?'<br><b>Hasil '+fmtD(s.tglHasil)+':</b> '+esc(s.hasil)+(s.fileNama?'<br>File: '+esc(s.fileNama):'')+'<br>Tindak lanjut ('+esc(s.statusTindak)+'): '+esc(s.tindak||'—'):'')
  +'</div>'+(s.fileData&&s.fileData.indexOf("data:image")===0?'<img class="thumb" src="'+esc(s.fileData)+'" alt="Foto hasil lab '+esc(s.kode)+'">':'')
  +(actions?'<div class="row" style="margin-top:10px">'+actions+'</div>':'')+'</div>'}
-function counts(list){var c={total:list.length,belum:0,siap:0,lab:0,selesai:0,lewat:0};list.forEach(function(s){c[status(s)]++;if(lewat(s))c.lewat++});return c}
-var CHECKS=["Tambah sampel LSU/SSU","Buat batch + surat pengantar","Label kemasan sampel","Input hasil + foto/file hasil","Pengingat lewat target tampil","Rekap per kebun/periode","Ekspor Excel/Word/PDF","Backup & pulihkan data","Reset kosongkan data","Buka offline (PWA terpasang)","Login, Info Login & log aktivitas"];
+function counts(list){var c={total:list.length,belum:0,siap:0,lab:0,invoice:0,diajukan:0,dibayar:0,selesai:0,diserahkan:0,lewat:0};list.forEach(function(s){var st=status(s);if(c[st]!==undefined)c[st]++;if(lewat(s))c.lewat++});return c}
+var CHECKS=["Tambah sampel LSU/SSU","Buat batch + surat pengantar","Label kemasan sampel","Catat invoice + form pembayaran bank","Catat pembayaran + bukti bayar","Serah terima berkas ke keuangan","Input hasil + foto/file hasil","Pengingat lewat target tampil","Rekap per kebun/periode","Ekspor Excel/Word/PDF","Backup & pulihkan data","Reset kosongkan data","Buka offline (PWA terpasang)","Login, Info Login & log aktivitas"];
 function setCheck(i,v){if(!guardEdit()){render();return}DB.checklist[i]=v;save();addLog("Sistem","Checklist uji diubah",CHECKS[i]+" → "+v);toast("Checklist disimpan")}
 function render(){renderUserbar();var m=document.getElementById('main');
  if(!currentUser()){
@@ -265,18 +297,18 @@ function render(){renderUserbar();var m=document.getElementById('main');
  renderNav();var c=counts(DB.sampel);
  if(view==="dashboard"){
   var pct=function(n){return c.total?Math.round(n/c.total*100):0};
-  m.innerHTML='<h2>Dashboard</h2><p class="sub">Pantau sampel dari pengambilan sampai hasil lab dan tindak lanjut.</p>'
-  +'<div class="kpis"><div class="kpi"><b>'+c.total+'</b><span>Total sampel</span></div><div class="kpi"><b>'+c.belum+'</b><span>Belum dikirim</span></div><div class="kpi"><b>'+c.siap+'</b><span>Siap kirim</span></div><div class="kpi"><b>'+c.lab+'</b><span>Di lab / menunggu hasil</span></div><div class="kpi"><b>'+c.selesai+'</b><span>Hasil keluar</span></div><div class="kpi"><b style="color:var(--red)">'+c.lewat+'</b><span>Lewat target hasil</span></div></div>'
+  m.innerHTML='<h2>Dashboard</h2><p class="sub">Pantau sampel dari pengambilan, surat pengantar, invoice, pembayaran, hasil lab, sampai berkas diserahkan ke keuangan.</p>'
+  +'<div class="kpis"><div class="kpi"><b>'+c.total+'</b><span>Total sampel</span></div><div class="kpi"><b>'+c.belum+'</b><span>Belum dikirim</span></div><div class="kpi"><b>'+c.siap+'</b><span>Siap kirim</span></div><div class="kpi"><b>'+c.lab+'</b><span>Di lab</span></div><div class="kpi"><b>'+c.invoice+'</b><span>Invoice diterima</span></div><div class="kpi"><b>'+c.diajukan+'</b><span>Diajukan ke keuangan</span></div><div class="kpi"><b>'+c.dibayar+'</b><span>Dibayar, menunggu hasil</span></div><div class="kpi"><b>'+c.selesai+'</b><span>Hasil keluar</span></div><div class="kpi"><b>'+c.diserahkan+'</b><span>Berkas diserahkan</span></div><div class="kpi"><b style="color:var(--red)">'+c.lewat+'</b><span>Lewat target hasil</span></div></div>'
   +'<div class="card"><h3 style="margin-top:0">Alur sampel</h3>'
-  +[["Belum dikirim",c.belum],["Siap kirim",c.siap],["Di lab",c.lab],["Hasil keluar",c.selesai]].map(function(r){return '<div class="row"><span style="width:130px">'+r[0]+'</span><div class="bar" style="flex:1"><i style="width:'+pct(r[1])+'%"></i></div><b>'+r[1]+' ('+pct(r[1])+'%)</b></div>'}).join("<br>")
-  +'</div><div class="row">'+(canEdit()?'<button class="btn" onclick="formSampel()">＋ Tambah Sampel</button>':'')+'<button class="btn2" onclick="go(\'pengingat\')">⏰ Pengingat ('+(c.belum+c.siap+c.lewat)+')</button><button class="btn2" onclick="go(\'rekap\')">📊 Rekap</button></div>'
+  +[["Belum dikirim",c.belum],["Siap kirim",c.siap],["Di lab",c.lab],["Invoice diterima",c.invoice],["Diajukan ke keuangan",c.diajukan],["Dibayar, menunggu hasil",c.dibayar],["Hasil keluar",c.selesai],["Berkas diserahkan ke keuangan",c.diserahkan]].map(function(r){return '<div class="row"><span style="width:130px">'+r[0]+'</span><div class="bar" style="flex:1"><i style="width:'+pct(r[1])+'%"></i></div><b>'+r[1]+' ('+pct(r[1])+'%)</b></div>'}).join("<br>")
+  +'</div><div class="row">'+(canEdit()?'<button class="btn" onclick="formSampel()">＋ Tambah Sampel</button>':'')+'<button class="btn2" onclick="go(\'pengingat\')">⏰ Pengingat ('+(c.belum+c.siap+c.lewat+pengingatKeuanganCount())+')</button><button class="btn2" onclick="go(\'rekap\')">📊 Rekap</button></div>'
   +'<h3>Sampel terbaru</h3>'+(DB.sampel.slice().sort(function(a,b){return b.tglAmbil<a.tglAmbil?-1:1}).slice(0,5).map(function(s){return itemHTML(s)}).join("")||'<div class="card empty">Belum ada sampel. Tambahkan sampel LSU/SSU pertama.</div>');
  }
  else if(view==="sampel"){
   var list=DB.sampel.filter(function(s){return(!filterStatus||status(s)===filterStatus)&&(!filterJenis||s.jenis===filterJenis)&&(!filterQ||JSON.stringify(s).toLowerCase().indexOf(filterQ.toLowerCase())>=0)});
   m.innerHTML='<h2>Sampel LSU &amp; SSU</h2><p class="sub">'+list.length+' sampel tampil dari '+DB.sampel.length+' total.</p>'
   +'<div class="card"><div class="grid"><label>Cari<input id="fq" value="'+esc(filterQ)+'" placeholder="kode / pelanggan / kebun / blok" oninput="filterQ=this.value;renderKeep()"></label>'
-  +'<label>Status<select onchange="filterStatus=this.value;render()"><option value="">Semua</option><option value="belum"'+(filterStatus==="belum"?" selected":"")+'>Belum dikirim</option><option value="siap"'+(filterStatus==="siap"?" selected":"")+'>Siap kirim</option><option value="lab"'+(filterStatus==="lab"?" selected":"")+'>Di lab</option><option value="selesai"'+(filterStatus==="selesai"?" selected":"")+'>Hasil keluar</option></select></label>'
+  +'<label>Status<select onchange="filterStatus=this.value;render()"><option value="">Semua</option><option value="belum"'+(filterStatus==="belum"?" selected":"")+'>Belum dikirim</option><option value="siap"'+(filterStatus==="siap"?" selected":"")+'>Siap kirim</option><option value="lab"'+(filterStatus==="lab"?" selected":"")+'>Di lab</option><option value="invoice"'+(filterStatus==="invoice"?" selected":"")+'>Invoice diterima</option><option value="diajukan"'+(filterStatus==="diajukan"?" selected":"")+'>Diajukan ke keuangan</option><option value="dibayar"'+(filterStatus==="dibayar"?" selected":"")+'>Dibayar, menunggu hasil</option><option value="selesai"'+(filterStatus==="selesai"?" selected":"")+'>Hasil keluar</option><option value="diserahkan"'+(filterStatus==="diserahkan"?" selected":"")+'>Berkas diserahkan</option></select></label>'
   +'<label>Jenis<select onchange="filterJenis=this.value;render()"><option value="">Semua</option><option value="LSU"'+(filterJenis==="LSU"?" selected":"")+'>LSU (daun)</option><option value="SSU"'+(filterJenis==="SSU"?" selected":"")+'>SSU (tanah)</option></select></label></div></div>'
   +(canEdit()?'<div class="row" style="margin-bottom:12px"><button class="btn" onclick="formSampel()">＋ Tambah Sampel</button></div>':'<p class="meta">Akun lihat saja — data bisa dilihat, dicari, dan diekspor, tidak bisa diubah.</p>')
   +(list.map(function(s){var act='';if(canEdit()&&!terkunci(s))act+='<button class="btn2" onclick="formSampel('+s.id+')">✏️ Edit</button>';if(canEdit()&&status(s)==="belum")act+='<button class="btn" onclick="pilihSampelBatch('+s.id+')">🚚 Masukkan Batch</button>';if(status(s)==="siap"&&batchOf(s))act+='<button class="btn2" onclick="lihatBatch('+batchOf(s).id+')">📄 Lihat Surat</button>';if(canEdit()&&s.tglKirim&&!s.tglHasil)act+='<button class="btn" onclick="formHasil('+s.id+')">🔬 Input Hasil</button>';if(canEdit()&&s.tglHasil)act+='<button class="btn2" onclick="formHasil('+s.id+')">✏️ Edit Hasil</button>';if(isAdmin()&&!terkunci(s))act+='<button class="btn-danger" onclick="hapus('+s.id+')">Hapus</button>';if(terkunci(s))act+='<span class="meta">🔒 Data inti terkunci</span>';return itemHTML(s,act)}).join("")||'<div class="card empty">Tidak ada sampel sesuai filter.</div>');
@@ -296,20 +328,22 @@ function render(){renderUserbar();var m=document.getElementById('main');
   m.innerHTML='<h2>Pengingat</h2><p class="sub">Sampel dan batch yang perlu ditindaklanjuti hari ini.</p>'
   +'<h3>📦 Belum dikirim ('+a.length+')</h3>'+(a.map(function(s){return itemHTML(s,canEdit()?'<button class="btn" onclick="pilihSampelBatch('+s.id+')">🚚 Masukkan Batch</button>':'')}).join("")||'<div class="card empty">Tidak ada.</div>')
   +'<h3>📄 Siap kirim, belum berangkat ('+siapList.length+' sampel · '+batchSiap.length+' batch)</h3>'+(batchSiap.map(function(x){return batchCardHTML(x)}).join("")||'<div class="card empty">Tidak ada batch siap kirim.</div>')
+  +pengingatKeuanganHTML()
   +'<h3>🔴 Lewat target hasil ('+l.length+')</h3>'+(l.map(function(s){return itemHTML(s,canEdit()?'<button class="btn" onclick="formHasil('+s.id+')">🔬 Input Hasil</button>':'')}).join("")||'<div class="card empty">Tidak ada yang lewat target.</div>')
   +'<h3>⏳ Hasil belum keluar ('+b.length+')</h3>'+(b.map(function(s){return itemHTML(s)}).join("")||'<div class="card empty">Tidak ada.</div>')
   +'<h3>📌 Tindak lanjut belum selesai ('+t.length+')</h3>'+(t.map(function(s){return itemHTML(s,canEdit()?'<button class="btn2" onclick="formHasil('+s.id+')">Update Tindak Lanjut</button>':'')}).join("")||'<div class="card empty">Semua tindak lanjut selesai.</div>');
  }
  else if(view==="rekap"){
   var list=DB.sampel.filter(function(s){return!rekapBulan||s.tglAmbil.slice(0,7)===rekapBulan});
-  var byKebun={};list.forEach(function(s){var k=s.kebun;byKebun[k]=byKebun[k]||{total:0,belum:0,siap:0,lab:0,selesai:0,lsu:0,ssu:0};var r=byKebun[k];r.total++;r[status(s)]++;if(s.jenis==="LSU")r.lsu++;else r.ssu++});
+  var byKebun={};list.forEach(function(s){var k=s.kebun;byKebun[k]=byKebun[k]||{total:0,belum:0,siap:0,lab:0,invoice:0,diajukan:0,dibayar:0,selesai:0,diserahkan:0,lsu:0,ssu:0};var r=byKebun[k];r.total++;r[status(s)]++;if(s.jenis==="LSU")r.lsu++;else r.ssu++});
   var byLab={};list.forEach(function(s){if(s.lab)byLab[s.lab]=(byLab[s.lab]||0)+1});
   var cc=counts(list);
   m.innerHTML='<h2>Rekap per Kebun &amp; Periode</h2><p class="sub">Berdasarkan tanggal pengambilan sampel.</p>'
   +'<div class="card"><div class="grid"><label>Periode (bulan)<input type="month" value="'+rekapBulan+'" onchange="rekapBulan=this.value;render()"></label><label>&nbsp;<button class="btn2" onclick="rekapBulan=\'\';render()">Semua Periode</button></label></div></div>'
-  +'<div class="kpis"><div class="kpi"><b>'+cc.total+'</b><span>Total periode</span></div><div class="kpi"><b>'+cc.belum+'</b><span>Belum dikirim</span></div><div class="kpi"><b>'+cc.siap+'</b><span>Siap kirim</span></div><div class="kpi"><b>'+cc.lab+'</b><span>Di lab</span></div><div class="kpi"><b>'+cc.selesai+'</b><span>Hasil keluar</span></div></div>'
-  +'<div class="card"><h3 style="margin-top:0">Per Kebun</h3><table><tr><th>Kebun</th><th>Total</th><th>LSU</th><th>SSU</th><th>Belum kirim</th><th>Siap kirim</th><th>Di lab</th><th>Hasil keluar</th></tr>'
-  +(Object.keys(byKebun).map(function(k){var r=byKebun[k];return '<tr><td>'+esc(k)+'</td><td>'+r.total+'</td><td>'+r.lsu+'</td><td>'+r.ssu+'</td><td>'+r.belum+'</td><td>'+r.siap+'</td><td>'+r.lab+'</td><td>'+r.selesai+'</td></tr>'}).join("")||'<tr><td colspan="8">Tidak ada data periode ini.</td></tr>')+'</table></div>'
+  +'<div class="kpis"><div class="kpi"><b>'+cc.total+'</b><span>Total periode</span></div><div class="kpi"><b>'+cc.belum+'</b><span>Belum dikirim</span></div><div class="kpi"><b>'+cc.siap+'</b><span>Siap kirim</span></div><div class="kpi"><b>'+cc.lab+'</b><span>Di lab</span></div><div class="kpi"><b>'+cc.invoice+'</b><span>Invoice diterima</span></div><div class="kpi"><b>'+cc.diajukan+'</b><span>Diajukan</span></div><div class="kpi"><b>'+cc.dibayar+'</b><span>Dibayar</span></div><div class="kpi"><b>'+cc.selesai+'</b><span>Hasil keluar</span></div><div class="kpi"><b>'+cc.diserahkan+'</b><span>Diserahkan</span></div></div>'
+  +'<div class="card"><h3 style="margin-top:0">Per Kebun</h3><table><tr><th>Kebun</th><th>Total</th><th>LSU</th><th>SSU</th><th>Belum kirim</th><th>Siap kirim</th><th>Di lab</th><th>Invoice</th><th>Diajukan</th><th>Dibayar</th><th>Hasil keluar</th><th>Diserahkan</th></tr>'
+  +(Object.keys(byKebun).map(function(k){var r=byKebun[k];return '<tr><td>'+esc(k)+'</td><td>'+r.total+'</td><td>'+r.lsu+'</td><td>'+r.ssu+'</td><td>'+r.belum+'</td><td>'+r.siap+'</td><td>'+r.lab+'</td><td>'+r.invoice+'</td><td>'+r.diajukan+'</td><td>'+r.dibayar+'</td><td>'+r.selesai+'</td><td>'+r.diserahkan+'</td></tr>'}).join("")||'<tr><td colspan="12">Tidak ada data periode ini.</td></tr>')+'</table></div>'
+  +rekapKeuanganHTML()
   +'<div class="card"><h3 style="margin-top:0">Per Lab Tujuan</h3><table><tr><th>Lab</th><th>Sampel dikirim</th></tr>'
   +(Object.keys(byLab).map(function(k){return '<tr><td>'+esc(k)+'</td><td>'+byLab[k]+'</td></tr>'}).join("")||'<tr><td colspan="2">Belum ada pengiriman.</td></tr>')+'</table></div>';
  }
@@ -338,9 +372,9 @@ function render(){renderUserbar();var m=document.getElementById('main');
   +'<div class="card"><h3 style="margin-top:0">Reset Data</h3>'+(isAdmin()?'<div class="row"><button class="btn-danger" onclick="resetKosong()">🗑️ Reset Kosongkan Semua Data</button></div>':'<p class="meta">Reset data hanya untuk admin.</p>')+'</div>';
  }
  else if(view==="pengaturan"){m.innerHTML=formPengaturan()}
- else if(view==="surat"||view==="label"){
+ else if(view==="surat"||view==="label"||view==="pembayaran"||view==="serahterima"){
   var bb=batchById(currentBatchId);
-  if(!bb){m.innerHTML='<h2>'+(view==="surat"?"Surat Pengantar":"Label Kemasan")+'</h2><div class="card empty">Batch tidak ditemukan.</div><button class="btn2" onclick="go(\'kirim\')">← Pengiriman Lab</button>'}
+  if(!bb){m.innerHTML='<h2>Dokumen Batch</h2><div class="card empty">Batch tidak ditemukan.</div><button class="btn2" onclick="go(\'kirim\')">← Pengiriman Lab</button>'}
   else{
    var aksi='<button class="btn2" onclick="go(\'kirim\')">← Pengiriman Lab</button>'
     +'<button class="btn2" onclick="lihatBatch('+bb.id+')">📄 Surat</button>'
@@ -349,9 +383,11 @@ function render(){renderUserbar();var m=document.getElementById('main');
     +'<button class="btn2" onclick="lihatLabel('+bb.id+')">🏷️ Label</button>'
     +'<button class="btn2" onclick="unduhLabel('+bb.id+')">Unduh Label</button>';
    if(canEdit()&&bb.status==="siap")aksi+='<button class="btn2" onclick="formEditBatch('+bb.id+')">✏️ Edit Batch</button><button class="btn" onclick="formTandaiTerkirim('+bb.id+')">🚚 Tandai Terkirim</button>';
-   m.innerHTML='<h2>'+(view==="surat"?"Surat Pengantar":"Label Kemasan")+' — '+esc(bb.kodeBatch)+'</h2><p class="sub">'+modeLabel(bb.mode)+' · surat '+esc(nomorLabel(bb))+' · '+batchStatusLabel(bb)+'. Geser menyamping bila pratinjau lebih lebar dari layar.</p>'
+   aksi+=keuanganAksiHTML(bb)+dokumenAksiHTML(bb);
+   var judulDoc=view==="surat"?"Surat Pengantar":(view==="label"?"Label Kemasan":(view==="pembayaran"?"Form Aplikasi Permohonan Pembayaran Via Bank":"Berita Acara Serah Terima Berkas"));
+   m.innerHTML='<h2>'+judulDoc+' — '+esc(bb.kodeBatch)+'</h2><p class="sub">'+modeLabel(bb.mode)+' · surat '+esc(nomorLabel(bb))+' · '+tahapLabel(keuanganTahap(bb))+'. Geser menyamping bila pratinjau lebih lebar dari layar.</p>'
    +'<div class="row" style="margin-bottom:12px">'+aksi+'</div>'
-   +'<div class="docwrap">'+(view==="surat"?suratHTML(bb):labelHTML(bb))+'</div>';
+   +'<div class="docwrap">'+(view==="surat"?suratHTML(bb):(view==="label"?labelHTML(bb):(view==="pembayaran"?pembayaranHTML(bb):serahTerimaHTML(bb))))+'</div>';
   }
  }
  else if(view==="infologin"){var u=currentUser();
@@ -383,7 +419,7 @@ function render(){renderUserbar();var m=document.getElementById('main');
    +'</div></div>'}).join("");
  }
  else if(view==="log"){
-  var kats=["Login","Sampel","Pengiriman","Surat","Label","Hasil","Ekspor","Backup","Pengguna","Pengaturan","Sistem"];
+  var kats=["Login","Sampel","Pengiriman","Surat","Label","Keuangan","Hasil","Ekspor","Backup","Pengguna","Pengaturan","Sistem"];
   var list=LOG.filter(function(l){return(!logKategori||l.kategori===logKategori)&&(!logQ||JSON.stringify(l).toLowerCase().indexOf(logQ.toLowerCase())>=0)});
   m.innerHTML='<h2>Log Aktivitas</h2><p class="sub">'+list.length+' catatan tampil dari '+LOG.length+' total di perangkat ini. Login gagal tercatat tanpa password.</p>'
   +'<div class="card"><div class="grid"><label>Cari log<input id="lq" value="'+esc(logQ)+'" placeholder="aksi / pengguna / detail" oninput="logQ=this.value;renderKeepLog()"></label>'
@@ -557,7 +593,7 @@ function batchById(id){return DB.batch.find(function(b){return String(b.id)===St
 function sampelBatch(b){return (b.sampelIds||[]).map(byId).filter(Boolean)}
 function hitungBatch(b){var list=sampelBatch(b);return{total:list.length,lsu:list.filter(function(s){return s.jenis==="LSU"}).length,ssu:list.filter(function(s){return s.jenis==="SSU"}).length,kebun:uniq(list.map(function(s){return s.kebun})).length}}
 function modeLabel(m){return m==="GABUNGAN"?"Gabungan LSU+SSU":m+" saja"}
-function batchStatusLabel(b){return b.status==="siap"?"Siap kirim":(b.status==="terkirim"?"Terkirim / Di lab":"Dibatalkan")}
+function batchStatusLabel(b){return b.status==="batal"?"Dibatalkan":tahapLabel(keuanganTahap(b))}
 function batchCardHTML(b){
  var c=hitungBatch(b);
  var act='<button class="btn2" onclick="lihatBatch('+b.id+')">📄 Pratinjau Surat</button>'
@@ -567,11 +603,14 @@ function batchCardHTML(b){
  if(canEdit()&&b.status==="siap")act+='<button class="btn2" onclick="formEditBatch('+b.id+')">✏️ Edit Batch</button>'
   +'<button class="btn" onclick="formTandaiTerkirim('+b.id+')">🚚 Tandai Terkirim</button>'
   +'<button class="btn-danger" onclick="batalkanBatch('+b.id+')">Batalkan Batch</button>';
- if(b.status==="terkirim")act+='<span class="meta">🔒 Batch terkunci'+(b.resi?' · resi '+esc(b.resi):'')+'</span>';
- return '<div class="item"><div class="row"><h3>'+esc(b.kodeBatch)+' · '+modeLabel(b.mode)+'</h3><span class="sp"></span><span class="badge '+(b.status==="siap"?"b-siap":(b.status==="terkirim"?"b-lab":"b-lewat"))+'">'+batchStatusLabel(b)+'</span></div>'
+ act+=keuanganAksiHTML(b);
+ if(b.status==="terkirim")act+='<span class="meta">🔒 Isi batch terkunci'+(b.resi?' · resi '+esc(b.resi):'')+'</span>';
+ return '<div class="item"><div class="row"><h3>'+esc(b.kodeBatch)+' · '+modeLabel(b.mode)+'</h3><span class="sp"></span><span class="badge '+(b.status==="batal"?"b-lewat":"b-"+keuanganTahap(b))+'">'+batchStatusLabel(b)+'</span></div>'
  +'<div class="meta">Surat '+esc(nomorLabel(b))+' · '+fmtD(b.tanggalSurat)+'<br>Tujuan: '+esc(b.lab)+' · '+c.total+' sampel ('+c.lsu+' LSU, '+c.ssu+' SSU) · target hasil '+fmtD(b.targetHasil)
  +(b.tglKirim?'<br>Terkirim '+fmtD(b.tglKirim)+(b.resi?' · resi '+esc(b.resi):''):'')
+ +keuanganRingkas(b)
  +'<br>'+sampelBatch(b).map(function(s){return esc(s.kode)}).join(", ")+'</div>'
+ +(b.status==="terkirim"?berkasMiniHTML(b):'')
  +'<div class="row" style="margin-top:10px">'+act+'</div></div>';
 }
 function kirimHTML(){
@@ -651,7 +690,7 @@ function sinkronNomorBersama(){
 }
 function formatNomorSurat(urut,mode,tanggal){
  var bl=parseInt(String(tanggal||"").slice(5,7),10);if(!(bl>=1&&bl<=12))bl=new Date().getMonth()+1;
- var segmen=mode==="SSU"?"Agronomis-SSU":(mode==="GABUNGAN"?"Agronomis-LSU-SSU":"Agronomis-LSU");
+ var segmen=mode==="SSU"?"Agronomis-SSU":(mode==="GABUNGAN"?"Agronomis-LSU-SSU":(mode==="SERAH"?"Agronomis-SerahTerima":"Agronomis-LSU"));
  return String(urut).padStart(3,"0")+"/"+segmen+"/"+BULAN_ROMAWI[bl-1]+"/"+tahunSurat(tanggal);
 }
 function nomorTampil(b){
@@ -687,7 +726,7 @@ function buatSatuBatch(mode,list,lab,alamatLab,paramLSU,paramSSU,targetHasil){
  var nomor=ambilNomorSurat(mode,tanggal);
  var b={id:id,kodeBatch:kodeBatchBerikutnya(mode,tanggal),nomorSurat:nomor.nomor,nomorUrut:nomor.urut,mode:mode,lab:lab,alamatLab:alamatLab||"",
   parameterLSU:paramLSU,parameterSSU:paramSSU,targetHasil:targetHasil,tanggalSurat:tanggal,status:"siap",
-  sampelIds:list.map(function(s){return s.id}),tglKirim:"",resi:"",dibuatOleh:u?u.nama:"",dibuatPada:new Date().toISOString(),diubahPada:new Date().toISOString()};
+  sampelIds:list.map(function(s){return s.id}),tglKirim:"",resi:"",keuangan:defaultKeuangan(),dibuatOleh:u?u.nama:"",dibuatPada:new Date().toISOString(),diubahPada:new Date().toISOString()};
  DB.batch.push(b);
  list.forEach(function(s){s.batchId=String(id);s.lab=lab;s.targetHasil=targetHasil;s.tglKirim="";s.resi=""});
  return b;
@@ -872,9 +911,10 @@ function dokumenCetak(judul,isi,kelas){
  var css=document.querySelector("style").textContent;
  var ekstra=kelas==="surat"
   ?'@page{size:A4 portrait;margin:34mm 18mm 26mm}@media print{body{padding:0}.surat{padding:0}.surat .isi-surat{padding-top:0}.label{break-inside:avoid}}'
-  :'@page{size:A4 portrait;margin:12mm}@media print{body{padding:0}.label{break-inside:avoid}}';
+  :(kelas==="bayar"?'@page{size:A4 landscape;margin:10mm}@media print{body{padding:0}.formbayar{padding:0}}'
+  :'@page{size:A4 portrait;margin:12mm}@media print{body{padding:0}.label{break-inside:avoid}}');
  return '<!doctype html><html lang="id"><head><meta charset="utf-8"><title>'+esc(judul)+'</title><style>'+css
- +'body{background:#fff;padding:0}.docwrap{background:#fff;padding:0;overflow:visible}.surat,.labels{box-shadow:none;width:auto;min-height:auto}'
+ +'body{background:#fff;padding:0}.docwrap{background:#fff;padding:0;overflow:visible}.surat,.labels,.formbayar{box-shadow:none;width:auto;min-height:auto}'
  +ekstra
  +'</style></head><body><div class="docwrap">'+isi+'</div></body></html>';
 }
@@ -914,7 +954,7 @@ function formPengaturan(){
  +'<label>Nama Atasan<input name="atasan" value="'+esc(p.atasan)+'" placeholder="nama atasan" '+(boleh?"":"disabled")+'></label>'
  +'<label>Kontak Pengirim<input name="kontak" value="'+esc(p.kontak)+'" placeholder="nomor WhatsApp" '+(boleh?"":"disabled")+'></label>'
  +'<label>Nomor Surat Berikutnya (tahun '+new Date().getFullYear()+', bersama lintas sistem)<input type="number" name="nomorSuratBerikutnya" min="1" step="1" value="'+nomorBerikutnyaUntuk(new Date().getFullYear())+'" '+(boleh?"":"disabled")+'></label>'
- +'<label>Daftar Laboratorium — satu per baris: Nama Lab | alamat baris 1; alamat baris 2<textarea name="labs" rows="4" '+(boleh?"":"disabled")+'>'+esc(p.labs.map(function(x){return x.alamat?x.nama+" | "+x.alamat.replace(/\n/g,"; "):x.nama}).join("\n"))+'</textarea></label>'
+ +'<label>Daftar Laboratorium &amp; Rekening — satu per baris: Nama Lab | alamat 1; alamat 2 | Bank | No Rekening | Nama Rekening<textarea name="labs" rows="4" '+(boleh?"":"disabled")+'>'+esc(p.labs.map(labKeBaris).join("\n"))+'</textarea></label>'
  +'<label>Template Parameter LSU (teks sebaris di surat)<textarea name="paramLSU" rows="2" '+(boleh?"":"disabled")+'>'+esc(paramLSUTampil(p.paramLSU))+'</textarea></label>'
  +'<label>Template Parameter SSU (satu per baris: Element | Unit)<textarea name="paramSSU" rows="6" '+(boleh?"":"disabled")+'>'+esc(paramSSUTampil(p.paramSSU))+'</textarea></label>'
  +'</div>'
@@ -938,7 +978,7 @@ function submitPengaturan(e){
  var nbRaw=String(fd.get("nomorSuratBerikutnya")||"").trim();var nb=parseInt(nbRaw,10);
  if(nbRaw!==""&&!(nb>0)){toast("Nomor surat berikutnya harus bilangan bulat mulai 1.");return}
  if(nb>0)simpanNomorBerikutnya(new Date().getFullYear(),nb);
- p.labs=String(fd.get("labs")||"").split(/\n+/).map(function(x){x=x.trim();if(!x)return null;var i=x.indexOf("|");if(i<0)return{nama:x,alamat:""};return{nama:x.slice(0,i).trim(),alamat:x.slice(i+1).split(";").map(function(a){return a.trim()}).filter(Boolean).join("\n")}}).filter(function(x){return x&&x.nama}).slice(0,50);
+ p.labs=String(fd.get("labs")||"").split(/\n+/).map(parseLabBaris).filter(function(x){return x&&x.nama}).slice(0,50);
  if(!p.kotaSurat)p.kotaSurat="Padang";
  var selesai=function(){if(!save())return;addLog("Pengaturan","Pengaturan kop & lab disimpan","Perusahaan: "+(p.perusahaan||"-")+" · "+p.labs.length+" laboratorium · pengirim: "+(p.pengirim||"-"));toast("Pengaturan tersimpan");render()};
  var file=document.getElementById('logoFile').files[0];
@@ -953,6 +993,355 @@ function submitPengaturan(e){
   img.onerror=function(){toast("Logo tidak bisa dibaca.")};img.src=r.result};
  r.readAsDataURL(file);
 }
+
+/* ===== Flow keuangan lab (v1.4.0, keputusan ro 22 Dec 2026) =====
+   Sampel datang/diambil -> surat pengantar -> invoice dari lab ->
+   Aplikasi Permohonan Pembayaran Via Bank ke divisi keuangan ->
+   dibayar -> menunggu hasil uji -> hasil keluar -> semua berkas
+   direkap dan diserahkan kembali ke bidang keuangan (berita acara).
+   Form pembayaran TIDAK bernomor (form asli ro tidak bernomor);
+   berita acara serah terima mengambil urutan bersama segmen
+   Agronomis-SerahTerima dari penghitung agronomis_nomor_surat_v1. */
+function defaultKeuangan(){return{noInvoice:"",tglInvoice:"",tglJTP:"",biayaUji:0,potongPPh:0,dariRekening:"",invoiceFileNama:"",invoiceFileData:"",bank:"",noRek:"",namaRek:"",tglDiajukan:"",tglDibayar:"",buktiFileNama:"",buktiFileData:"",serah:{nomorUrut:0,nomor:"",tanggal:"",penerima:"",diserahkanPada:"",berkas:[]}}}
+function normalizeKeuangan(r){
+ var k=defaultKeuangan();if(!r||typeof r!=="object")return k;
+ ["noInvoice","tglInvoice","tglJTP","dariRekening","invoiceFileNama","invoiceFileData","bank","noRek","namaRek","tglDiajukan","tglDibayar","buktiFileNama","buktiFileData"].forEach(function(f){k[f]=r[f]==null?"":String(r[f]).slice(0,f.indexOf("FileData")>=0?2000000:500)});
+ ["tglInvoice","tglJTP","tglDiajukan","tglDibayar"].forEach(function(f){if(!/^\d{4}-\d{2}-\d{2}$/.test(k[f]))k[f]=""});
+ k.biayaUji=Math.max(0,Math.round(Number(r.biayaUji)||0));
+ k.potongPPh=Math.max(0,Math.round(Number(r.potongPPh)||0));
+ if(k.potongPPh>k.biayaUji)k.potongPPh=k.biayaUji;
+ if(["1","2","3","4"].indexOf(k.dariRekening)<0)k.dariRekening="";
+ var sr=(r.serah&&typeof r.serah==="object")?r.serah:{};
+ k.serah.nomorUrut=parseInt(sr.nomorUrut,10)>0?parseInt(sr.nomorUrut,10):0;
+ k.serah.nomor=String(sr.nomor||"").slice(0,100);
+ k.serah.tanggal=/^\d{4}-\d{2}-\d{2}$/.test(sr.tanggal||"")?sr.tanggal:"";
+ k.serah.penerima=String(sr.penerima||"").slice(0,200);
+ k.serah.diserahkanPada=String(sr.diserahkanPada||"").slice(0,40);
+ k.serah.berkas=Array.isArray(sr.berkas)?sr.berkas.slice(0,10).map(function(x){return{nama:String((x&&x.nama)||"").slice(0,300),jumlah:String((x&&x.jumlah)||"1 berkas").slice(0,30),lengkap:!!(x&&x.lengkap)}}):[];
+ return k}
+function keuangan(b){if(!b.keuangan)b.keuangan=defaultKeuangan();return b.keuangan}
+function nilaiBersih(k){return Math.max(0,(Number(k.biayaUji)||0)-(Number(k.potongPPh)||0))}
+function fmtRp(n){return String(Math.round(Number(n)||0)).replace(/\B(?=(\d{3})+(?!\d))/g,".")}
+function terbilangKalimat(n){var t=terbilang(n);return t.charAt(0)+t.slice(1).toLowerCase()}
+var BULAN_EN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmtTglBayar(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||""))return"";var p=d.split("-");return p[2]+"-"+BULAN_EN[Number(p[1])-1]+"-"+p[0].slice(2)}
+var HARI=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+function hariNama(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||""))return"";var p=d.split("-");return HARI[new Date(Number(p[0]),Number(p[1])-1,Number(p[2])).getDay()]}
+function labSetting(nama){return DB.pengaturan.labs.find(function(x){return x.nama.toLowerCase()===String(nama||"").trim().toLowerCase()})||null}
+function labKeBaris(x){var bagian=[x.nama,(x.alamat||"").replace(/\n/g,"; "),x.bank||"",x.noRek||"",x.namaRek||""];
+ while(bagian.length>1&&!bagian[bagian.length-1])bagian.pop();
+ return bagian.join(" | ")}
+function parseLabBaris(x){x=String(x||"").trim();if(!x)return null;
+ var p=x.split("|").map(function(a){return a.trim()});
+ return{nama:p[0]||"",alamat:(p[1]||"").split(";").map(function(a){return a.trim()}).filter(Boolean).join("\n"),bank:p[2]||"",noRek:p[3]||"",namaRek:p[4]||""}}
+function hasilBatchLengkap(b){var list=sampelBatch(b);return list.length>0&&list.every(function(s){return s.tglHasil})}
+function keuanganTahap(b){
+ if(!b)return"belum";
+ if(b.status==="batal")return"batal";
+ if(b.status==="siap")return"siap";
+ var k=keuangan(b);
+ if(k.serah.diserahkanPada)return"diserahkan";
+ if(hasilBatchLengkap(b))return"selesai";
+ if(k.tglDibayar)return"dibayar";
+ if(k.tglDiajukan)return"diajukan";
+ if(k.noInvoice||k.biayaUji>0)return"invoice";
+ return"lab"}
+function tahapLabel(t){return{belum:"Belum dikirim",siap:"Siap kirim",lab:"Di lab",invoice:"Invoice diterima",diajukan:"Diajukan ke keuangan",dibayar:"Dibayar, menunggu hasil",selesai:"Hasil keluar",diserahkan:"Berkas diserahkan ke keuangan",batal:"Dibatalkan"}[t]||t}
+function berkasBerkas(b){
+ var k=keuangan(b),c=hitungBatch(b);
+ var jenisTeks=b.mode==="SSU"?"SSU":(b.mode==="GABUNGAN"?"LSU+SSU":"LSU");
+ return[
+  {nama:"Surat pengantar sampel"+(nomorTampil(b)?" No "+nomorTampil(b):""),jumlah:"1 berkas",lengkap:b.status!=="batal"},
+  {nama:"Invoice laboratorium"+(k.noInvoice?" No "+k.noInvoice:""),jumlah:"1 berkas",lengkap:!!(k.noInvoice||k.biayaUji>0)},
+  {nama:"Form Aplikasi Permohonan Pembayaran Via Bank",jumlah:"1 berkas",lengkap:!!k.tglDiajukan},
+  {nama:"Bukti pembayaran ke laboratorium",jumlah:"1 berkas",lengkap:!!k.tglDibayar},
+  {nama:"Hasil uji laboratorium ("+c.total+" sampel "+jenisTeks+")",jumlah:"1 berkas",lengkap:hasilBatchLengkap(b)}]}
+function berkasMiniHTML(b){
+ var list=berkasBerkas(b),n=list.filter(function(x){return x.lengkap}).length;
+ return '<div class="berkas-mini"><b>Berkas '+n+'/'+list.length+' lengkap:</b> '
+  +list.map(function(x){return '<span class="'+(x.lengkap?"ok":"no")+'">'+(x.lengkap?"☑":"☐")+" "+esc(x.nama.split(" No ")[0].replace("Form Aplikasi Permohonan Pembayaran Via Bank","Form pembayaran"))+"</span>"}).join(" · ")+"</div>"}
+function keuanganRingkas(b){
+ if(!b||b.status!=="terkirim")return"";
+ var k=keuangan(b),out="";
+ if(k.noInvoice||k.biayaUji>0)out+="<br>Invoice "+esc(k.noInvoice||"—")+" · biaya Rp"+fmtRp(k.biayaUji)+" · PPh Rp"+fmtRp(k.potongPPh)+" · nilai Rp"+fmtRp(nilaiBersih(k))+(k.tglJTP?" · JTP "+fmtD(k.tglJTP):"");
+ if(k.tglDiajukan)out+="<br>Diajukan ke keuangan "+fmtD(k.tglDiajukan);
+ if(k.tglDibayar)out+="<br>Dibayar "+fmtD(k.tglDibayar)+(k.buktiFileNama?" · bukti: "+esc(k.buktiFileNama):"");
+ if(k.serah.nomor)out+="<br>Serah terima "+esc(k.serah.nomor)+(k.serah.diserahkanPada?" · diserahkan "+fmtD(k.serah.tanggal)+" ke "+esc(k.serah.penerima||"bidang keuangan"):" · belum diserahkan");
+ return out}
+function keuanganAksiHTML(b){
+ var k=keuangan(b),act="",diserahkan=!!k.serah.diserahkanPada;
+ if(b.status!=="terkirim")return"";
+ if(canEdit()&&!diserahkan)act+='<button class="btn2" onclick="formInvoice('+b.id+')">🧾 '+(k.noInvoice||k.biayaUji>0?"Edit Invoice":"Catat Invoice")+'</button>';
+ if(k.noInvoice||k.biayaUji>0){
+  if(k.tglDiajukan||canEdit())act+='<button class="btn2" onclick="lihatPembayaran('+b.id+')">🏦 Form Pembayaran</button>';
+ }
+ if(canEdit()&&k.tglDiajukan&&!k.tglDibayar&&!diserahkan)act+='<button class="btn" onclick="formBayar('+b.id+')">💸 Catat Pembayaran</button>';
+ if(canEdit()&&k.tglDibayar&&!diserahkan)act+='<button class="btn2" onclick="formBayar('+b.id+')">✏️ Edit Pembayaran</button>';
+ if(k.serah.nomor||canEdit())act+='<button class="btn2" onclick="lihatSerahTerima('+b.id+')">🤝 Serah Terima Berkas</button>';
+ if(canEdit()&&diserahkan)act+='<button class="btn-danger" onclick="batalkanPenyerahan('+b.id+')">Batalkan Penyerahan</button>';
+ return act}
+function bacaLampiran(file,cb){
+ if(!file){cb(null);return}
+ if(file.type.indexOf("image")===0&&file.size<1500000){var r=new FileReader();r.onload=function(){cb({nama:file.name,data:r.result})};r.onerror=function(){cb({nama:file.name,data:""})};r.readAsDataURL(file)}
+ else cb({nama:file.name,data:""})}
+function formInvoice(id){
+ if(!guardEdit())return;var b=batchById(id);if(!b||b.status!=="terkirim"){toast("Invoice dicatat sesudah batch terkirim ke lab.");return}
+ var k=keuangan(b);
+ if(k.serah.diserahkanPada){toast("Berkas sudah diserahkan ke keuangan dan terkunci. Batalkan penyerahan dulu bila perlu koreksi.");return}
+ var lab=labSetting(b.lab);
+ var bank=k.bank||(lab?lab.bank:""),noRek=k.noRek||(lab?lab.noRek:""),namaRek=k.namaRek||(lab?lab.namaRek:"");
+ openSheet('<h2>Invoice Lab — '+esc(b.kodeBatch)+'</h2><p class="sub">Surat '+esc(nomorLabel(b))+' · '+esc(b.lab)+'. Isi dari invoice lab; nilai bersih dihitung sistem.</p><form id="f"><div class="grid">'
+ +'<label>Nomor Invoice<input name="noInvoice" required value="'+esc(k.noInvoice)+'" placeholder="nomor invoice dari lab"></label>'
+ +'<label>Tanggal Invoice<input type="date" name="tglInvoice" value="'+esc(k.tglInvoice||dOff(0))+'"></label>'
+ +'<label>Tanggal JTP<input type="date" name="tglJTP" value="'+esc(k.tglJTP)+'"></label>'
+ +'<label>Dari Rekening<select name="dariRekening"><option value="">— pilih —</option>'+["1","2","3","4"].map(function(n){return '<option'+(k.dariRekening===n?" selected":"")+'>'+n+'</option>'}).join("")+'</select></label>'
+ +'<label>Biaya Uji Analisa (Rp)<input type="number" name="biayaUji" min="0" step="1" required value="'+(k.biayaUji||"")+'" oninput="hitungNilaiForm()"></label>'
+ +'<label>Potong PPh (Rp)<input type="number" name="potongPPh" min="0" step="1" value="'+(k.potongPPh||0)+'" oninput="hitungNilaiForm()"></label>'
+ +'<label>Bank Tujuan<input name="bank" value="'+esc(bank)+'" placeholder="nama bank lab"></label>'
+ +'<label>Rek Tujuan<input name="noRek" value="'+esc(noRek)+'" placeholder="nomor rekening lab"></label>'
+ +'<label>Nama Rek<input name="namaRek" value="'+esc(namaRek)+'" placeholder="nama pemilik rekening"></label>'
+ +'<label>Foto / File Invoice<input type="file" id="fileInvoice" accept="image/*,.pdf"></label></div>'
+ +(k.invoiceFileNama?'<p class="meta">Invoice saat ini: '+esc(k.invoiceFileNama)+'</p>':'')
+ +(lab&&(lab.bank||lab.noRek)?'<p class="meta">Rekening tujuan terisi dari Pengaturan Lab; ubah di sini hanya untuk pengajuan ini.</p>':'<p class="meta">Rekening lab belum ada di pengaturan — isi di sini untuk pengajuan ini, atau lengkapi sekali di Pengaturan Kop &amp; Lab (admin).</p>')
+ +'<p><b>Nilai dibayar: Rp<span id="nilaiForm">'+fmtRp(nilaiBersih(k))+'</span></b> <span class="meta" id="terbilangForm">#'+esc(terbilangKalimat(nilaiBersih(k)))+' rupiah#</span></p>'
+ +'<div class="row" style="margin-top:14px"><button class="btn">🧾 Simpan Invoice</button><button class="btn2" type="button" onclick="closeSheet()">Batal</button></div></form>');
+ document.getElementById('f').onsubmit=function(e){e.preventDefault();if(!guardEdit())return;var fd=new FormData(this);
+  var biaya=Math.round(Number(fd.get("biayaUji"))||0),pph=Math.round(Number(fd.get("potongPPh"))||0);
+  if(biaya<0||pph<0){toast("Biaya dan PPh tidak boleh negatif.");return}
+  if(pph>biaya){toast("Potong PPh tidak boleh lebih besar dari biaya uji.");return}
+  k.noInvoice=String(fd.get("noInvoice")||"").trim();k.tglInvoice=String(fd.get("tglInvoice")||"");k.tglJTP=String(fd.get("tglJTP")||"");
+  k.dariRekening=String(fd.get("dariRekening")||"");k.biayaUji=biaya;k.potongPPh=pph;
+  k.bank=String(fd.get("bank")||"").trim();k.noRek=String(fd.get("noRek")||"").trim();k.namaRek=String(fd.get("namaRek")||"").trim();
+  var file=document.getElementById('fileInvoice').files[0];
+  bacaLampiran(file,function(lamp){if(lamp){k.invoiceFileNama=lamp.nama;k.invoiceFileData=lamp.data}
+   b.diubahPada=new Date().toISOString();
+   if(!save())return;
+   addLog("Keuangan","Invoice lab dicatat",b.kodeBatch+" · invoice "+k.noInvoice+" · biaya Rp"+fmtRp(k.biayaUji)+" · PPh Rp"+fmtRp(k.potongPPh)+" · nilai Rp"+fmtRp(nilaiBersih(k)));
+   closeSheet();toast("Invoice tersimpan. Form pembayaran siap dibuat.");view="pembayaran";currentBatchId=b.id;render();window.scrollTo(0,0)});};
+}
+function hitungNilaiForm(){
+ var f=document.getElementById('f');if(!f)return;
+ var biaya=Math.round(Number(f.biayaUji.value)||0),pph=Math.round(Number(f.potongPPh.value)||0);
+ var nilai=Math.max(0,biaya-pph);
+ document.getElementById('nilaiForm').textContent=fmtRp(nilai);
+ document.getElementById('terbilangForm').textContent="#"+terbilangKalimat(nilai)+" rupiah#";}
+function pembayaranHTML(b){
+ var k=keuangan(b),p=DB.pengaturan,c=hitungBatch(b);
+ var jenisTeks=b.mode==="SSU"?"tanah (SSU)":(b.mode==="GABUNGAN"?"daun dan tanah (LSU+SSU)":"daun (LSU)");
+ var nilai=nilaiBersih(k);
+ var dari=["1","2","3","4"].map(function(n){return '<div>'+(k.dariRekening===n?'<span class="pilih">'+n+'</span>':n)+'</div>'}).join("");
+ return '<article class="formbayar"><div class="bingkai">'
+ +'<div class="tgm">TGM</div><h1>APLIKASI PERMOHONAN PEMBAYARAN VIA BANK</h1>'
+ +'<p>Mohon dilakukan pembayaran dengan rincian sebagai berikut:</p>'
+ +'<div class="kolom"><div class="kiri"><div class="dari">Dari Rekening :</div><div class="rekening">'+dari+'</div></div>'
+ +'<div class="kanan"><table class="isian">'
+ +'<tr><td class="lbl">Kepada</td><td class="sep">:</td><td class="garis">'+esc(b.lab)+'</td></tr>'
+ +'<tr><td class="lbl">Tanggal JTP</td><td class="sep">:</td><td class="garis">'+esc(k.tglJTP?fmtD(k.tglJTP):"")+'</td></tr>'
+ +'<tr><td class="lbl">Rek tujuan</td><td class="sep">:</td><td class="garis">'+esc(k.noRek||"....................")+(k.bank?'&nbsp;&nbsp;&nbsp;&nbsp;'+esc(k.bank):'')+'</td></tr>'
+ +'<tr><td class="lbl">Nama Rek</td><td class="sep">:</td><td class="garis">'+esc(k.namaRek||"....................")+'</td></tr>'
+ +'</table></div></div>'
+ +'<div class="bawah"><div class="nilai">'
+ +'<div>Nilai &nbsp;&nbsp;&nbsp;: &nbsp;&nbsp;&nbsp;<i>'+fmtRp(nilai)+'</i></div>'
+ +'<div class="terbilang">#'+esc(terbilangKalimat(nilai))+' rupiah#</div>'
+ +'<div class="note">Note<table>'
+ +'<tr><td>- Biaya uji analisa '+jenisTeks+' '+c.total+' sampel</td><td class="angka">'+fmtRp(k.biayaUji)+'</td></tr>'
+ +'<tr><td>- Potong PPh</td><td class="angka">('+fmtRp(k.potongPPh)+')</td></tr>'
+ +'</table></div><div class="total-note">'+fmtRp(nilai)+'</div></div>'
+ +'<div class="kotak-ttd">'
+ +'<div class="kotak">Diajukan<div class="tgl">'+esc(fmtTglBayar(k.tglDiajukan||dOff(0)))+'</div><div class="nama">'+esc(p.pengirim||"....................")+'</div></div>'
+ +'<div class="kotak">Disetujui</div>'
+ +'<div class="kotak">Dilaksanakan<div class="nama">Kasir</div></div>'
+ +'</div></div></div></article>'}
+function lihatPembayaran(id){
+ var b=batchById(id);if(!b)return;var k=keuangan(b);
+ if(!(k.noInvoice||k.biayaUji>0)){toast("Catat invoice dulu sebelum membuat form pembayaran.");return}
+ if(!k.tglDiajukan&&!canEdit()){toast("Form pembayaran belum dibuat/diajukan.");return}
+ currentBatchId=id;view="pembayaran";render();window.scrollTo(0,0)}
+function generatePembayaran(id){
+ if(!guardEdit())return;var b=batchById(id);if(!b)return;var k=keuangan(b);
+ if(!(k.noInvoice||k.biayaUji>0)){toast("Catat invoice dulu sebelum membuat form pembayaran.");return}
+ if(k.serah.diserahkanPada){toast("Berkas sudah diserahkan dan terkunci.");return}
+ if(!k.tglDiajukan){k.tglDiajukan=dOff(0);b.diubahPada=new Date().toISOString();
+  if(!save())return;
+  addLog("Keuangan","Form pembayaran diajukan ke keuangan",b.kodeBatch+" · invoice "+k.noInvoice+" · nilai Rp"+fmtRp(nilaiBersih(k))+" ke "+b.lab);
+  toast("Form pembayaran dibuat, status Diajukan ke keuangan.");}
+ render()}
+function unduhPembayaranWord(id){var b=batchById(id);if(!b)return;
+ if(!keuangan(b).tglDiajukan){toast("Generate form pembayaran dulu (tandai diajukan) sebelum mengunduh.");return}
+ download("Aplikasi_Pembayaran_"+b.kodeBatch+".doc",dokumenCetak("Aplikasi Permohonan Pembayaran Via Bank "+b.kodeBatch,pembayaranHTML(b),"bayar"),"application/msword");
+ addLog("Keuangan","Form pembayaran diunduh (Word)",b.kodeBatch+" · invoice "+keuangan(b).noInvoice+" · nilai Rp"+fmtRp(nilaiBersih(keuangan(b))))}
+function unduhPembayaranPDF(id){var b=batchById(id);if(!b)return;
+ if(!keuangan(b).tglDiajukan){toast("Generate form pembayaran dulu (tandai diajukan) sebelum mengunduh.");return}
+ download("Aplikasi_Pembayaran_"+b.kodeBatch+".html",dokumenCetak("Aplikasi Permohonan Pembayaran Via Bank "+b.kodeBatch,pembayaranHTML(b),"bayar"),"text/html");
+ addLog("Keuangan","Form pembayaran diunduh (PDF/cetak)",b.kodeBatch+" · invoice "+keuangan(b).noInvoice+" · nilai Rp"+fmtRp(nilaiBersih(keuangan(b))));
+ toast("File form pembayaran terunduh — buka lalu pilih Cetak / Simpan sebagai PDF (landscape).")}
+function formBayar(id){
+ if(!guardEdit())return;var b=batchById(id);if(!b)return;var k=keuangan(b);
+ if(k.serah.diserahkanPada){toast("Berkas sudah diserahkan ke keuangan dan terkunci.");return}
+ if(!k.tglDiajukan){toast("Form pembayaran belum diajukan ke keuangan.");return}
+ openSheet('<h2>Catat Pembayaran — '+esc(b.kodeBatch)+'</h2><p class="sub">Invoice '+esc(k.noInvoice)+' · nilai Rp'+fmtRp(nilaiBersih(k))+' ke '+esc(b.lab)+'.</p><form id="f"><div class="grid">'
+ +'<label>Tanggal Dibayar<input type="date" name="tglDibayar" required value="'+esc(k.tglDibayar||dOff(0))+'"></label>'
+ +'<label>Foto / File Bukti Bayar<input type="file" id="fileBukti" accept="image/*,.pdf"></label></div>'
+ +(k.buktiFileNama?'<p class="meta">Bukti saat ini: '+esc(k.buktiFileNama)+'</p>':'')
+ +'<div class="row" style="margin-top:14px"><button class="btn">💸 Simpan Pembayaran</button><button class="btn2" type="button" onclick="closeSheet()">Batal</button></div></form>');
+ document.getElementById('f').onsubmit=function(e){e.preventDefault();if(!guardEdit())return;var fd=new FormData(this);
+  k.tglDibayar=String(fd.get("tglDibayar")||"");
+  var file=document.getElementById('fileBukti').files[0];
+  bacaLampiran(file,function(lamp){if(lamp){k.buktiFileNama=lamp.nama;k.buktiFileData=lamp.data}
+   b.diubahPada=new Date().toISOString();
+   if(!save())return;
+   addLog("Keuangan","Pembayaran lab dicatat",b.kodeBatch+" · invoice "+k.noInvoice+" · nilai Rp"+fmtRp(nilaiBersih(k))+" · dibayar "+fmtD(k.tglDibayar));
+   closeSheet();toast("Pembayaran tercatat. Status Dibayar, menunggu hasil.");render()});};
+}
+function serahTerimaHTML(b){
+ var k=keuangan(b),p=DB.pengaturan;
+ var tanggal=k.serah.tanggal||dOff(0);
+ var kota=(p.kotaSurat||"Padang").trim()||"Padang";
+ var jenisTeks=b.mode==="SSU"?"tanah (SSU)":(b.mode==="GABUNGAN"?"daun dan tanah (LSU+SSU)":"daun (LSU)");
+ var list=k.serah.berkas&&k.serah.berkas.length?k.serah.berkas:berkasBerkas(b);
+ var rows=list.map(function(x,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(x.nama)+'</td><td>'+esc(x.jumlah||"1 berkas")+'</td><td class="cek">'+(x.lengkap?"☑ Lengkap":"☐ <b>Belum lengkap</b>")+'</td></tr>'}).join("");
+ var namaSerah=p.pengirim?esc(p.pengirim):"..............................";
+ var jabSerah=p.jabatanPengirim?esc(p.jabatanPengirim):"Agronomis";
+ var namaTerima=k.serah.penerima?esc(k.serah.penerima):"..............................";
+ return '<article class="surat">'
+ +'<div class="kop-surat"><img src="'+KOP_SURAT_ATAS+'" alt="Kop surat"></div>'
+ +'<div class="isi-surat">'
+ +'<p style="text-align:right">'+esc(kota)+', '+fmtLong(tanggal)+'</p>'
+ +'<p>No : '+esc(k.serah.nomor)+'<br>Hal : Serah Terima Berkas Uji Analisa Sampel</p>'
+ +'<div class="judul-ba">BERITA ACARA SERAH TERIMA BERKAS</div>'
+ +'<p>Pada hari ini, '+esc(hariNama(tanggal))+' tanggal '+fmtLong(tanggal)+', telah dilakukan serah terima berkas uji analisa sampel '+jenisTeks+' sebagai berikut:</p>'
+ +'<p><b>Pihak yang menyerahkan</b></p>'
+ +'<table class="pihak"><tr><td class="lbl">Nama</td><td class="sep">:</td><td>'+namaSerah+'</td></tr>'
+ +'<tr><td class="lbl">Jabatan</td><td class="sep">:</td><td>'+jabSerah+'</td></tr></table>'
+ +'<p><b>Pihak yang menerima</b></p>'
+ +'<table class="pihak"><tr><td class="lbl">Nama</td><td class="sep">:</td><td>'+namaTerima+'</td></tr>'
+ +'<tr><td class="lbl">Jabatan</td><td class="sep">:</td><td>Bidang Keuangan</td></tr></table>'
+ +'<p>Berkas yang diserahkan untuk pengiriman sampel'+(nomorTampil(b)?' No surat pengantar <b>'+esc(nomorTampil(b))+'</b>':' batch <b>'+esc(b.kodeBatch)+'</b>')+' adalah:</p>'
+ +'<table class="berkas"><thead><tr><th>No</th><th>Berkas</th><th>Jumlah</th><th>Keterangan / Cek</th></tr></thead><tbody>'+rows+'</tbody></table>'
+ +'<p>Demikian berita acara serah terima ini dibuat untuk dipergunakan sebagaimana mestinya.</p>'
+ +'<div class="ttd-dua"><div>Yang Menyerahkan,<div class="ttd-space"></div>( '+namaSerah+' )<br>'+jabSerah+'</div>'
+ +'<div>Yang Menerima,<div class="ttd-space"></div>( '+namaTerima+' )<br>Bidang Keuangan</div></div>'
+ +'</div>'
+ +'<div class="kaki-surat"><img src="'+KOP_SURAT_BAWAH+'" alt="Alamat perusahaan"></div>'
+ +'</article>'}
+function lihatSerahTerima(id){
+ var b=batchById(id);if(!b)return;var k=keuangan(b);
+ if(!k.serah.nomor&&!canEdit()){toast("Berita acara serah terima belum dibuat.");return}
+ currentBatchId=id;view="serahterima";render();window.scrollTo(0,0)}
+function formSerahTerima(id){
+ if(!guardEdit())return;var b=batchById(id);if(!b||b.status!=="terkirim"){toast("Serah terima dibuat sesudah batch terkirim.");return}
+ var k=keuangan(b);
+ if(k.serah.diserahkanPada){toast("Berkas sudah diserahkan dan dokumen terkunci.");return}
+ var list=berkasBerkas(b),belum=list.filter(function(x){return!x.lengkap});
+ openSheet('<h2>Serah Terima Berkas — '+esc(b.kodeBatch)+'</h2><p class="sub">Surat '+esc(nomorLabel(b))+(k.serah.nomor?' · berita acara '+esc(k.serah.nomor):' · nomor berita acara diambil dari urutan bersama')+'.</p>'
+ +berkasMiniHTML(b)
+ +(belum.length?'<p class="meta" style="color:var(--red)">⚠️ Belum lengkap: '+belum.map(function(x){return esc(x.nama)}).join("; ")+'. Berita acara tetap bisa dibuat dan yang belum akan ditandai jelas.</p>':'<p class="meta">Semua berkas lengkap.</p>')
+ +'<form id="f"><div class="grid">'
+ +'<label>Tanggal Serah Terima<input type="date" name="tanggal" required value="'+esc(k.serah.tanggal||dOff(0))+'"></label>'
+ +'<label>Nama Penerima (Bidang Keuangan)<input name="penerima" value="'+esc(k.serah.penerima)+'" placeholder="nama penerima dari keuangan"></label></div>'
+ +'<div class="row" style="margin-top:14px"><button class="btn">🤝 '+(k.serah.nomor?"Perbarui Berita Acara":"Generate Berita Acara")+'</button><button class="btn2" type="button" onclick="closeSheet()">Batal</button></div></form>');
+ document.getElementById('f').onsubmit=function(e){e.preventDefault();if(!guardEdit())return;var fd=new FormData(this);
+  generateSerahTerima(id,String(fd.get("tanggal")||dOff(0)),String(fd.get("penerima")||"").trim());
+  closeSheet();};}
+function generateSerahTerima(id,tanggal,penerima){
+ if(!guardEdit())return null;var b=batchById(id);if(!b)return null;var k=keuangan(b);
+ if(k.serah.diserahkanPada){toast("Berkas sudah diserahkan dan dokumen terkunci.");return null}
+ k.serah.tanggal=tanggal||dOff(0);k.serah.penerima=penerima||"";
+ if(!k.serah.nomorUrut){var nomor=ambilNomorSurat("SERAH",k.serah.tanggal);k.serah.nomorUrut=nomor.urut;k.serah.nomor=nomor.nomor}
+ else k.serah.nomor=formatNomorSurat(k.serah.nomorUrut,"SERAH",k.serah.tanggal);
+ k.serah.berkas=berkasBerkas(b);
+ b.diubahPada=new Date().toISOString();
+ if(!save())return null;
+ addLog("Keuangan","Berita acara serah terima dibuat",b.kodeBatch+" · "+k.serah.nomor+" · berkas "+k.serah.berkas.filter(function(x){return x.lengkap}).length+"/"+k.serah.berkas.length+" lengkap");
+ toast("Berita acara "+k.serah.nomor+" dibuat.");
+ currentBatchId=id;view="serahterima";render();window.scrollTo(0,0);
+ return k.serah}
+function tandaiDiserahkan(id){
+ if(!guardEdit())return;var b=batchById(id);if(!b)return;var k=keuangan(b);
+ if(!k.serah.nomor){toast("Generate berita acara serah terima dulu.");return}
+ if(k.serah.diserahkanPada){toast("Berkas sudah diserahkan.");return}
+ var belum=berkasBerkas(b).filter(function(x){return!x.lengkap});
+ openSheet('<h2>Tandai Berkas Diserahkan?</h2><p>Berita acara <b>'+esc(k.serah.nomor)+'</b> untuk batch <b>'+esc(b.kodeBatch)+'</b> diserahkan ke bidang keuangan'+(k.serah.penerima?' ('+esc(k.serah.penerima)+')':'')+' tanggal '+fmtD(k.serah.tanggal)+'.</p>'
+ +(belum.length?'<p style="color:var(--red)">⚠️ Masih ada berkas belum lengkap: '+belum.map(function(x){return esc(x.nama)}).join("; ")+'.</p>':'<p>Semua berkas lengkap.</p>')
+ +'<p class="meta">Sesudah ditandai, dokumen terkunci dan status menjadi final. Pembatalan penyerahan memerlukan konfirmasi dan nomor tidak dipakai ulang.</p>'
+ +'<div class="row"><button class="btn" id="okSerah">Ya, Sudah Diserahkan</button><button class="btn2" onclick="closeSheet()">Batal</button></div>');
+ document.getElementById('okSerah').onclick=function(){if(!guardEdit())return;
+  k.serah.berkas=berkasBerkas(b);k.serah.diserahkanPada=new Date().toISOString();b.diubahPada=new Date().toISOString();
+  if(!save())return;
+  addLog("Keuangan","Berkas diserahkan ke keuangan",b.kodeBatch+" · "+k.serah.nomor+" · penerima "+(k.serah.penerima||"bidang keuangan")+" · "+fmtD(k.serah.tanggal));
+  closeSheet();toast("Berkas diserahkan ke keuangan. Status final.");render()};}
+function batalkanPenyerahan(id){
+ if(!guardEdit())return;var b=batchById(id);if(!b)return;var k=keuangan(b);
+ if(!k.serah.diserahkanPada)return;
+ openSheet('<h2>Batalkan Penyerahan?</h2><p>Penyerahan berkas batch <b>'+esc(b.kodeBatch)+'</b> (berita acara '+esc(k.serah.nomor)+') dibatalkan agar bisa dikoreksi. Nomor berita acara tetap sama dan tidak dipakai ulang untuk dokumen lain.</p>'
+ +'<div class="row"><button class="btn-danger" id="okBatalSerah">Ya, Batalkan Penyerahan</button><button class="btn2" onclick="closeSheet()">Tidak</button></div>');
+ document.getElementById('okBatalSerah').onclick=function(){if(!guardEdit())return;
+  k.serah.diserahkanPada="";b.diubahPada=new Date().toISOString();
+  if(!save())return;
+  addLog("Keuangan","Penyerahan berkas dibatalkan",b.kodeBatch+" · "+k.serah.nomor+" dibuka kembali untuk koreksi.");
+  closeSheet();toast("Penyerahan dibatalkan, dokumen bisa dikoreksi.");render()};}
+function unduhSerahWord(id){var b=batchById(id);if(!b)return;
+ if(!keuangan(b).serah.nomor){toast("Generate berita acara serah terima dulu sebelum mengunduh.");return}
+ download("Serah_Terima_"+b.kodeBatch+".doc",dokumenCetak("Berita Acara Serah Terima Berkas "+b.kodeBatch,serahTerimaHTML(b),"surat"),"application/msword");
+ addLog("Keuangan","Berita acara serah terima diunduh (Word)",b.kodeBatch+" · "+keuangan(b).serah.nomor)}
+function unduhSerahPDF(id){var b=batchById(id);if(!b)return;
+ if(!keuangan(b).serah.nomor){toast("Generate berita acara serah terima dulu sebelum mengunduh.");return}
+ download("Serah_Terima_"+b.kodeBatch+".html",dokumenCetak("Berita Acara Serah Terima Berkas "+b.kodeBatch,serahTerimaHTML(b),"surat"),"text/html");
+ addLog("Keuangan","Berita acara serah terima diunduh (PDF/cetak)",b.kodeBatch+" · "+keuangan(b).serah.nomor);
+ toast("File berita acara terunduh — buka lalu pilih Cetak / Simpan sebagai PDF.")}
+function batchKeuangan(){return DB.batch.filter(function(b){return b.status==="terkirim"})}
+function pengingatKeuanganCount(){
+ var n=0,today=dOff(0),batas=dOff(3);
+ batchKeuangan().forEach(function(b){var k=keuangan(b),t=keuanganTahap(b);
+  if(t==="invoice")n++;
+  if(k.tglJTP&&k.tglJTP<=batas&&!k.tglDibayar)n++;
+  if(t==="selesai")n++});
+ return n}
+function pengingatKeuanganHTML(){
+ var today=dOff(0),batas=dOff(3);
+ var belumDiajukan=batchKeuangan().filter(function(b){return keuanganTahap(b)==="invoice"});
+ var jtp=batchKeuangan().filter(function(b){var k=keuangan(b);return k.tglJTP&&k.tglJTP<=batas&&!k.tglDibayar});
+ var dibayarMenunggu=batchKeuangan().filter(function(b){return keuanganTahap(b)==="dibayar"});
+ var belumSerah=batchKeuangan().filter(function(b){return keuanganTahap(b)==="selesai"});
+ return '<h3>🧾 Invoice belum diajukan ke keuangan ('+belumDiajukan.length+')</h3>'+(belumDiajukan.map(batchCardHTML).join("")||'<div class="card empty">Tidak ada.</div>')
+ +'<h3>⏰ JTP dekat/lewat, belum dibayar ('+jtp.length+')</h3>'+(jtp.map(function(b){var k=keuangan(b);return '<div class="card" style="border-color:var(--red)"><b>'+esc(b.kodeBatch)+'</b> · invoice '+esc(k.noInvoice)+' · JTP '+fmtD(k.tglJTP)+(k.tglJTP<today?' <span class="badge b-lewat">Lewat JTP</span>':' <span class="badge b-belum">JTP dekat</span>')+' · nilai Rp'+fmtRp(nilaiBersih(k))+'</div>'+batchCardHTML(b)}).join("")||'<div class="card empty">Tidak ada.</div>')
+ +'<h3>💸 Sudah dibayar, hasil belum keluar ('+dibayarMenunggu.length+')</h3>'+(dibayarMenunggu.map(batchCardHTML).join("")||'<div class="card empty">Tidak ada.</div>')
+ +'<h3>🤝 Hasil keluar, berkas belum diserahkan ke keuangan ('+belumSerah.length+')</h3>'+(belumSerah.map(batchCardHTML).join("")||'<div class="card empty">Tidak ada.</div>')}
+function rekapKeuanganHTML(){
+ var list=batchKeuangan().slice().sort(function(a,b){return b.id-a.id});
+ var totBiaya=0,totPPh=0,totNilai=0,totDibayar=0;
+ list.forEach(function(b){var k=keuangan(b);totBiaya+=k.biayaUji;totPPh+=k.potongPPh;totNilai+=nilaiBersih(k);if(k.tglDibayar)totDibayar+=nilaiBersih(k)});
+ return '<div class="card"><h3 style="margin-top:0">Rekap Keuangan Lab</h3><table><tr><th>Batch / Surat</th><th>Lab</th><th>Status</th><th>Invoice</th><th>Biaya Uji</th><th>PPh</th><th>Nilai</th><th>Dibayar</th><th>Serah Terima</th></tr>'
+ +(list.map(function(b){var k=keuangan(b);return '<tr><td>'+esc(b.kodeBatch)+'<br>'+esc(nomorLabel(b))+'</td><td>'+esc(b.lab)+'</td><td>'+tahapLabel(keuanganTahap(b))+'</td><td>'+esc(k.noInvoice||"—")+(k.tglJTP?'<br>JTP '+fmtD(k.tglJTP):'')+'</td><td>Rp'+fmtRp(k.biayaUji)+'</td><td>Rp'+fmtRp(k.potongPPh)+'</td><td>Rp'+fmtRp(nilaiBersih(k))+'</td><td>'+(k.tglDibayar?fmtD(k.tglDibayar):"—")+'</td><td>'+esc(k.serah.nomor||"—")+'</td></tr>'}).join("")
+  ||'<tr><td colspan="9">Belum ada batch terkirim.</td></tr>')
+ +'<tr><td colspan="4"><b>Total</b></td><td><b>Rp'+fmtRp(totBiaya)+'</b></td><td><b>Rp'+fmtRp(totPPh)+'</b></td><td><b>Rp'+fmtRp(totNilai)+'</b></td><td colspan="2"><b>Sudah dibayar Rp'+fmtRp(totDibayar)+'</b></td></tr>'
+ +'</table></div>'}
+function reportKeuanganHTML(){
+ var list=batchKeuangan();
+ if(!list.length)return"";
+ var totNilai=0,totDibayar=0;
+ var rows=list.map(function(b,idx){var k=keuangan(b);totNilai+=nilaiBersih(k);if(k.tglDibayar)totDibayar+=nilaiBersih(k);
+  return '<tr'+(idx%2?' class="alt"':'')+'><td><b>'+esc(b.kodeBatch)+'</b><div class="small">'+esc(nomorLabel(b))+'</div></td>'
+  +'<td>'+esc(b.lab)+'</td><td>'+tahapLabel(keuanganTahap(b))+'</td>'
+  +'<td>'+esc(k.noInvoice||"—")+(k.tglJTP?'<div class="small">JTP '+fmtD(k.tglJTP)+'</div>':'')+'</td>'
+  +'<td>Rp'+fmtRp(k.biayaUji)+'</td><td>Rp'+fmtRp(k.potongPPh)+'</td><td>Rp'+fmtRp(nilaiBersih(k))+'</td>'
+  +'<td>'+(k.tglDibayar?fmtD(k.tglDibayar):"—")+'</td><td>'+esc(k.serah.nomor||"—")+'</td></tr>'}).join("");
+ return '<div class="sec"><h3>Rekap Keuangan &amp; Serah Terima Berkas</h3>'
+ +'<p>Total nilai pengajuan Rp'+fmtRp(totNilai)+', sudah dibayar Rp'+fmtRp(totDibayar)+'.</p>'
+ +'<table class="rt"><thead><tr><th bgcolor="#14532d">Batch / Surat</th><th bgcolor="#14532d">Lab</th><th bgcolor="#14532d">Status Keuangan</th><th bgcolor="#14532d">Invoice</th><th bgcolor="#14532d">Biaya Uji</th><th bgcolor="#14532d">PPh</th><th bgcolor="#14532d">Nilai</th><th bgcolor="#14532d">Tgl Dibayar</th><th bgcolor="#14532d">No Serah Terima</th></tr></thead><tbody>'+rows+'</tbody></table></div>'}
+function dokumenAksiHTML(b){
+ var k=keuangan(b),act="";
+ if(view==="pembayaran"){
+  if(canEdit()&&!k.tglDiajukan)act+='<button class="btn" onclick="generatePembayaran('+b.id+')">🏦 Generate &amp; Tandai Diajukan</button>';
+  if(k.tglDiajukan)act+='<button class="btn2" onclick="unduhPembayaranWord('+b.id+')">Word</button><button class="btn" onclick="unduhPembayaranPDF('+b.id+')">PDF/Cetak Landscape</button>';
+  if(canEdit()&&k.tglDiajukan&&!k.tglDibayar&&!k.serah.diserahkanPada)act+='<button class="btn" onclick="formBayar('+b.id+')">💸 Catat Pembayaran</button>';
+ }
+ if(view==="serahterima"){
+  if(canEdit()&&!k.serah.diserahkanPada)act+='<button class="btn" onclick="formSerahTerima('+b.id+')">🤝 '+(k.serah.nomor?"Edit / Perbarui Berita Acara":"Generate Berita Acara")+'</button>';
+  if(k.serah.nomor)act+='<button class="btn2" onclick="unduhSerahWord('+b.id+')">Word</button><button class="btn" onclick="unduhSerahPDF('+b.id+')">PDF/Cetak</button>';
+  if(canEdit()&&k.serah.nomor&&!k.serah.diserahkanPada)act+='<button class="btn" onclick="tandaiDiserahkan('+b.id+')">✅ Tandai Diserahkan</button>';
+ }
+ return act}
 
 /* ===== Desain A — Formal Kop Hijau (output laporan) ===== */
 var REPORT_CSS=[
@@ -1042,8 +1431,8 @@ function reportHTML(){
   +(lewatList.length?" "+lewatList.length+" sampel telah melewati target tanggal hasil dan perlu ditagih ke laboratorium.":"")
   +(tindakBelum.length?" "+tindakBelum.length+" hasil masih memerlukan penyelesaian tindak lanjut rekomendasi.":"");
  var rows=list.map(function(s,idx){
-  var pill=lewat(s)?'<span class="pill attn">Lewat target</span>':(s.tglHasil?'<span class="pill ok">Hasil diterima</span>':(s.tglKirim?'<span class="pill warn">Menunggu hasil</span>':(status(s)==="siap"?'<span class="pill warn">Siap kirim</span>':'<span class="pill attn">Belum dikirim</span>')));
-  var bb=batchOf(s);var labCell=s.tglKirim?esc(s.lab)+'<div class="small">Kirim '+fmtD(s.tglKirim)+(s.resi?' · '+esc(s.resi):'')+'<br>Target hasil '+fmtD(s.targetHasil)+(bb?'<br>Batch '+esc(bb.kodeBatch)+' · surat '+esc(nomorLabel(bb)):'')+'</div>':(bb&&bb.status==="siap"?esc(bb.lab)+'<div class="small">Siap kirim · batch '+esc(bb.kodeBatch)+'<br>Surat '+esc(nomorLabel(bb))+' · target hasil '+fmtD(bb.targetHasil)+'</div>':'<span class="small">Belum dikirim ke lab</span>');
+  var pill=lewat(s)?'<span class="pill attn">Lewat target</span>':'<span class="pill '+(status(s)==="selesai"||status(s)==="diserahkan"?"ok":(status(s)==="belum"?"attn":"warn"))+'">'+statusLabel(s)+'</span>';
+  var bb=batchOf(s);var labCell=s.tglKirim?esc(s.lab)+'<div class="small">Kirim '+fmtD(s.tglKirim)+(s.resi?' · '+esc(s.resi):'')+'<br>Target hasil '+fmtD(s.targetHasil)+(bb?'<br>Batch '+esc(bb.kodeBatch)+' · surat '+esc(nomorLabel(bb))+keuanganRingkas(bb):'')+'</div>':(bb&&bb.status==="siap"?esc(bb.lab)+'<div class="small">Siap kirim · batch '+esc(bb.kodeBatch)+'<br>Surat '+esc(nomorLabel(bb))+' · target hasil '+fmtD(bb.targetHasil)+'</div>':'<span class="small">Belum dikirim ke lab</span>');
   var hasilCell=s.tglHasil?esc(s.hasil)+'<div class="small">Hasil '+fmtD(s.tglHasil)+(s.fileNama?' · File: '+esc(s.fileNama):'')+'<br>Tindak lanjut ('+esc(s.statusTindak)+'): '+esc(s.tindak||"—")+'</div>'
    :(s.catatan?esc(s.catatan):'<span class="small">—</span>');
   return '<tr'+(idx%2?' class="alt"':'')+'><td><b>'+esc(s.kode)+'</b></td>'
@@ -1078,6 +1467,7 @@ function reportHTML(){
   +identHTML+kpiHTML
   +'<div class="sec"><h3>Ringkasan</h3><p>'+esc(ringkasan)+'</p></div>'
   +'<div class="sec"><h3>Status Sampel per Blok</h3>'+tableHTML+'</div>'
+  +reportKeuanganHTML()
   +'<div class="sec"><h3>Kesimpulan &amp; Rekomendasi Tindak Lanjut</h3>'+kesimpulan+'</div>'
   +sign+lampiran+foot+'</div></article>'}
 function reportDoc(){return '<html xmlns:o="urn:schemas-microsoft-com:office:office"><head><meta charset="utf-8"><title>Laporan Inventaris Sampel dan Lab</title>'
@@ -1086,8 +1476,8 @@ function reportDoc(){return '<html xmlns:o="urn:schemas-microsoft-com:office:off
 function download(name,content,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:type}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);toast("Mengunduh "+name)}
 function exportExcel(){addLog("Ekspor","Laporan Excel diekspor",DB.sampel.length+" sampel.");download("inventaris-sampel-lab.xls",reportDoc(),"application/vnd.ms-excel")}
 function exportWord(){addLog("Ekspor","Laporan Word diekspor",DB.sampel.length+" sampel.");download("inventaris-sampel-lab.doc",reportDoc(),"application/msword")}
-function exportCSV(){var rows=[["Kode","Jenis","Pelanggan","Kebun","Blok","Tgl Ambil","Pengambil","Jumlah","Satuan","Luas Unit (ha)","Umur Tanaman","Pelepah Contoh","Pokok Contoh","Kedalaman","Titik Contoh","Status","Kode Batch","Nomor Surat","Lab","Tgl Kirim","Resi","Target Hasil","Tgl Hasil","Hasil","Tindak Lanjut","Status Tindak"]];
- DB.sampel.forEach(function(s){var bb=batchOf(s);rows.push([s.kode,s.jenis,s.pelanggan,s.kebun,s.blok,s.tglAmbil,s.pengambil,s.jumlah,s.satuan,s.luasUnit,s.umurTanaman,s.pelepahContoh,s.pokokContoh,s.kedalaman,s.titikContoh,statusLabel(s),bb?bb.kodeBatch:"",bb?nomorTampil(bb):"",s.lab,s.tglKirim,s.resi,s.targetHasil,s.tglHasil,s.hasil,s.tindak,s.statusTindak])});
+function exportCSV(){var rows=[["Kode","Jenis","Pelanggan","Kebun","Blok","Tgl Ambil","Pengambil","Jumlah","Satuan","Luas Unit (ha)","Umur Tanaman","Pelepah Contoh","Pokok Contoh","Kedalaman","Titik Contoh","Status","Kode Batch","Nomor Surat","Lab","Tgl Kirim","Resi","Target Hasil","Status Keuangan","Nomor Invoice","Tanggal Invoice","Tanggal JTP","Biaya Uji","Potong PPh","Nilai Dibayar","Tanggal Diajukan","Tanggal Dibayar","Nomor Serah Terima","Tanggal Serah Terima","Tgl Hasil","Hasil","Tindak Lanjut","Status Tindak"]];
+ DB.sampel.forEach(function(s){var bb=batchOf(s);var kk=bb?keuangan(bb):defaultKeuangan();rows.push([s.kode,s.jenis,s.pelanggan,s.kebun,s.blok,s.tglAmbil,s.pengambil,s.jumlah,s.satuan,s.luasUnit,s.umurTanaman,s.pelepahContoh,s.pokokContoh,s.kedalaman,s.titikContoh,statusLabel(s),bb?bb.kodeBatch:"",bb?nomorTampil(bb):"",s.lab,s.tglKirim,s.resi,s.targetHasil,bb?tahapLabel(keuanganTahap(bb)):"",kk.noInvoice,kk.tglInvoice,kk.tglJTP,kk.biayaUji||"",kk.potongPPh||"",kk.biayaUji?nilaiBersih(kk):"",kk.tglDiajukan,kk.tglDibayar,kk.serah.nomor,kk.serah.tanggal,s.tglHasil,s.hasil,s.tindak,s.statusTindak])});
  addLog("Ekspor","CSV diekspor",DB.sampel.length+" sampel.");download("inventaris-sampel-lab.csv",rows.map(function(r){return r.map(function(x){return '"'+String(x==null?"":x).replace(/"/g,'""')+'"'}).join(",")}).join("\n"),"text/csv")}
 function exportPDF(){addLog("Ekspor","Laporan PDF (HTML cetak) diekspor",DB.sampel.length+" sampel.");download("laporan-inventaris-sampel-lab.html",reportDoc(),"text/html");toast("Laporan HTML terunduh — buka lalu simpan sebagai PDF dari browser")}
 
@@ -1097,7 +1487,7 @@ function exportPDF(){addLog("Ekspor","Laporan PDF (HTML cetak) diekspor",DB.samp
    Nagisa. Tanpa server/URL baru; data, storage, dan login tidak berubah. */
 function pptPeriodeLabel(){if(!rekapBulan)return "Semua Periode";var p=rekapBulan.split("-");return (BULAN[Number(p[1])-1]||p[1])+" "+p[0]}
 function pptSampelTerfilter(){return DB.sampel.filter(function(s){return!rekapBulan||String(s.tglAmbil||"").slice(0,7)===rekapBulan}).slice().sort(function(a,b){return String(a.tglAmbil||"")<String(b.tglAmbil||"")?-1:(String(a.tglAmbil||"")>String(b.tglAmbil||"")?1:(String(a.kode||"")<String(b.kode||"")?-1:1))})}
-function pptRef(s){var bb=batchOf(s);return{kode:s.kode,jenis:s.jenis,kodeBatch:bb?bb.kodeBatch:"",nomorSurat:bb?nomorTampil(bb):"",pelanggan:s.pelanggan,kebun:s.kebun,blok:s.blok,tglAmbil:s.tglAmbil,status:statusLabel(s),lewatTarget:!!lewat(s),lab:s.lab||"",tglKirim:s.tglKirim||"",targetHasil:s.targetHasil||"",tglHasil:s.tglHasil||""}}
+function pptRef(s){var bb=batchOf(s);var kk=bb?keuangan(bb):defaultKeuangan();return{kode:s.kode,jenis:s.jenis,kodeBatch:bb?bb.kodeBatch:"",nomorSurat:bb?nomorTampil(bb):"",pelanggan:s.pelanggan,kebun:s.kebun,blok:s.blok,tglAmbil:s.tglAmbil,status:statusLabel(s),lewatTarget:!!lewat(s),lab:s.lab||"",tglKirim:s.tglKirim||"",targetHasil:s.targetHasil||"",tglHasil:s.tglHasil||"",statusKeuangan:bb?tahapLabel(keuanganTahap(bb)):"",nomorInvoice:kk.noInvoice,tanggalJTP:kk.tglJTP,biayaUji:kk.biayaUji,potongPPh:kk.potongPPh,nilaiDibayar:kk.biayaUji?nilaiBersih(kk):0,tanggalDibayar:kk.tglDibayar,nomorSerahTerima:kk.serah.nomor}}
 function buatPaketPPT(){
  var list=pptSampelTerfilter();if(!list.length)return null;
  var c=counts(list);
@@ -1109,7 +1499,7 @@ function buatPaketPPT(){
  var menunggu=list.filter(function(s){return s.tglKirim&&!s.tglHasil});
  var lewatList=list.filter(lewat);
  var tindakBelum=list.filter(function(s){return s.tglHasil&&s.statusTindak!=="Selesai"});
- var byKebun={};list.forEach(function(s){var k=s.kebun;byKebun[k]=byKebun[k]||{total:0,belum:0,siap:0,lab:0,selesai:0,lsu:0,ssu:0};var r=byKebun[k];r.total++;r[status(s)]++;if(s.jenis==="LSU")r.lsu++;else r.ssu++});
+ var byKebun={};list.forEach(function(s){var k=s.kebun;byKebun[k]=byKebun[k]||{total:0,belum:0,siap:0,lab:0,invoice:0,diajukan:0,dibayar:0,selesai:0,diserahkan:0,lsu:0,ssu:0};var r=byKebun[k];r.total++;r[status(s)]++;if(s.jenis==="LSU")r.lsu++;else r.ssu++});
  var byLab={};list.forEach(function(s){if(s.lab)byLab[s.lab]=(byLab[s.lab]||0)+1});
  var kesimpulan=[];
  if(siapKirim.length)kesimpulan.push("Berangkatkan batch siap kirim: "+uniq(siapKirim.map(function(s){var bb=batchOf(s);return bb?bb.kodeBatch+" ("+bb.lab+")":""})).join(", ")+".");
@@ -1127,10 +1517,11 @@ function buatPaketPPT(){
   instruksi:"Buatkan PPT yang bagus dari data laporan ini mengikuti templateSlide, upload ke Google Slides, kirim link Slides + file PPTX editable.",
   data:{
    filter:{periodeBulan:rekapBulan||"",periodeLabel:periode,berdasarkan:"Tanggal pengambilan sampel (filter Rekap aktif)"},
-   angkaKunci:{totalSampel:c.total,sampelLSU:daun,sampelSSU:c.total-daun,sampelDaun:daun,sampelTanah:c.total-daun,belumDikirim:c.belum,siapKirim:c.siap,terkirim:terkirim.length,diLabMenungguHasil:c.lab,hasilKeluar:c.selesai,lewatTarget:c.lewat,tindakLanjutBelumSelesai:tindakBelum.length,jumlahKebun:Object.keys(byKebun).length,jumlahLab:Object.keys(byLab).length},
-   perKebun:Object.keys(byKebun).sort().map(function(k){var r=byKebun[k];return{kebun:k,total:r.total,lsu:r.lsu,ssu:r.ssu,daun:r.lsu,tanah:r.ssu,belumDikirim:r.belum,siapKirim:r.siap,diLab:r.lab,hasilKeluar:r.selesai}}),
+   angkaKunci:{totalSampel:c.total,sampelLSU:daun,sampelSSU:c.total-daun,sampelDaun:daun,sampelTanah:c.total-daun,belumDikirim:c.belum,siapKirim:c.siap,terkirim:terkirim.length,diLabMenungguHasil:c.lab,invoiceDiterima:c.invoice,diajukanKeKeuangan:c.diajukan,dibayarMenungguHasil:c.dibayar,hasilKeluar:c.selesai,berkasDiserahkan:c.diserahkan,lewatTarget:c.lewat,tindakLanjutBelumSelesai:tindakBelum.length,jumlahKebun:Object.keys(byKebun).length,jumlahLab:Object.keys(byLab).length},
+   perKebun:Object.keys(byKebun).sort().map(function(k){var r=byKebun[k];return{kebun:k,total:r.total,lsu:r.lsu,ssu:r.ssu,daun:r.lsu,tanah:r.ssu,belumDikirim:r.belum,siapKirim:r.siap,diLab:r.lab,invoiceDiterima:r.invoice,diajukan:r.diajukan,dibayar:r.dibayar,hasilKeluar:r.selesai,berkasDiserahkan:r.diserahkan}}),
    perLab:Object.keys(byLab).sort().map(function(k){return{lab:k,sampelDikirim:byLab[k]}}),
-   sampel:list.map(function(s){var bb=batchOf(s);return{id:s.id,kode:s.kode,jenis:s.jenis,pelanggan:s.pelanggan,kebun:s.kebun,blok:s.blok,tglAmbil:s.tglAmbil,pengambil:s.pengambil,jumlah:s.jumlah,satuan:s.satuan,luasUnit:s.luasUnit||"",umurTanaman:s.umurTanaman||"",pelepahContoh:s.pelepahContoh||"",pokokContoh:s.pokokContoh||"",kedalaman:s.kedalaman||"",titikContoh:s.titikContoh||"",catatan:s.catatan||"",status:statusLabel(s),kodeBatch:bb?bb.kodeBatch:"",nomorSurat:bb?nomorTampil(bb):"",lewatTarget:!!lewat(s),tglKirim:s.tglKirim||"",lab:s.lab||"",resi:s.resi||"",targetHasil:s.targetHasil||"",tglHasil:s.tglHasil||"",hasil:s.hasil||"",fileNama:s.fileNama||"",fotoHasilTersedia:!!(s.fileData&&String(s.fileData).indexOf("data:image")===0),tindakLanjut:s.tindak||"",statusTindakLanjut:s.statusTindak||""}}),
+   sampel:list.map(function(s){var bb=batchOf(s);return{id:s.id,kode:s.kode,jenis:s.jenis,pelanggan:s.pelanggan,kebun:s.kebun,blok:s.blok,tglAmbil:s.tglAmbil,pengambil:s.pengambil,jumlah:s.jumlah,satuan:s.satuan,luasUnit:s.luasUnit||"",umurTanaman:s.umurTanaman||"",pelepahContoh:s.pelepahContoh||"",pokokContoh:s.pokokContoh||"",kedalaman:s.kedalaman||"",titikContoh:s.titikContoh||"",catatan:s.catatan||"",status:statusLabel(s),kodeBatch:bb?bb.kodeBatch:"",nomorSurat:bb?nomorTampil(bb):"",lewatTarget:!!lewat(s),tglKirim:s.tglKirim||"",lab:s.lab||"",resi:s.resi||"",targetHasil:s.targetHasil||"",tglHasil:s.tglHasil||"",hasil:s.hasil||"",fileNama:s.fileNama||"",fotoHasilTersedia:!!(s.fileData&&String(s.fileData).indexOf("data:image")===0),tindakLanjut:s.tindak||"",statusTindakLanjut:s.statusTindak||"",statusKeuangan:bb?tahapLabel(keuanganTahap(bb)):"",nomorInvoice:bb?keuangan(bb).noInvoice:"",biayaUji:bb?keuangan(bb).biayaUji:0,potongPPh:bb?keuangan(bb).potongPPh:0,nilaiDibayar:bb&&keuangan(bb).biayaUji?nilaiBersih(keuangan(bb)):0,tanggalDibayar:bb?keuangan(bb).tglDibayar:"",nomorSerahTerima:bb?keuangan(bb).serah.nomor:""}}),
+   keuanganBatch:DB.batch.filter(function(b){return b.status!=="batal"}).map(function(b){var kk=keuangan(b);return{kodeBatch:b.kodeBatch,nomorSurat:nomorTampil(b),lab:b.lab,statusKeuangan:tahapLabel(keuanganTahap(b)),nomorInvoice:kk.noInvoice,tanggalInvoice:kk.tglInvoice,tanggalJTP:kk.tglJTP,biayaUji:kk.biayaUji,potongPPh:kk.potongPPh,nilaiDibayar:kk.biayaUji?nilaiBersih(kk):0,tanggalDiajukan:kk.tglDiajukan,tanggalDibayar:kk.tglDibayar,nomorSerahTerima:kk.serah.nomor,tanggalSerahTerima:kk.serah.tanggal,berkas:berkasBerkas(b).map(function(x){return{berkas:x.nama,lengkap:x.lengkap}})}}),
    pengirimanLab:terkirim.map(function(s){var r=pptRef(s);r.resi=s.resi||"";return r}),
    hasilLab:hasil.map(function(s){var r=pptRef(s);r.hasil=s.hasil||"";r.fileNama=s.fileNama||"";r.tindakLanjut=s.tindak||"";r.statusTindakLanjut=s.statusTindak||"";return r}),
    pengingatTertunda:{belumDikirim:belumKirim.map(pptRef),siapKirimBelumBerangkat:siapKirim.map(pptRef),lewatTargetHasil:lewatList.map(pptRef),menungguHasil:menunggu.map(pptRef),tindakLanjutBelumSelesai:tindakBelum.map(function(s){var r=pptRef(s);r.tindakLanjut=s.tindak||"";r.statusTindakLanjut=s.statusTindak||"";return r})},
@@ -1154,7 +1545,7 @@ async function mintaPPTNagisa(){
  toast("Paket laporan dibuat. Kirim file ini ke Nagisa, nanti PPT-nya dibuatkan di Google Slides.");
 }
 function checksum(str){var h=0;for(var i=0;i<str.length;i++){h=(h*31+str.charCodeAt(i))>>>0}return h.toString(16)}
-function backup(){var data=JSON.stringify(DB);download("backup-inventaris-sampel-lab-"+dOff(0)+".json",JSON.stringify({app:"inventaris-sampel-dan-lab",version:VERSION,tanggal:dOff(0),checksum:checksum(data),data:DB},null,2),"application/json");addLog("Backup","Backup dibuat",DB.sampel.length+" sampel, "+DB.batch.length+" batch, dan pengaturan kop/lab dibackup (tanpa akun/sesi/log).")}
+function backup(){var data=JSON.stringify(DB);download("backup-inventaris-sampel-lab-"+dOff(0)+".json",JSON.stringify({app:"inventaris-sampel-dan-lab",version:VERSION,tanggal:dOff(0),checksum:checksum(data),data:DB},null,2),"application/json");addLog("Backup","Backup dibuat",DB.sampel.length+" sampel, "+DB.batch.length+" batch termasuk invoice/pembayaran/serah terima, dan pengaturan kop/lab+rekening dibackup (tanpa akun/sesi/log).")}
 function sanitize(data){
  var out=normalizeDB(data);
  out.sampel.forEach(function(o){
@@ -1163,6 +1554,7 @@ function sanitize(data){
   o.fileData=(typeof o.fileData==="string"&&/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(o.fileData)&&o.fileData.length<2000000)?o.fileData:"";
  });
  if(out.pengaturan.logoData&&!(/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(out.pengaturan.logoData)&&out.pengaturan.logoData.length<2000000))out.pengaturan.logoData="";
+ out.batch.forEach(function(b){var k=b.keuangan;["invoiceFileData","buktiFileData"].forEach(function(f){k[f]=(typeof k[f]==="string"&&/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(k[f])&&k[f].length<2000000)?k[f]:""})});
  var chk={};Object.keys(out.checklist).slice(0,30).forEach(function(k){var v=out.checklist[k];if(["Belum diuji","Lulus","Gagal"].indexOf(v)>=0&&/^\d+$/.test(k))chk[k]=v});out.checklist=chk;
  return out}
 function restore(input){if(!guardEdit()){input.value="";return}var f=input.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var p=JSON.parse(r.result);var data=p.data||p;
@@ -1171,7 +1563,7 @@ function restore(input){if(!guardEdit()){input.value="";return}var f=input.files
  openSheet('<h2>Pulihkan Backup?</h2><p>Backup berisi <b>'+data.sampel.length+' sampel</b> dan <b>'+data.batch.length+' batch</b>. Data saat ini ('+DB.sampel.length+' sampel, '+DB.batch.length+' batch) akan diganti. Pengaturan kop & lab dari backup ikut dipulihkan.</p><div class="row"><button class="btn" id="okRestore">Ya, Pulihkan</button><button class="btn2" onclick="closeSheet()">Batal</button></div>');
  document.getElementById('okRestore').onclick=function(){if(!guardEdit())return;DB=data;batchPilihan={};sinkronNomorBersama();save();addLog("Backup","Backup dipulihkan",data.sampel.length+" sampel dan "+data.batch.length+" batch dipulihkan. Akun, sesi, dan log tidak berubah.");closeSheet();toast("Backup dipulihkan");go("dashboard")};
  }catch(e){toast("File backup tidak valid")}};r.readAsText(f)}
-function resetKosong(){if(!guardAdmin("Reset data"))return;openSheet('<h2>Reset Kosong?</h2><p>Semua data sampel dan batch/surat akan dihapus. <b>Pengaturan kop & lab dan penghitung nomor surat dipertahankan</b> sebagai konfigurasi agar nomor surat tidak dobel, termasuk penghitung bersama lintas sistem. Akun, sesi login, dan log aktivitas tidak ikut terhapus. Backup dulu bila perlu.</p><div class="row"><button class="btn-danger" id="okReset">Ya, Kosongkan</button><button class="btn2" onclick="closeSheet()">Batal</button></div>');
+function resetKosong(){if(!guardAdmin("Reset data"))return;openSheet('<h2>Reset Kosong?</h2><p>Semua data sampel, batch/surat, invoice, pembayaran, dan serah terima akan dihapus. <b>Pengaturan kop & lab termasuk rekening lab dan penghitung nomor bersama dipertahankan</b> sebagai konfigurasi agar nomor surat tidak dobel, termasuk penghitung bersama lintas sistem. Akun, sesi login, dan log aktivitas tidak ikut terhapus. Backup dulu bila perlu.</p><div class="row"><button class="btn-danger" id="okReset">Ya, Kosongkan</button><button class="btn2" onclick="closeSheet()">Batal</button></div>');
  document.getElementById('okReset').onclick=function(){if(!guardAdmin("Reset data"))return;var n=DB.sampel.length,nb=DB.batch.length;var pengaturan=DB.pengaturan,counters=DB.counters;DB=emptyDB();DB.pengaturan=pengaturan;DB.counters=counters;batchPilihan={};save();addLog("Sistem","Reset data sampel",n+" sampel dan "+nb+" batch dikosongkan oleh admin. Pengaturan kop/lab, penghitung nomor, akun, sesi, dan log tetap tersimpan.");closeSheet();toast("Data sampel dan batch dikosongkan");go("dashboard")}}
 function cekUpdate(){toast("Memeriksa update…");setTimeout(function(){toast("Sudah versi terbaru v"+VERSION)},700)}
 render();
