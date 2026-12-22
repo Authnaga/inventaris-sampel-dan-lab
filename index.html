@@ -60,7 +60,7 @@ table{display:block;overflow-x:auto;white-space:nowrap}}
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <script>
-var VERSION="1.2.2";document.getElementById('ver').textContent=VERSION;
+var VERSION="1.2.3";document.getElementById('ver').textContent=VERSION;
 var KEY="inventaris-sampel-lab-v1";
 var WIPE_KEY="inventaris-sampel-lab-wipe-v1.1.2";
 function dOff(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
@@ -113,6 +113,11 @@ function canEdit(){var u=currentUser();return!!u&&aksesOf(u)==="edit"}
 function hakLabel(u){if(isMainAdmin(u))return"Admin utama (penuh)";if(isAdminUser(u))return"Admin (penuh)";return aksesOf(u)==="edit"?"Anggota — bisa edit":"Anggota — lihat saja"}
 function guardEdit(){if(canEdit())return true;toast("Akun lihat saja — tambah/edit/simpan/impor tidak diizinkan. Hubungi admin untuk mengubah hak akses.");return false}
 function guardAdmin(aksi){if(isAdmin())return true;toast((aksi||"Tindakan ini")+" hanya untuk admin.");return false}
+/* Log Aktivitas hanya untuk admin utama (@admin): pengguna lain — anggota edit,
+   lihat saja, maupun jabatan Admin non-admin — tidak melihat menu/tombolnya dan
+   tidak bisa membuka halamannya. Pencatatan log (addLog) tetap jalan untuk semua. */
+function canSeeLog(){return isMainAdmin(currentUser())}
+function guardLog(aksi){if(canSeeLog())return true;toast((aksi||"Log Aktivitas")+" hanya untuk admin utama.");return false}
 AUTH.users.forEach(function(u){if(isMainAdmin(u)){u.jabatan="Admin";u.status="Aktif";u.akses="edit"}
  else if(isAdminUser(u))u.akses="edit";
  else if(u.akses===undefined||u.akses===null||u.akses==="")u.akses="edit";
@@ -145,11 +150,12 @@ function lewat(s){return s.tglKirim&&!s.tglHasil&&s.targetHasil&&s.targetHasil<d
 function fmtD(d){if(!d)return"—";var p=d.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
 function toast(m){var t=document.getElementById('toast');t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},3200)}
 function renderNav(){
- document.getElementById('sideNav').innerHTML=NAV.map(function(n){return '<button class="'+(view===n[0]?'on':'')+'" onclick="go(\''+n[0]+'\')">'+n[1]+' '+n[2]+'</button>'}).join("");
- var b=NAV.slice(0,4).concat([NAV[9]]);
+ var items=NAV.filter(function(n){return n[0]!=="log"||canSeeLog()});
+ document.getElementById('sideNav').innerHTML=items.map(function(n){return '<button class="'+(view===n[0]?'on':'')+'" onclick="go(\''+n[0]+'\')">'+n[1]+' '+n[2]+'</button>'}).join("");
+ var b=items.slice(0,4).concat(items.filter(function(n){return n[0]==="lainnya"}));
  document.getElementById('bottomNav').innerHTML=b.map(function(n){return '<button class="'+(view===n[0]?'on':'')+'" onclick="go(\''+n[0]+'\')"><span class="ic">'+n[1]+'</span>'+n[2].replace("Pengiriman Lab","Kirim").replace("Hasil Lab","Hasil")+'</button>'}).join("");
 }
-function go(v){view=v;render();window.scrollTo(0,0)}
+function go(v){if(v==="log"&&!guardLog())v="dashboard";view=v;render();window.scrollTo(0,0)}
 function badge(s){return '<span class="badge b-'+status(s)+'">'+statusLabel(s)+'</span>'+(lewat(s)?' <span class="badge b-lewat">Lewat target</span>':'')}
 function itemHTML(s,actions){
  return '<div class="item"><div class="row"><h3>'+esc(s.kode)+' · Sampel '+esc(s.jenis)+'</h3><span class="sp"></span>'+badge(s)+'</div>'
@@ -172,6 +178,7 @@ function render(){renderUserbar();var m=document.getElementById('main');
   +'<button class="btn" style="width:100%;margin-top:16px">Masuk</button></form>'
   +'</div></div>';
   return}
+ if(view==="log"&&!canSeeLog()){view="dashboard";toast("Log Aktivitas hanya untuk admin utama.")}
  renderNav();var c=counts(DB.sampel);
  if(view==="dashboard"){
   var pct=function(n){return c.total?Math.round(n/c.total*100):0};
@@ -238,7 +245,7 @@ function render(){renderUserbar();var m=document.getElementById('main');
   var checks=CHECKS;
   m.innerHTML='<h2>Lainnya</h2><p class="sub">Versi, backup, checklist uji, dan pengaturan data.</p>'
   +'<div class="card"><h3 style="margin-top:0">Versi &amp; Update</h3><p class="meta">Inventaris Sampel dan Lab v'+VERSION+' · login lokal · data, akun, sesi, dan log tersimpan di perangkat ini.</p><button class="btn" onclick="cekUpdate()">🔄 Cek Update</button></div>'
-  +'<div class="card"><h3 style="margin-top:0">Akun &amp; Aktivitas</h3><div class="row"><button class="btn2" onclick="go(\'infologin\')">👤 Info Login</button>'+(isAdmin()?'<button class="btn2" onclick="go(\'kelola\')">👥 Kelola Pengguna</button>':'')+'<button class="btn2" onclick="go(\'log\')">📜 Log Aktivitas ('+LOG.length+')</button><button class="btn2" onclick="doLogout()">Keluar</button></div></div>'
+  +'<div class="card"><h3 style="margin-top:0">Akun &amp; Aktivitas</h3><div class="row"><button class="btn2" onclick="go(\'infologin\')">👤 Info Login</button>'+(isAdmin()?'<button class="btn2" onclick="go(\'kelola\')">👥 Kelola Pengguna</button>':'')+(canSeeLog()?'<button class="btn2" onclick="go(\'log\')">📜 Log Aktivitas ('+LOG.length+')</button>':'')+'<button class="btn2" onclick="doLogout()">Keluar</button></div></div>'
   +'<div class="card"><h3 style="margin-top:0">Menu</h3><div class="row"><button class="btn2" onclick="go(\'pengingat\')">⏰ Pengingat</button><button class="btn2" onclick="go(\'rekap\')">📊 Rekap</button><button class="btn2" onclick="go(\'ekspor\')">⬇️ Ekspor</button></div></div>'
   +'<div class="card"><h3 style="margin-top:0">Backup Terpadu</h3><div class="row"><button class="btn" onclick="backup()">⬇️ Backup JSON</button>'
   +(canEdit()?'<label class="btn2" style="display:inline-flex;align-items:center">⬆️ Pulihkan Backup<input type="file" accept=".json,application/json" style="display:none" onchange="restore(this)"></label>':'')+'</div>'
@@ -261,7 +268,7 @@ function render(){renderUserbar();var m=document.getElementById('main');
   +'</div><p class="meta" style="margin-top:14px">Login ini <b>lokal di perangkat</b>, bukan akun server/online. Akun, sesi, dan log aktivitas hanya tersimpan di perangkat ini dan tetap berfungsi offline. Semua akun memakai data bersama tim yang sama di perangkat ini. Reset data sampel tidak menghapus akun, sesi, dan log.</p>'
   +'<div class="row" style="margin-top:12px"><button class="btn" onclick="formGantiPassword()">🔑 Ganti Password</button>'
   +(isAdmin()?'<button class="btn2" onclick="go(\'kelola\')">👥 Kelola Pengguna</button>':'')
-  +'<button class="btn2" onclick="go(\'log\')">📜 Log Aktivitas ('+LOG.length+')</button>'
+  +(canSeeLog()?'<button class="btn2" onclick="go(\'log\')">📜 Log Aktivitas ('+LOG.length+')</button>':'')
   +'<button class="btn-danger" onclick="doLogout()">Keluar</button></div></div>';
  }
  else if(view==="kelola"){
@@ -283,7 +290,7 @@ function render(){renderUserbar();var m=document.getElementById('main');
   +'<label>Kategori<select onchange="logKategori=this.value;render()"><option value="">Semua</option>'
   +kats.map(function(k){return '<option'+(logKategori===k?" selected":"")+'>'+k+'</option>'}).join("")+'</select></label></div>'
   +'<div class="row" style="margin-top:12px"><button class="btn" onclick="exportLog()">⬇️ Ekspor Log (.txt)</button>'
-  +(isAdmin()?'<button class="btn-danger" onclick="hapusLog()">🗑️ Hapus Log Aktivitas</button>':'')+'</div></div>'
+  +(canSeeLog()?'<button class="btn-danger" onclick="hapusLog()">🗑️ Hapus Log Aktivitas</button>':'')+'</div></div>'
   +'<div class="card">'+(list.map(function(l){return '<div class="logitem"><b>'+esc(l.aksi)+'</b> <span class="badge b-lab">'+esc(l.kategori)+'</span>'
    +'<div class="meta">'+fmtWaktu(l.waktu)+' · '+esc(l.nama)+' (@'+esc(l.username)+')'+(l.detail?'<br>'+esc(l.detail):'')+'</div></div>'}).join("")
    ||'<div class="empty">Belum ada log aktivitas sesuai filter.</div>')+'</div>';
@@ -397,14 +404,14 @@ function hapusPengguna(username){if(!guardAdmin("Hapus pengguna"))return;var u=A
  openSheet('<h2>Hapus Pengguna?</h2><p>ID @'+esc(u.username)+' ('+esc(u.nama)+', '+esc(u.jabatan)+') akan dihapus dari perangkat ini dan tidak bisa login lagi. Log aktivitas lamanya tetap tersimpan.</p><div class="row"><button class="btn-danger" id="okDelUser">Ya, Hapus</button><button class="btn2" onclick="closeSheet()">Batal</button></div>');
  document.getElementById('okDelUser').onclick=function(){if(!guardAdmin("Hapus pengguna")||isMainAdmin(u))return;AUTH.users=AUTH.users.filter(function(x){return x.username!==username});saveAuth();
   addLog("Pengguna","Pengguna dihapus","ID @"+username+" ("+u.nama+") dihapus.");closeSheet();toast("Pengguna @"+username+" dihapus");render()}}
-function exportLog(){var list=LOG.filter(function(l){return(!logKategori||l.kategori===logKategori)&&(!logQ||JSON.stringify(l).toLowerCase().indexOf(logQ.toLowerCase())>=0)});
+function exportLog(){if(!guardLog("Ekspor log aktivitas"))return;var list=LOG.filter(function(l){return(!logKategori||l.kategori===logKategori)&&(!logQ||JSON.stringify(l).toLowerCase().indexOf(logQ.toLowerCase())>=0)});
  var txt=["LOG AKTIVITAS INVENTARIS SAMPEL DAN LAB","Diekspor "+fmtWaktu(new Date().toISOString())+" · "+list.length+" catatan",""]
   .concat(list.map(function(l){return "["+fmtWaktu(l.waktu)+"] ["+l.kategori+"] "+l.aksi+" — "+l.nama+" (@"+l.username+")"+(l.detail?" · "+l.detail:"")})).join("\n");
  download("log-aktivitas-inventaris-sampel-lab.txt",txt,"text/plain");
  addLog("Sistem","Log aktivitas diekspor",list.length+" catatan log diekspor ke file txt.");render()}
-function hapusLog(){if(!guardAdmin("Hapus log aktivitas"))return;if(!LOG.length){toast("Log aktivitas sudah kosong");return}
+function hapusLog(){if(!guardLog("Hapus log aktivitas"))return;if(!LOG.length){toast("Log aktivitas sudah kosong");return}
  openSheet('<h2>Hapus Log Aktivitas?</h2><p>Semua '+LOG.length+' catatan log aktivitas di perangkat ini akan dihapus. Data sampel, akun, dan sesi login tidak ikut terhapus.</p><p class="meta">Setelah dihapus, satu catatan baru "Log aktivitas dihapus" akan tercatat sebagai jejak penghapusan.</p><div class="row"><button class="btn-danger" id="okDelLog">Ya, Hapus Log</button><button class="btn2" onclick="closeSheet()">Batal</button></div>');
- document.getElementById('okDelLog').onclick=function(){if(!guardAdmin("Hapus log aktivitas"))return;var n=LOG.length;LOG=[];saveLog();
+ document.getElementById('okDelLog').onclick=function(){if(!guardLog("Hapus log aktivitas"))return;var n=LOG.length;LOG=[];saveLog();
   addLog("Sistem","Log aktivitas dihapus",n+" catatan log sebelumnya dihapus dari perangkat ini.");
   closeSheet();toast("Log aktivitas dihapus ("+n+" catatan)");render()}}
 function hapus(id){if(!guardAdmin("Hapus sampel"))return;var s=byId(id);if(!s)return;openSheet('<h2>Hapus Sampel?</h2><p>'+esc(s.kode)+' — '+esc(s.kebun)+' Blok '+esc(s.blok)+' akan dihapus permanen.</p><div class="row"><button class="btn-danger" id="okDelSampel">Ya, Hapus</button><button class="btn2" onclick="closeSheet()">Batal</button></div>');
@@ -544,7 +551,7 @@ function exportCSV(){var rows=[["Kode","Jenis","Pelanggan","Kebun","Blok","Tgl A
  addLog("Ekspor","CSV diekspor",DB.sampel.length+" sampel.");download("inventaris-sampel-lab.csv",rows.map(function(r){return r.map(function(x){return '"'+String(x==null?"":x).replace(/"/g,'""')+'"'}).join(",")}).join("\n"),"text/csv")}
 function exportPDF(){addLog("Ekspor","Laporan PDF (HTML cetak) diekspor",DB.sampel.length+" sampel.");download("laporan-inventaris-sampel-lab.html",reportDoc(),"text/html");toast("Laporan HTML terunduh — buka lalu simpan sebagai PDF dari browser")}
 
-/* ===== Minta PPT ke Nagisa (v1.2.2) =====
+/* ===== Minta PPT ke Nagisa (v1.2.3) =====
    Membuat SATU paket JSON berisi laporan periode/filter Rekap yang aktif
    saja (bukan seluruh database bila periode dipilih), untuk dikirim ro ke
    Nagisa. Tanpa server/URL baru; data, storage, dan login tidak berubah. */
