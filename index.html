@@ -96,7 +96,7 @@ table{display:block;overflow-x:auto;white-space:nowrap}}
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <script>
-var VERSION="1.3.2";document.getElementById('ver').textContent=VERSION;
+var VERSION="1.3.3";var NOMOR_BERSAMA_KEY="agronomis_nomor_surat_v1";document.getElementById('ver').textContent=VERSION;
 var KEY="inventaris-sampel-lab-v1";
 var WIPE_KEY="inventaris-sampel-lab-wipe-v1.1.2";
 function dOff(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
@@ -104,7 +104,7 @@ var PARAM_LSU_DEFAULT="Total N, Total P, Total K, Total Mg, Total Ca dan Total B
 var PARAM_SSU_DEFAULT="pH-H2O | -\nC-Organic | %\nTotal N | %\nTotal P2O5-HCl | mg/100g\nTotal K2O-HCl | mg/100g\nTotal Mg-HCl | mg/100g\nCEC/KTK | Cmol+/kg\nSand | %\nSilt | %\nClay | %";
 var KOP_SURAT_ATAS="data:image/png;base64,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";
 var KOP_SURAT_BAWAH="data:image/png;base64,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";
-function defaultPengaturan(){return{perusahaan:"",logoData:"",alamat:"",telepon:"",email:"",labs:[],pengirim:"",jabatanPengirim:"",atasan:"",kontak:"",awalanSurat:"SP",kotaSurat:"Padang",paramLSU:PARAM_LSU_DEFAULT,paramSSU:PARAM_SSU_DEFAULT}}
+function defaultPengaturan(){return{perusahaan:"",logoData:"",alamat:"",telepon:"",email:"",labs:[],pengirim:"",jabatanPengirim:"",atasan:"",kontak:"",awalanSurat:"SP",nomorSuratBerikutnya:1,nomorSuratTahun:0,kotaSurat:"Padang",paramLSU:PARAM_LSU_DEFAULT,paramSSU:PARAM_SSU_DEFAULT}}
 function emptyDB(){return{sampel:[],batch:[],pengaturan:defaultPengaturan(),counters:{surat:{},batch:{}},checklist:{},seq:1,seqJenis:{LSU:1,SSU:1}}}
 function jenisBaru(j){return j==="SSU"||j==="Tanah"?"SSU":"LSU"}
 function normalizeDB(data){
@@ -114,7 +114,9 @@ function normalizeDB(data){
  if(data.pengaturan&&typeof data.pengaturan==="object"){var dp=defaultPengaturan();Object.keys(dp).forEach(function(k){if(k==="labs")out.pengaturan.labs=Array.isArray(data.pengaturan.labs)?data.pengaturan.labs.map(function(x){if(x&&typeof x==="object")return{nama:String(x.nama||"").slice(0,200),alamat:String(x.alamat||"").slice(0,600)};return{nama:String(x).slice(0,200),alamat:""}}).filter(function(x){return x.nama}).slice(0,50):[];else if(typeof data.pengaturan[k]==="string")out.pengaturan[k]=data.pengaturan[k].slice(0,k==="logoData"?2000000:1000)});
   if(out.pengaturan.paramLSU==="N, P, K, Mg, Ca, B")out.pengaturan.paramLSU=PARAM_LSU_DEFAULT;
   if(out.pengaturan.paramSSU==="pH, C-organik, N, P, K, Mg, Ca, KTK")out.pengaturan.paramSSU=PARAM_SSU_DEFAULT;
-  if(!out.pengaturan.kotaSurat)out.pengaturan.kotaSurat="Padang"}
+  if(!out.pengaturan.kotaSurat)out.pengaturan.kotaSurat="Padang";
+  var nb=parseInt(data.pengaturan.nomorSuratBerikutnya,10);out.pengaturan.nomorSuratBerikutnya=nb>0?nb:1;
+  var nt=parseInt(data.pengaturan.nomorSuratTahun,10);out.pengaturan.nomorSuratTahun=nt>0?nt:0}
  if(data.counters&&typeof data.counters==="object"){["surat","batch"].forEach(function(k){if(data.counters[k]&&typeof data.counters[k]==="object")Object.keys(data.counters[k]).slice(0,500).forEach(function(key){var v=Number(data.counters[k][key]);if(v>0)out.counters[k][key]=v})})}
  if(data.seqJenis&&typeof data.seqJenis==="object"){["LSU","SSU"].forEach(function(j){if(Number(data.seqJenis[j])>0)out.seqJenis[j]=Number(data.seqJenis[j])})}
  var maxId=0,usedId={};
@@ -134,6 +136,8 @@ function normalizeDB(data){
   b.mode=["LSU","SSU","GABUNGAN"].indexOf(r.mode)>=0?r.mode:"GABUNGAN";
   b.status=["siap","terkirim","batal"].indexOf(r.status)>=0?r.status:"siap";
   ["kodeBatch","nomorSurat","lab","alamatLab","parameterLSU","parameterSSU","targetHasil","tanggalSurat","tglKirim","resi","dibuatOleh","dibuatPada","diubahPada"].forEach(function(f){b[f]=r[f]==null?"":String(r[f])});
+  var nu=parseInt(r.nomorUrut,10);b.nomorUrut=nu>0?nu:0;
+  if(!b.nomorUrut){var mm=String(b.nomorSurat||"").match(/^(\d+)\/Agronomis-/);if(mm)b.nomorUrut=parseInt(mm[1],10)}
   b.sampelIds=Array.isArray(r.sampelIds)?r.sampelIds.map(Number).filter(function(id){return out.sampel.some(function(s){return s.id===id})}):[];
   out.batch.push(b)});
  /* Sampel yang menunjuk batch tidak ada/batal dilepas; batch siap/terkirim menyelaraskan daftarnya. */
@@ -159,6 +163,7 @@ try{
 }catch(e){DB=emptyDB()}
 function save(){if(typeof AUTH!=="undefined"&&AUTH&&Array.isArray(AUTH.users)&&!canEdit()){toast("Akun lihat saja — perubahan data tidak disimpan. Hubungi admin untuk mengubah hak akses.");return false}
  try{localStorage.setItem(KEY,JSON.stringify(DB));return true}catch(e){toast("Penyimpanan penuh — file hasil terlalu besar");return false}}
+sinkronNomorBersama();
 save();
 
 /* ===== Login lokal, Info Login & Log Aktivitas (seperti AgroCore) =====
@@ -238,7 +243,7 @@ function itemHTML(s,actions){
  +'<div class="meta">'+esc(s.pelanggan)+' — '+esc(s.kebun)+' · Blok '+esc(s.blok)+'<br>Ambil '+fmtD(s.tglAmbil)+' oleh '+esc(s.pengambil)+' · '+esc(s.jumlah)+' '+esc(s.satuan)
  +(teknis?'<br>'+esc(teknis):'')
  +(s.catatan?'<br>'+esc(s.catatan):'')
- +(b&&b.status==="siap"?'<br>Surat '+esc(b.nomorSurat)+' · batch '+esc(b.kodeBatch)+' · tujuan '+esc(b.lab)+' · target hasil '+fmtD(b.targetHasil):'')
+ +(b&&b.status==="siap"?'<br>Surat '+esc(nomorLabel(b))+' · batch '+esc(b.kodeBatch)+' · tujuan '+esc(b.lab)+' · target hasil '+fmtD(b.targetHasil):'')
  +(s.tglKirim?'<br>Kirim '+fmtD(s.tglKirim)+' ke '+esc(s.lab)+(s.resi?' · '+esc(s.resi):'')+' · target hasil '+fmtD(s.targetHasil):'')
  +(s.tglHasil?'<br><b>Hasil '+fmtD(s.tglHasil)+':</b> '+esc(s.hasil)+(s.fileNama?'<br>File: '+esc(s.fileNama):'')+'<br>Tindak lanjut ('+esc(s.statusTindak)+'): '+esc(s.tindak||'—'):'')
  +'</div>'+(s.fileData&&s.fileData.indexOf("data:image")===0?'<img class="thumb" src="'+esc(s.fileData)+'" alt="Foto hasil lab '+esc(s.kode)+'">':'')
@@ -344,7 +349,7 @@ function render(){renderUserbar();var m=document.getElementById('main');
     +'<button class="btn2" onclick="lihatLabel('+bb.id+')">🏷️ Label</button>'
     +'<button class="btn2" onclick="unduhLabel('+bb.id+')">Unduh Label</button>';
    if(canEdit()&&bb.status==="siap")aksi+='<button class="btn2" onclick="formEditBatch('+bb.id+')">✏️ Edit Batch</button><button class="btn" onclick="formTandaiTerkirim('+bb.id+')">🚚 Tandai Terkirim</button>';
-   m.innerHTML='<h2>'+(view==="surat"?"Surat Pengantar":"Label Kemasan")+' — '+esc(bb.kodeBatch)+'</h2><p class="sub">'+modeLabel(bb.mode)+' · surat '+esc(bb.nomorSurat)+' · '+batchStatusLabel(bb)+'. Geser menyamping bila pratinjau lebih lebar dari layar.</p>'
+   m.innerHTML='<h2>'+(view==="surat"?"Surat Pengantar":"Label Kemasan")+' — '+esc(bb.kodeBatch)+'</h2><p class="sub">'+modeLabel(bb.mode)+' · surat '+esc(nomorLabel(bb))+' · '+batchStatusLabel(bb)+'. Geser menyamping bila pratinjau lebih lebar dari layar.</p>'
    +'<div class="row" style="margin-bottom:12px">'+aksi+'</div>'
    +'<div class="docwrap">'+(view==="surat"?suratHTML(bb):labelHTML(bb))+'</div>';
   }
@@ -564,7 +569,7 @@ function batchCardHTML(b){
   +'<button class="btn-danger" onclick="batalkanBatch('+b.id+')">Batalkan Batch</button>';
  if(b.status==="terkirim")act+='<span class="meta">🔒 Batch terkunci'+(b.resi?' · resi '+esc(b.resi):'')+'</span>';
  return '<div class="item"><div class="row"><h3>'+esc(b.kodeBatch)+' · '+modeLabel(b.mode)+'</h3><span class="sp"></span><span class="badge '+(b.status==="siap"?"b-siap":(b.status==="terkirim"?"b-lab":"b-lewat"))+'">'+batchStatusLabel(b)+'</span></div>'
- +'<div class="meta">Surat '+esc(b.nomorSurat)+' · '+fmtD(b.tanggalSurat)+'<br>Tujuan: '+esc(b.lab)+' · '+c.total+' sampel ('+c.lsu+' LSU, '+c.ssu+' SSU) · target hasil '+fmtD(b.targetHasil)
+ +'<div class="meta">Surat '+esc(nomorLabel(b))+' · '+fmtD(b.tanggalSurat)+'<br>Tujuan: '+esc(b.lab)+' · '+c.total+' sampel ('+c.lsu+' LSU, '+c.ssu+' SSU) · target hasil '+fmtD(b.targetHasil)
  +(b.tglKirim?'<br>Terkirim '+fmtD(b.tglKirim)+(b.resi?' · resi '+esc(b.resi):''):'')
  +'<br>'+sampelBatch(b).map(function(s){return esc(s.kode)}).join(", ")+'</div>'
  +'<div class="row" style="margin-top:10px">'+act+'</div></div>';
@@ -613,12 +618,57 @@ function pilihSemuaTampil(){
  .forEach(function(s){batchPilihan[s.id]=true});
  render();
 }
-function nomorBerikutnya(mode,tanggal){
- var p=DB.pengaturan;var awalan=(p.awalanSurat||"SP").trim()||"SP";
- var th=tanggal.slice(0,4),bl=tanggal.slice(5,7);
- var key=awalan+"-"+mode+"-"+th+"-"+bl;
- DB.counters.surat[key]=(DB.counters.surat[key]||0)+1;
- var token=mode==="GABUNGAN"?"LAB":mode;return awalan+"-"+token+"/"+th+"/"+bl+"/"+String(DB.counters.surat[key]).padStart(3,"0");
+/* Penomoran surat bersama lintas sistem (keputusan ro 22 Dec 2026):
+   format urutan/Agronomis-(LSU/SSU)/bulan Romawi/tahun, SATU urutan untuk
+   semua surat. Penghitung disimpan di localStorage kunci bersama
+   agronomis_nomor_surat_v1 (JSON per tahun {2026: nomorBerikutnya}) karena
+   ketujuh PWA satu origin; sistem lain memakai kunci yang sama dengan
+   segmen jenisnya sendiri. Nilai dicerminkan ke DB/backup Inventaris;
+   bila keduanya ada diambil yang lebih besar agar tidak dobel. */
+var BULAN_ROMAWI=["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"];
+function bacaNomorBersama(){try{var o=JSON.parse(localStorage.getItem(NOMOR_BERSAMA_KEY));if(!o||typeof o!=="object"||Array.isArray(o))return{};var out={};Object.keys(o).forEach(function(k){var v=parseInt(o[k],10);if(/^\d{4}$/.test(k)&&v>0)out[k]=v});return out}catch(e){return{}}}
+function tulisNomorBersama(o){try{localStorage.setItem(NOMOR_BERSAMA_KEY,JSON.stringify(o))}catch(e){}}
+function tahunSurat(tanggal){var t=parseInt(String(tanggal||"").slice(0,4),10);return t>0?t:new Date().getFullYear()}
+function nomorBerikutnyaUntuk(tahun){
+ var bersama=bacaNomorBersama();
+ var dariDB=parseInt(DB.counters.surat["AGR-"+tahun],10)||0;
+ var dariPengaturan=(DB.pengaturan.nomorSuratTahun===tahun)?(parseInt(DB.pengaturan.nomorSuratBerikutnya,10)||0):0;
+ return Math.max(bersama[tahun]||0,dariDB,dariPengaturan,1);
+}
+function simpanNomorBerikutnya(tahun,nilai){
+ var bersama=bacaNomorBersama();bersama[tahun]=nilai;tulisNomorBersama(bersama);
+ DB.counters.surat["AGR-"+tahun]=nilai;
+ if(tahun===new Date().getFullYear()){DB.pengaturan.nomorSuratBerikutnya=nilai;DB.pengaturan.nomorSuratTahun=tahun}
+}
+function sinkronNomorBersama(){
+ /* Kunci bersama kosong (perangkat baru/restore): pakai cermin backup.
+    Keduanya ada: ambil yang lebih besar, tulis balik ke dua tempat. */
+ var bersama=bacaNomorBersama();var tahunSet={};
+ Object.keys(bersama).forEach(function(k){tahunSet[k]=1});
+ Object.keys(DB.counters.surat).forEach(function(k){var m=k.match(/^AGR-(\d{4})$/);if(m)tahunSet[m[1]]=1});
+ if(DB.pengaturan.nomorSuratTahun>0)tahunSet[DB.pengaturan.nomorSuratTahun]=1;
+ Object.keys(tahunSet).forEach(function(th){simpanNomorBerikutnya(parseInt(th,10),nomorBerikutnyaUntuk(parseInt(th,10)))});
+}
+function formatNomorSurat(urut,mode,tanggal){
+ var bl=parseInt(String(tanggal||"").slice(5,7),10);if(!(bl>=1&&bl<=12))bl=new Date().getMonth()+1;
+ var segmen=mode==="SSU"?"Agronomis-SSU":(mode==="GABUNGAN"?"Agronomis-LSU-SSU":"Agronomis-LSU");
+ return String(urut).padStart(3,"0")+"/"+segmen+"/"+BULAN_ROMAWI[bl-1]+"/"+tahunSurat(tanggal);
+}
+function nomorTampil(b){
+ /* Batch lama sebelum v1.3.3 (tanpa nomorUrut) tetap No kosong;
+    format lama tidak ditampilkan. */
+ if(!b||!(parseInt(b.nomorUrut,10)>0))return"";
+ return formatNomorSurat(parseInt(b.nomorUrut,10),b.mode,b.tanggalSurat);
+}
+function nomorLabel(b){return nomorTampil(b)||"belum bernomor"}
+function ambilNomorSurat(mode,tanggal){
+ var tahun=tahunSurat(tanggal);
+ var urut=nomorBerikutnyaUntuk(tahun);
+ simpanNomorBerikutnya(tahun,urut+1);
+ return{urut:urut,nomor:formatNomorSurat(urut,mode,tanggal)};
+}
+function majukanPenghitung(tahun,urut){
+ if(urut>=nomorBerikutnyaUntuk(tahun))simpanNomorBerikutnya(tahun,urut+1);
 }
 function kodeBatchBerikutnya(mode,tanggal){
  var tgl=tanggal.replace(/-/g,"");
@@ -634,7 +684,8 @@ function buatSatuBatch(mode,list,lab,alamatLab,paramLSU,paramSSU,targetHasil){
  var tanggal=dOff(0);
  var id=DB.batch.reduce(function(m,b){return Math.max(m,Number(b.id)||0)},0)+1;
  var u=currentUser();
- var b={id:id,kodeBatch:kodeBatchBerikutnya(mode,tanggal),nomorSurat:nomorBerikutnya(mode,tanggal),mode:mode,lab:lab,alamatLab:alamatLab||"",
+ var nomor=ambilNomorSurat(mode,tanggal);
+ var b={id:id,kodeBatch:kodeBatchBerikutnya(mode,tanggal),nomorSurat:nomor.nomor,nomorUrut:nomor.urut,mode:mode,lab:lab,alamatLab:alamatLab||"",
   parameterLSU:paramLSU,parameterSSU:paramSSU,targetHasil:targetHasil,tanggalSurat:tanggal,status:"siap",
   sampelIds:list.map(function(s){return s.id}),tglKirim:"",resi:"",dibuatOleh:u?u.nama:"",dibuatPada:new Date().toISOString(),diubahPada:new Date().toISOString()};
  DB.batch.push(b);
@@ -654,7 +705,7 @@ function submitBatch(e){
  ["LSU","SSU"].forEach(function(j){var list=dipilih.filter(function(s){return s.jenis===j});if(list.length){var nb=buatSatuBatch(j,list,lab,alamatLab,paramLSU,paramSSU,target);if(nb)dibuat.push(nb)}});
  batchPilihan={};
  if(!save())return;
- dibuat.forEach(function(b){addLog("Surat","Batch & surat pengantar dibuat",b.kodeBatch+" · surat "+b.nomorSurat+" · "+modeLabel(b.mode)+" · "+b.sampelIds.length+" sampel ke "+b.lab)});
+ dibuat.forEach(function(b){addLog("Surat","Batch & surat pengantar dibuat",b.kodeBatch+" · surat "+nomorLabel(b)+" · "+modeLabel(b.mode)+" · "+b.sampelIds.length+" sampel ke "+b.lab)});
  toast(dibuat.length+" batch dibuat. Surat siap dipratinjau/dicetak, status sampel Siap kirim.");
  currentBatchId=dibuat[0].id;view="surat";render();window.scrollTo(0,0);
 }
@@ -662,11 +713,13 @@ function formEditBatch(id){
  if(!guardEdit())return;var b=batchById(id);if(!b||b.status!=="siap"){toast("Batch hanya bisa diedit sebelum terkirim.");return}
  var eligible=DB.sampel.filter(function(s){return status(s)==="belum"||String(s.batchId)===String(id)})
    .filter(function(s){return b.mode==="GABUNGAN"||s.jenis===b.mode});
- openSheet('<h2>Edit Batch '+esc(b.kodeBatch)+'</h2><p class="sub">Nomor surat '+esc(b.nomorSurat)+' tetap sama. Surat digenerate ulang dari isi batch terbaru.</p><form id="f">'
+ openSheet('<h2>Edit Batch '+esc(b.kodeBatch)+'</h2><p class="sub">Surat '+esc(nomorLabel(b))+'. Nomor urut dan tanggal surat bisa diubah sebelum terkirim; format nomor tersusun otomatis. Surat digenerate ulang dari isi batch terbaru.</p><form id="f">'
  +'<div class="grid"><label>Lab Tujuan<input name="lab" list="daftarLabEdit" required value="'+esc(b.lab)+'" oninput="isiAlamatLab(this,\'alamatLabEdit\')"></label>'
  +'<datalist id="daftarLabEdit">'+DB.pengaturan.labs.map(function(x){return '<option value="'+esc(x.nama)+'">'}).join("")+'</datalist>'
  +'<label>Alamat Lab<textarea name="alamatLab" id="alamatLabEdit" rows="3" placeholder="alamat laboratorium">'+esc(b.alamatLab||"")+'</textarea></label>'
  +'<label>Target Tanggal Hasil<input type="date" name="targetHasil" required value="'+esc(b.targetHasil)+'"></label>'
+ +'<label>Tanggal Surat<input type="date" name="tanggalSurat" required value="'+esc(b.tanggalSurat)+'"></label>'
+ +'<label>Nomor Urut Surat<input type="number" name="nomorUrut" min="1" step="1" value="'+(b.nomorUrut>0?b.nomorUrut:"")+'" placeholder="kosong = belum bernomor"></label>'
  +(b.mode!=="SSU"?'<label>Parameter LSU (teks sebaris)<textarea name="parameterLSU" rows="2">'+esc(paramLSUTampil(b.parameterLSU))+'</textarea></label>':'')
  +(b.mode!=="LSU"?'<label>Parameter SSU (satu per baris: Element | Unit)<textarea name="parameterSSU" rows="6">'+esc(paramSSUTampil(b.parameterSSU))+'</textarea></label>':'')
  +'</div><h3>Sampel dalam batch</h3>'
@@ -674,27 +727,34 @@ function formEditBatch(id){
  +'<div class="row" style="margin-top:14px"><button class="btn">💾 Simpan &amp; Generate Ulang Surat</button><button class="btn2" type="button" onclick="closeSheet()">Batal</button></div></form>');
  document.getElementById('f').onsubmit=function(e){e.preventDefault();if(!guardEdit())return;
   var fd=new FormData(this);var ids=fd.getAll("sampel").map(Number);
-  if(!ids.length){toast("Batch harus berisi minimal satu sampel. Gunakan Batalkan Batch bila ingin mengosongkan.");return}
+   if(!ids.length){toast("Batch harus berisi minimal satu sampel. Gunakan Batalkan Batch bila ingin mengosongkan.");return}
+  var urutRaw=String(fd.get("nomorUrut")||"").trim();
+  var urutBaru=urutRaw===""?0:parseInt(urutRaw,10);
+  if(urutRaw!==""&&!(urutBaru>0)){toast("Nomor urut surat harus bilangan bulat mulai 1.");return}
+  if(b.nomorUrut>0&&!urutBaru){toast("Nomor urut surat yang sudah terisi tidak bisa dikosongkan.");return}
+  var tanggalBaru=String(fd.get("tanggalSurat")||"")||b.tanggalSurat;
   var lama=b.sampelIds.slice();
   lama.forEach(function(sid){if(ids.indexOf(sid)<0){var s=byId(sid);if(s){s.batchId="";s.lab="";s.targetHasil=""}}});
   b.lab=String(fd.get("lab")||"").trim();b.alamatLab=String(fd.get("alamatLab")||"").trim();
   b.targetHasil=String(fd.get("targetHasil")||"");
   if(fd.get("parameterLSU")!==null)b.parameterLSU=String(fd.get("parameterLSU")).trim();
   if(fd.get("parameterSSU")!==null)b.parameterSSU=String(fd.get("parameterSSU")).trim();
+  b.tanggalSurat=tanggalBaru;
+  if(urutBaru>0){b.nomorUrut=urutBaru;b.nomorSurat=formatNomorSurat(urutBaru,b.mode,b.tanggalSurat);majukanPenghitung(tahunSurat(b.tanggalSurat),urutBaru)}
   b.sampelIds=ids;b.diubahPada=new Date().toISOString();
   ids.forEach(function(sid){var s=byId(sid);s.batchId=String(b.id);s.lab=b.lab;s.targetHasil=b.targetHasil;s.tglKirim="";s.resi=""});
   if(!save())return;
-  addLog("Surat","Batch diedit, surat digenerate ulang",b.kodeBatch+" · surat "+b.nomorSurat+" · "+ids.length+" sampel ke "+b.lab);
-  closeSheet();toast("Batch diperbarui, surat "+b.nomorSurat+" digenerate ulang.");render()};
+  addLog("Surat","Batch diedit, surat digenerate ulang",b.kodeBatch+" · surat "+nomorLabel(b)+" · "+ids.length+" sampel ke "+b.lab);
+  closeSheet();toast("Batch diperbarui, surat "+nomorLabel(b)+" digenerate ulang.");render()};
 }
 function batalkanBatch(id){
  if(!guardEdit())return;var b=batchById(id);if(!b||b.status!=="siap")return;
- openSheet('<h2>Batalkan Batch?</h2><p>Batch <b>'+esc(b.kodeBatch)+'</b> (surat '+esc(b.nomorSurat)+') dibatalkan. '+b.sampelIds.length+' sampel kembali ke status <b>Belum dikirim</b>. Arsip batch tetap tampil sebagai Dibatalkan.</p><div class="row"><button class="btn-danger" id="okBatalBatch">Ya, Batalkan Batch</button><button class="btn2" onclick="closeSheet()">Tidak</button></div>');
+ openSheet('<h2>Batalkan Batch?</h2><p>Batch <b>'+esc(b.kodeBatch)+'</b> (surat '+esc(nomorLabel(b))+') dibatalkan. '+b.sampelIds.length+' sampel kembali ke status <b>Belum dikirim</b>. Arsip batch tetap tampil sebagai Dibatalkan.</p><div class="row"><button class="btn-danger" id="okBatalBatch">Ya, Batalkan Batch</button><button class="btn2" onclick="closeSheet()">Tidak</button></div>');
  document.getElementById('okBatalBatch').onclick=function(){if(!guardEdit())return;
   sampelBatch(b).forEach(function(s){s.batchId="";s.lab="";s.targetHasil="";s.tglKirim="";s.resi=""});
   b.status="batal";b.diubahPada=new Date().toISOString();
   if(!save())return;
-  addLog("Pengiriman","Batch dibatalkan",b.kodeBatch+" · surat "+b.nomorSurat+" dibatalkan, sampel kembali Belum dikirim.");
+  addLog("Pengiriman","Batch dibatalkan",b.kodeBatch+" · surat "+nomorLabel(b)+" dibatalkan, sampel kembali Belum dikirim.");
   closeSheet();toast("Batch dibatalkan, sampel kembali Belum dikirim.");render()};
 }
 function formTandaiTerkirim(id){
@@ -796,7 +856,7 @@ function suratHTML(b){
  +'<div class="kop-surat"><img src="'+KOP_SURAT_ATAS+'" alt="Kop surat"></div>'
  +'<div class="isi-surat">'
  +'<p>'+esc(kota)+', '+fmtLong(b.tanggalSurat)+'</p>'
- +'<p>No :<br>Hal : '+hal+(b.status==="batal"?' <span class="batal-note">(BATCH DIBATALKAN)</span>':'')+'</p>'
+ +'<p>No : '+esc(nomorTampil(b))+'<br>Hal : '+hal+(b.status==="batal"?' <span class="batal-note">(BATCH DIBATALKAN)</span>':'')+'</p>'
  +'<p>Kepada Yth :<br><b>'+esc(b.lab)+'</b>'+(alamatLab?'<br>'+esc(alamatLab).replace(/\n/g,"<br>"):'')+'</p>'
  +'<p>Dengan Hormat,</p>'
  +'<p>Dengan ini kami sampaikan permohonan uji analisa sampel daun dan tanah dengan parameter yang diuji dan data sebagai berikut :</p>'
@@ -820,16 +880,16 @@ function dokumenCetak(judul,isi,kelas){
 }
 function unduhSuratWord(id){var b=batchById(id);if(!b)return;
  download("Surat_Pengantar_"+b.kodeBatch+".doc",dokumenCetak("Surat Pengantar "+b.kodeBatch,suratHTML(b),"surat"),"application/msword");
- addLog("Surat","Surat pengantar diunduh (Word)",b.kodeBatch+" · surat "+b.nomorSurat+" · "+modeLabel(b.mode));}
+ addLog("Surat","Surat pengantar diunduh (Word)",b.kodeBatch+" · surat "+nomorLabel(b)+" · "+modeLabel(b.mode));}
 function unduhSuratPDF(id){var b=batchById(id);if(!b)return;
  download("Surat_Pengantar_"+b.kodeBatch+".html",dokumenCetak("Surat Pengantar "+b.kodeBatch,suratHTML(b),"surat"),"text/html");
- addLog("Surat","Surat pengantar diunduh (PDF/cetak)",b.kodeBatch+" · surat "+b.nomorSurat+" · "+modeLabel(b.mode));
+ addLog("Surat","Surat pengantar diunduh (PDF/cetak)",b.kodeBatch+" · surat "+nomorLabel(b)+" · "+modeLabel(b.mode));
  toast("File surat terunduh — buka lalu pilih Cetak / Simpan sebagai PDF.");}
 function labelHTML(b){
  var p=DB.pengaturan,list=sampelBatch(b),c=hitungBatch(b);
  return '<div class="labels"><div class="labelgrid">'
  +'<div class="label paket"><div class="meta">LABEL PAKET BATCH</div><div class="kode">'+esc(b.kodeBatch)+'</div>'
- +'<div class="jenis">'+modeLabel(b.mode)+'</div><div class="meta">Tujuan: <b>'+esc(b.lab)+'</b><br>'+c.total+' sampel ('+c.lsu+' LSU, '+c.ssu+' SSU) · Surat '+esc(b.nomorSurat)
+ +'<div class="jenis">'+modeLabel(b.mode)+'</div><div class="meta">Tujuan: <b>'+esc(b.lab)+'</b><br>'+c.total+' sampel ('+c.lsu+' LSU, '+c.ssu+' SSU) · Surat '+esc(nomorLabel(b))
  +'<br>Pengirim: '+esc(p.pengirim||"[nama pengirim]")+(p.kontak?' · '+esc(p.kontak):'')+'</div></div>'
  +list.map(function(s){return '<div class="label"><div class="kode">'+esc(s.kode)+'</div><span class="jenis">'+jenisLabel(s.jenis)+'</span>'
    +'<div class="meta"><b>'+esc(s.pelanggan)+'</b><br>'+esc(s.kebun)+' · Blok '+esc(s.blok)+'<br>Tanggal ambil: '+fmtD(s.tglAmbil)
@@ -853,7 +913,7 @@ function formPengaturan(){
  +'<label>Kota Surat<input name="kotaSurat" value="'+esc(p.kotaSurat||"Padang")+'" placeholder="Padang" '+(boleh?"":"disabled")+'></label>'
  +'<label>Nama Atasan<input name="atasan" value="'+esc(p.atasan)+'" placeholder="nama atasan" '+(boleh?"":"disabled")+'></label>'
  +'<label>Kontak Pengirim<input name="kontak" value="'+esc(p.kontak)+'" placeholder="nomor WhatsApp" '+(boleh?"":"disabled")+'></label>'
- +'<label>Awalan Nomor Surat<input name="awalanSurat" value="'+esc(p.awalanSurat||"SP")+'" placeholder="SP" '+(boleh?"":"disabled")+'></label>'
+ +'<label>Nomor Surat Berikutnya (tahun '+new Date().getFullYear()+', bersama lintas sistem)<input type="number" name="nomorSuratBerikutnya" min="1" step="1" value="'+nomorBerikutnyaUntuk(new Date().getFullYear())+'" '+(boleh?"":"disabled")+'></label>'
  +'<label>Daftar Laboratorium — satu per baris: Nama Lab | alamat baris 1; alamat baris 2<textarea name="labs" rows="4" '+(boleh?"":"disabled")+'>'+esc(p.labs.map(function(x){return x.alamat?x.nama+" | "+x.alamat.replace(/\n/g,"; "):x.nama}).join("\n"))+'</textarea></label>'
  +'<label>Template Parameter LSU (teks sebaris di surat)<textarea name="paramLSU" rows="2" '+(boleh?"":"disabled")+'>'+esc(paramLSUTampil(p.paramLSU))+'</textarea></label>'
  +'<label>Template Parameter SSU (satu per baris: Element | Unit)<textarea name="paramSSU" rows="6" '+(boleh?"":"disabled")+'>'+esc(paramSSUTampil(p.paramSSU))+'</textarea></label>'
@@ -874,8 +934,10 @@ function hapusLogo(){
 function submitPengaturan(e){
  e.preventDefault();if(!guardAdmin("Pengaturan kop & lab"))return;
  var fd=new FormData(e.target);var p=DB.pengaturan;
- ["perusahaan","alamat","telepon","email","pengirim","jabatanPengirim","atasan","kontak","awalanSurat","kotaSurat","paramLSU","paramSSU"].forEach(function(k){p[k]=String(fd.get(k)||"").trim()});
- if(!p.awalanSurat)p.awalanSurat="SP";
+ ["perusahaan","alamat","telepon","email","pengirim","jabatanPengirim","atasan","kontak","kotaSurat","paramLSU","paramSSU"].forEach(function(k){p[k]=String(fd.get(k)||"").trim()});
+ var nbRaw=String(fd.get("nomorSuratBerikutnya")||"").trim();var nb=parseInt(nbRaw,10);
+ if(nbRaw!==""&&!(nb>0)){toast("Nomor surat berikutnya harus bilangan bulat mulai 1.");return}
+ if(nb>0)simpanNomorBerikutnya(new Date().getFullYear(),nb);
  p.labs=String(fd.get("labs")||"").split(/\n+/).map(function(x){x=x.trim();if(!x)return null;var i=x.indexOf("|");if(i<0)return{nama:x,alamat:""};return{nama:x.slice(0,i).trim(),alamat:x.slice(i+1).split(";").map(function(a){return a.trim()}).filter(Boolean).join("\n")}}).filter(function(x){return x&&x.nama}).slice(0,50);
  if(!p.kotaSurat)p.kotaSurat="Padang";
  var selesai=function(){if(!save())return;addLog("Pengaturan","Pengaturan kop & lab disimpan","Perusahaan: "+(p.perusahaan||"-")+" · "+p.labs.length+" laboratorium · pengirim: "+(p.pengirim||"-"));toast("Pengaturan tersimpan");render()};
@@ -981,7 +1043,7 @@ function reportHTML(){
   +(tindakBelum.length?" "+tindakBelum.length+" hasil masih memerlukan penyelesaian tindak lanjut rekomendasi.":"");
  var rows=list.map(function(s,idx){
   var pill=lewat(s)?'<span class="pill attn">Lewat target</span>':(s.tglHasil?'<span class="pill ok">Hasil diterima</span>':(s.tglKirim?'<span class="pill warn">Menunggu hasil</span>':(status(s)==="siap"?'<span class="pill warn">Siap kirim</span>':'<span class="pill attn">Belum dikirim</span>')));
-  var bb=batchOf(s);var labCell=s.tglKirim?esc(s.lab)+'<div class="small">Kirim '+fmtD(s.tglKirim)+(s.resi?' · '+esc(s.resi):'')+'<br>Target hasil '+fmtD(s.targetHasil)+(bb?'<br>Batch '+esc(bb.kodeBatch)+' · surat '+esc(bb.nomorSurat):'')+'</div>':(bb&&bb.status==="siap"?esc(bb.lab)+'<div class="small">Siap kirim · batch '+esc(bb.kodeBatch)+'<br>Surat '+esc(bb.nomorSurat)+' · target hasil '+fmtD(bb.targetHasil)+'</div>':'<span class="small">Belum dikirim ke lab</span>');
+  var bb=batchOf(s);var labCell=s.tglKirim?esc(s.lab)+'<div class="small">Kirim '+fmtD(s.tglKirim)+(s.resi?' · '+esc(s.resi):'')+'<br>Target hasil '+fmtD(s.targetHasil)+(bb?'<br>Batch '+esc(bb.kodeBatch)+' · surat '+esc(nomorLabel(bb)):'')+'</div>':(bb&&bb.status==="siap"?esc(bb.lab)+'<div class="small">Siap kirim · batch '+esc(bb.kodeBatch)+'<br>Surat '+esc(nomorLabel(bb))+' · target hasil '+fmtD(bb.targetHasil)+'</div>':'<span class="small">Belum dikirim ke lab</span>');
   var hasilCell=s.tglHasil?esc(s.hasil)+'<div class="small">Hasil '+fmtD(s.tglHasil)+(s.fileNama?' · File: '+esc(s.fileNama):'')+'<br>Tindak lanjut ('+esc(s.statusTindak)+'): '+esc(s.tindak||"—")+'</div>'
    :(s.catatan?esc(s.catatan):'<span class="small">—</span>');
   return '<tr'+(idx%2?' class="alt"':'')+'><td><b>'+esc(s.kode)+'</b></td>'
@@ -1025,7 +1087,7 @@ function download(name,content,type){var a=document.createElement('a');a.href=UR
 function exportExcel(){addLog("Ekspor","Laporan Excel diekspor",DB.sampel.length+" sampel.");download("inventaris-sampel-lab.xls",reportDoc(),"application/vnd.ms-excel")}
 function exportWord(){addLog("Ekspor","Laporan Word diekspor",DB.sampel.length+" sampel.");download("inventaris-sampel-lab.doc",reportDoc(),"application/msword")}
 function exportCSV(){var rows=[["Kode","Jenis","Pelanggan","Kebun","Blok","Tgl Ambil","Pengambil","Jumlah","Satuan","Luas Unit (ha)","Umur Tanaman","Pelepah Contoh","Pokok Contoh","Kedalaman","Titik Contoh","Status","Kode Batch","Nomor Surat","Lab","Tgl Kirim","Resi","Target Hasil","Tgl Hasil","Hasil","Tindak Lanjut","Status Tindak"]];
- DB.sampel.forEach(function(s){var bb=batchOf(s);rows.push([s.kode,s.jenis,s.pelanggan,s.kebun,s.blok,s.tglAmbil,s.pengambil,s.jumlah,s.satuan,s.luasUnit,s.umurTanaman,s.pelepahContoh,s.pokokContoh,s.kedalaman,s.titikContoh,statusLabel(s),bb?bb.kodeBatch:"",bb?bb.nomorSurat:"",s.lab,s.tglKirim,s.resi,s.targetHasil,s.tglHasil,s.hasil,s.tindak,s.statusTindak])});
+ DB.sampel.forEach(function(s){var bb=batchOf(s);rows.push([s.kode,s.jenis,s.pelanggan,s.kebun,s.blok,s.tglAmbil,s.pengambil,s.jumlah,s.satuan,s.luasUnit,s.umurTanaman,s.pelepahContoh,s.pokokContoh,s.kedalaman,s.titikContoh,statusLabel(s),bb?bb.kodeBatch:"",bb?nomorTampil(bb):"",s.lab,s.tglKirim,s.resi,s.targetHasil,s.tglHasil,s.hasil,s.tindak,s.statusTindak])});
  addLog("Ekspor","CSV diekspor",DB.sampel.length+" sampel.");download("inventaris-sampel-lab.csv",rows.map(function(r){return r.map(function(x){return '"'+String(x==null?"":x).replace(/"/g,'""')+'"'}).join(",")}).join("\n"),"text/csv")}
 function exportPDF(){addLog("Ekspor","Laporan PDF (HTML cetak) diekspor",DB.sampel.length+" sampel.");download("laporan-inventaris-sampel-lab.html",reportDoc(),"text/html");toast("Laporan HTML terunduh — buka lalu simpan sebagai PDF dari browser")}
 
@@ -1035,7 +1097,7 @@ function exportPDF(){addLog("Ekspor","Laporan PDF (HTML cetak) diekspor",DB.samp
    Nagisa. Tanpa server/URL baru; data, storage, dan login tidak berubah. */
 function pptPeriodeLabel(){if(!rekapBulan)return "Semua Periode";var p=rekapBulan.split("-");return (BULAN[Number(p[1])-1]||p[1])+" "+p[0]}
 function pptSampelTerfilter(){return DB.sampel.filter(function(s){return!rekapBulan||String(s.tglAmbil||"").slice(0,7)===rekapBulan}).slice().sort(function(a,b){return String(a.tglAmbil||"")<String(b.tglAmbil||"")?-1:(String(a.tglAmbil||"")>String(b.tglAmbil||"")?1:(String(a.kode||"")<String(b.kode||"")?-1:1))})}
-function pptRef(s){var bb=batchOf(s);return{kode:s.kode,jenis:s.jenis,kodeBatch:bb?bb.kodeBatch:"",nomorSurat:bb?bb.nomorSurat:"",pelanggan:s.pelanggan,kebun:s.kebun,blok:s.blok,tglAmbil:s.tglAmbil,status:statusLabel(s),lewatTarget:!!lewat(s),lab:s.lab||"",tglKirim:s.tglKirim||"",targetHasil:s.targetHasil||"",tglHasil:s.tglHasil||""}}
+function pptRef(s){var bb=batchOf(s);return{kode:s.kode,jenis:s.jenis,kodeBatch:bb?bb.kodeBatch:"",nomorSurat:bb?nomorTampil(bb):"",pelanggan:s.pelanggan,kebun:s.kebun,blok:s.blok,tglAmbil:s.tglAmbil,status:statusLabel(s),lewatTarget:!!lewat(s),lab:s.lab||"",tglKirim:s.tglKirim||"",targetHasil:s.targetHasil||"",tglHasil:s.tglHasil||""}}
 function buatPaketPPT(){
  var list=pptSampelTerfilter();if(!list.length)return null;
  var c=counts(list);
@@ -1068,7 +1130,7 @@ function buatPaketPPT(){
    angkaKunci:{totalSampel:c.total,sampelLSU:daun,sampelSSU:c.total-daun,sampelDaun:daun,sampelTanah:c.total-daun,belumDikirim:c.belum,siapKirim:c.siap,terkirim:terkirim.length,diLabMenungguHasil:c.lab,hasilKeluar:c.selesai,lewatTarget:c.lewat,tindakLanjutBelumSelesai:tindakBelum.length,jumlahKebun:Object.keys(byKebun).length,jumlahLab:Object.keys(byLab).length},
    perKebun:Object.keys(byKebun).sort().map(function(k){var r=byKebun[k];return{kebun:k,total:r.total,lsu:r.lsu,ssu:r.ssu,daun:r.lsu,tanah:r.ssu,belumDikirim:r.belum,siapKirim:r.siap,diLab:r.lab,hasilKeluar:r.selesai}}),
    perLab:Object.keys(byLab).sort().map(function(k){return{lab:k,sampelDikirim:byLab[k]}}),
-   sampel:list.map(function(s){var bb=batchOf(s);return{id:s.id,kode:s.kode,jenis:s.jenis,pelanggan:s.pelanggan,kebun:s.kebun,blok:s.blok,tglAmbil:s.tglAmbil,pengambil:s.pengambil,jumlah:s.jumlah,satuan:s.satuan,luasUnit:s.luasUnit||"",umurTanaman:s.umurTanaman||"",pelepahContoh:s.pelepahContoh||"",pokokContoh:s.pokokContoh||"",kedalaman:s.kedalaman||"",titikContoh:s.titikContoh||"",catatan:s.catatan||"",status:statusLabel(s),kodeBatch:bb?bb.kodeBatch:"",nomorSurat:bb?bb.nomorSurat:"",lewatTarget:!!lewat(s),tglKirim:s.tglKirim||"",lab:s.lab||"",resi:s.resi||"",targetHasil:s.targetHasil||"",tglHasil:s.tglHasil||"",hasil:s.hasil||"",fileNama:s.fileNama||"",fotoHasilTersedia:!!(s.fileData&&String(s.fileData).indexOf("data:image")===0),tindakLanjut:s.tindak||"",statusTindakLanjut:s.statusTindak||""}}),
+   sampel:list.map(function(s){var bb=batchOf(s);return{id:s.id,kode:s.kode,jenis:s.jenis,pelanggan:s.pelanggan,kebun:s.kebun,blok:s.blok,tglAmbil:s.tglAmbil,pengambil:s.pengambil,jumlah:s.jumlah,satuan:s.satuan,luasUnit:s.luasUnit||"",umurTanaman:s.umurTanaman||"",pelepahContoh:s.pelepahContoh||"",pokokContoh:s.pokokContoh||"",kedalaman:s.kedalaman||"",titikContoh:s.titikContoh||"",catatan:s.catatan||"",status:statusLabel(s),kodeBatch:bb?bb.kodeBatch:"",nomorSurat:bb?nomorTampil(bb):"",lewatTarget:!!lewat(s),tglKirim:s.tglKirim||"",lab:s.lab||"",resi:s.resi||"",targetHasil:s.targetHasil||"",tglHasil:s.tglHasil||"",hasil:s.hasil||"",fileNama:s.fileNama||"",fotoHasilTersedia:!!(s.fileData&&String(s.fileData).indexOf("data:image")===0),tindakLanjut:s.tindak||"",statusTindakLanjut:s.statusTindak||""}}),
    pengirimanLab:terkirim.map(function(s){var r=pptRef(s);r.resi=s.resi||"";return r}),
    hasilLab:hasil.map(function(s){var r=pptRef(s);r.hasil=s.hasil||"";r.fileNama=s.fileNama||"";r.tindakLanjut=s.tindak||"";r.statusTindakLanjut=s.statusTindak||"";return r}),
    pengingatTertunda:{belumDikirim:belumKirim.map(pptRef),siapKirimBelumBerangkat:siapKirim.map(pptRef),lewatTargetHasil:lewatList.map(pptRef),menungguHasil:menunggu.map(pptRef),tindakLanjutBelumSelesai:tindakBelum.map(function(s){var r=pptRef(s);r.tindakLanjut=s.tindak||"";r.statusTindakLanjut=s.statusTindak||"";return r})},
@@ -1107,9 +1169,9 @@ function restore(input){if(!guardEdit()){input.value="";return}var f=input.files
  if(p.checksum&&p.checksum!==checksum(JSON.stringify(data))){toast("Checksum tidak cocok — backup rusak");return}
  if(!data.sampel||!Array.isArray(data.sampel))throw 0;data=sanitize(data);
  openSheet('<h2>Pulihkan Backup?</h2><p>Backup berisi <b>'+data.sampel.length+' sampel</b> dan <b>'+data.batch.length+' batch</b>. Data saat ini ('+DB.sampel.length+' sampel, '+DB.batch.length+' batch) akan diganti. Pengaturan kop & lab dari backup ikut dipulihkan.</p><div class="row"><button class="btn" id="okRestore">Ya, Pulihkan</button><button class="btn2" onclick="closeSheet()">Batal</button></div>');
- document.getElementById('okRestore').onclick=function(){if(!guardEdit())return;DB=data;batchPilihan={};save();addLog("Backup","Backup dipulihkan",data.sampel.length+" sampel dan "+data.batch.length+" batch dipulihkan. Akun, sesi, dan log tidak berubah.");closeSheet();toast("Backup dipulihkan");go("dashboard")};
+ document.getElementById('okRestore').onclick=function(){if(!guardEdit())return;DB=data;batchPilihan={};sinkronNomorBersama();save();addLog("Backup","Backup dipulihkan",data.sampel.length+" sampel dan "+data.batch.length+" batch dipulihkan. Akun, sesi, dan log tidak berubah.");closeSheet();toast("Backup dipulihkan");go("dashboard")};
  }catch(e){toast("File backup tidak valid")}};r.readAsText(f)}
-function resetKosong(){if(!guardAdmin("Reset data"))return;openSheet('<h2>Reset Kosong?</h2><p>Semua data sampel dan batch/surat akan dihapus. <b>Pengaturan kop & lab dan penghitung nomor surat dipertahankan</b> sebagai konfigurasi agar nomor surat tidak dobel. Akun, sesi login, dan log aktivitas tidak ikut terhapus. Backup dulu bila perlu.</p><div class="row"><button class="btn-danger" id="okReset">Ya, Kosongkan</button><button class="btn2" onclick="closeSheet()">Batal</button></div>');
+function resetKosong(){if(!guardAdmin("Reset data"))return;openSheet('<h2>Reset Kosong?</h2><p>Semua data sampel dan batch/surat akan dihapus. <b>Pengaturan kop & lab dan penghitung nomor surat dipertahankan</b> sebagai konfigurasi agar nomor surat tidak dobel, termasuk penghitung bersama lintas sistem. Akun, sesi login, dan log aktivitas tidak ikut terhapus. Backup dulu bila perlu.</p><div class="row"><button class="btn-danger" id="okReset">Ya, Kosongkan</button><button class="btn2" onclick="closeSheet()">Batal</button></div>');
  document.getElementById('okReset').onclick=function(){if(!guardAdmin("Reset data"))return;var n=DB.sampel.length,nb=DB.batch.length;var pengaturan=DB.pengaturan,counters=DB.counters;DB=emptyDB();DB.pengaturan=pengaturan;DB.counters=counters;batchPilihan={};save();addLog("Sistem","Reset data sampel",n+" sampel dan "+nb+" batch dikosongkan oleh admin. Pengaturan kop/lab, penghitung nomor, akun, sesi, dan log tetap tersimpan.");closeSheet();toast("Data sampel dan batch dikosongkan");go("dashboard")}}
 function cekUpdate(){toast("Memeriksa update…");setTimeout(function(){toast("Sudah versi terbaru v"+VERSION)},700)}
 render();
