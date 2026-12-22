@@ -85,6 +85,7 @@ table{display:block;overflow-x:auto;white-space:nowrap}}
 .label.paket{grid-column:1/-1;border-style:solid;background:#f6f9f2;text-align:center}
 .label.paket .kode{font-size:30px}
 .b-invoice{background:#ffedd5;color:#9a3412}.b-diajukan{background:#fef9c3;color:#854d0e}.b-dibayar{background:#cffafe;color:#155e75}.b-diserahkan{background:#14532d;color:#fff}
+.unsur-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(max-width:640px){.unsur-grid{grid-template-columns:repeat(2,1fr)}}
 .berkas-mini{margin-top:8px;font-size:13px;line-height:1.7}.berkas-mini .ok{color:var(--green);font-weight:700}.berkas-mini .no{color:var(--red);font-weight:700}
 .formbayar{background:#fff;color:#000;width:1123px;min-height:720px;margin:0 auto;padding:28px 34px;box-shadow:0 4px 24px rgba(20,35,20,.22);font-family:Arial,Helvetica,sans-serif;font-size:19px;line-height:1.5;position:relative;box-sizing:border-box}
 .formbayar .bingkai{border:2px dashed #000;padding:26px 34px 30px;position:relative;min-height:640px}
@@ -127,7 +128,7 @@ table{display:block;overflow-x:auto;white-space:nowrap}}
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <script>
-var VERSION="1.5.0";var NOMOR_BERSAMA_KEY="agronomis_nomor_surat_v1";document.getElementById('ver').textContent=VERSION;
+var VERSION="1.6.0";var NOMOR_BERSAMA_KEY="agronomis_nomor_surat_v1";document.getElementById('ver').textContent=VERSION;
 var KEY="inventaris-sampel-lab-v1";
 var WIPE_KEY="inventaris-sampel-lab-wipe-v1.1.2";
 function dOff(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
@@ -155,7 +156,8 @@ function normalizeDB(data){
  (Array.isArray(data.sampel)?data.sampel:[]).forEach(function(r,i){if(!r||typeof r!=="object")return;var o={};Object.keys(r).forEach(function(k){o[k]=r[k]});
   o.id=Number(r.id)>0&&!usedId[r.id]?Number(r.id):0;if(!o.id){do{maxId++}while(usedId[maxId]);o.id=maxId}usedId[o.id]=1;if(o.id>maxId)maxId=o.id;
   o.jenis=jenisBaru(r.jenis);
-  ["kode","pelanggan","kebun","blok","tglAmbil","pengambil","jumlah","satuan","catatan","tglKirim","lab","resi","targetHasil","tglHasil","hasil","fileNama","fileData","fileTipe","updatedAt","tindak","statusTindak","luasUnit","umurTanaman","pelepahContoh","pokokContoh","kedalaman","titikContoh"].forEach(function(f){o[f]=r[f]==null?"":String(r[f])});
+  ["kode","pelanggan","kebun","blok","tglAmbil","pengambil","jumlah","satuan","catatan","tglKirim","lab","resi","targetHasil","tglHasil","hasil","fileNama","fileData","fileTipe","updatedAt","tindak","statusTindak","luasUnit","umurTanaman","pelepahContoh","pokokContoh","kedalaman","titikContoh","kodeLab"].forEach(function(f){o[f]=r[f]==null?"":String(r[f])});
+  o.hasilUnsur=normalizeHasilUnsur(r.hasilUnsur);
   o.batchId=r.batchId==null?"":String(r.batchId);
   if(!o.statusTindak)o.statusTindak="Belum";
   out.sampel.push(o);
@@ -172,6 +174,7 @@ function normalizeDB(data){
   if(!b.nomorUrut){var mm=String(b.nomorSurat||"").match(/^(\d+)\/Agronomis-/);if(mm)b.nomorUrut=parseInt(mm[1],10)}
   b.sampelIds=Array.isArray(r.sampelIds)?r.sampelIds.map(Number).filter(function(id){return out.sampel.some(function(s){return s.id===id})}):[];
   b.keuangan=normalizeKeuangan(r.keuangan);
+  b.sertifikat=normalizeSertifikat(r.sertifikat);
   out.batch.push(b)});
  /* Sampel yang menunjuk batch tidak ada/batal dilepas; batch siap/terkirim menyelaraskan daftarnya. */
  out.sampel.forEach(function(s){if(s.batchId){var b=out.batch.find(function(x){return String(x.id)===String(s.batchId)});if(!b||b.status==="batal"){s.batchId="";if(!s.tglKirim){s.lab="";s.targetHasil=""}}else if(b.sampelIds.indexOf(s.id)<0)b.sampelIds.push(s.id)}});
@@ -225,7 +228,9 @@ function slotBerkas(){var out=[];
  DB.sampel.forEach(function(x){out.push(["sampel|"+x.id+"|hasil",x,"fileData","fileNama","fileTipe"])});
  DB.batch.forEach(function(b){var k=keuangan(b);
   out.push(["batch|"+b.id+"|invoice",k,"invoiceFileData","invoiceFileNama","invoiceFileTipe"]);
-  out.push(["batch|"+b.id+"|bukti",k,"buktiFileData","buktiFileNama","buktiFileTipe"])});
+  out.push(["batch|"+b.id+"|bukti",k,"buktiFileData","buktiFileNama","buktiFileTipe"]);
+  var st=sertifikat(b);
+  out.push(["batch|"+b.id+"|sertifikat",st,"fileData","fileNama","fileTipe"])});
  out.push(["pengaturan|logo",DB.pengaturan,"logoData",null,"logoTipe"]);
  return out}
 function pasangBerkas(slot,blob,nama,tipe){var o=slot[1];
@@ -335,11 +340,12 @@ function itemHTML(s,actions){
  +(s.catatan?'<br>'+esc(s.catatan):'')
  +(b&&b.status!=="batal"?'<br>Surat '+esc(nomorLabel(b))+' · batch '+esc(b.kodeBatch)+' · tujuan '+esc(b.lab)+' · target hasil '+fmtD(b.targetHasil)+keuanganRingkas(b):'')
  +(s.tglKirim?'<br>Kirim '+fmtD(s.tglKirim)+' ke '+esc(s.lab)+(s.resi?' · '+esc(s.resi):'')+' · target hasil '+fmtD(s.targetHasil):'')
+ +(s.kodeLab?'<br>Kode Lab: '+esc(s.kodeLab):'')
  +(s.tglHasil?'<br><b>Hasil '+fmtD(s.tglHasil)+':</b> '+esc(s.hasil)+(s.fileNama?'<br>File: '+esc(s.fileNama):'')+'<br>Tindak lanjut ('+esc(s.statusTindak)+'): '+esc(s.tindak||'—'):'')
  +'</div>'+(berkasGambar(s.fileData,s.fileTipe)&&s.fileData?'<img class="thumb" src="'+esc(s.fileData)+'" alt="Foto hasil lab '+esc(s.kode)+'">':'')+(s.fileData&&s.fileNama?'<div class="meta"><a href="'+esc(s.fileData)+'" download="'+esc(s.fileNama)+'">⬇️ Unduh file hasil ('+esc(s.fileNama)+')</a></div>':'')
  +(actions?'<div class="row" style="margin-top:10px">'+actions+'</div>':'')+'</div>'}
 function counts(list){var c={total:list.length,belum:0,siap:0,lab:0,invoice:0,diajukan:0,dibayar:0,selesai:0,diserahkan:0,lewat:0};list.forEach(function(s){var st=status(s);if(c[st]!==undefined)c[st]++;if(lewat(s))c.lewat++});return c}
-var CHECKS=["Tambah sampel LSU/SSU","Buat batch + surat pengantar","Label kemasan sampel","Catat invoice + form pembayaran bank","Catat pembayaran + bukti bayar","Serah terima berkas ke keuangan","Input hasil + foto/file hasil","Pengingat lewat target tampil","Rekap per kebun/periode","Ekspor Excel/Word/PDF","Backup & Terima Update gabung (laptop/HP)","Lampiran gudang berkas maks 100 MB","Reset kosongkan data","Buka offline (PWA terpasang)","Login, Info Login & log aktivitas"];
+var CHECKS=["Tambah sampel LSU/SSU","Buat batch + surat pengantar","Label kemasan sampel","Catat invoice + form pembayaran bank","Catat pembayaran + bukti bayar","Serah terima berkas ke keuangan","Input hasil per unsur + sertifikat lab","Pengingat lewat target tampil","Rekap per kebun/periode","Ekspor Excel/Word/PDF","Backup & Terima Update gabung (laptop/HP)","Lampiran gudang berkas maks 100 MB","Reset kosongkan data","Buka offline (PWA terpasang)","Login, Info Login & log aktivitas"];
 function setCheck(i,v){if(!guardEdit()){render();return}DB.checklist[i]=v;save();addLog("Sistem","Checklist uji diubah",CHECKS[i]+" → "+v);toast("Checklist disimpan")}
 function render(){renderUserbar();var m=document.getElementById('main');
  if(!currentUser()){
@@ -376,8 +382,13 @@ function render(){renderUserbar();var m=document.getElementById('main');
  }
  else if(view==="hasil"){
   var diLab=DB.sampel.filter(function(s){return s.tglKirim&&!s.tglHasil}),selesai=DB.sampel.filter(function(s){return s.tglHasil});
-  m.innerHTML='<h2>Hasil Lab</h2><p class="sub">Input tanggal hasil, ringkasan, file/foto hasil, dan tindak lanjut rekomendasi.</p><h3>Menunggu hasil ('+diLab.length+')</h3>'
-  +(diLab.map(function(s){return itemHTML(s,canEdit()?'<button class="btn" onclick="formHasil('+s.id+')">🔬 Input Hasil</button>':'')}).join("")||'<div class="card empty">Tidak ada sampel menunggu hasil.</div>')
+  var batchHasil=DB.batch.filter(function(b){return b.status==="terkirim"});
+  m.innerHTML='<h2>Hasil Lab</h2><p class="sub">Input hasil per unsur dari sertifikat lab per pengiriman: nomor sertifikat, tanggal terima dan selesai, kode lab, dan angka tiap unsur. Sampel tanpa batch tetap bisa diinput per sampel.</p>'
+  +'<h3>Pengiriman ke Lab ('+batchHasil.length+')</h3>'
+  +(batchHasil.map(batchCardHTML).join("")||'<div class="card empty">Belum ada pengiriman terkirim ke lab.</div>')
+  +rekapHasilHTML(DB.sampel.filter(function(s){return hasilUnsurAda(s)}),"Rekap Hasil Lab — Semua Sampel")
+  +'<h3>Menunggu hasil ('+diLab.length+')</h3>'
+  +(diLab.map(function(s){return itemHTML(s,canEdit()?(s.batchId?'<button class="btn" onclick="formHasilBatch('+s.batchId+')">🔬 Input Hasil Lab</button>':'<button class="btn" onclick="formHasil('+s.id+')">🔬 Input Hasil</button>'):'')}).join("")||'<div class="card empty">Tidak ada sampel menunggu hasil.</div>')
   +'<h3>Hasil keluar ('+selesai.length+')</h3>'+selesai.map(function(s){return itemHTML(s,canEdit()?'<button class="btn2" onclick="formHasil('+s.id+')">✏️ Edit Hasil / Tindak Lanjut</button>':'')}).join("");
  }
  else if(view==="pengingat"){
@@ -402,6 +413,7 @@ function render(){renderUserbar();var m=document.getElementById('main');
   +'<div class="card"><h3 style="margin-top:0">Per Kebun</h3><table><tr><th>Kebun</th><th>Total</th><th>LSU</th><th>SSU</th><th>Belum kirim</th><th>Siap kirim</th><th>Di lab</th><th>Invoice</th><th>Diajukan</th><th>Dibayar</th><th>Hasil keluar</th><th>Diserahkan</th></tr>'
   +(Object.keys(byKebun).map(function(k){var r=byKebun[k];return '<tr><td>'+esc(k)+'</td><td>'+r.total+'</td><td>'+r.lsu+'</td><td>'+r.ssu+'</td><td>'+r.belum+'</td><td>'+r.siap+'</td><td>'+r.lab+'</td><td>'+r.invoice+'</td><td>'+r.diajukan+'</td><td>'+r.dibayar+'</td><td>'+r.selesai+'</td><td>'+r.diserahkan+'</td></tr>'}).join("")||'<tr><td colspan="12">Tidak ada data periode ini.</td></tr>')+'</table></div>'
   +rekapKeuanganHTML()
+  +rekapHasilHTML(list.filter(function(s){return hasilUnsurAda(s)}),"Rekap Hasil Lab — Periode Terfilter")
   +'<div class="card"><h3 style="margin-top:0">Per Lab Tujuan</h3><table><tr><th>Lab</th><th>Sampel dikirim</th></tr>'
   +(Object.keys(byLab).map(function(k){return '<tr><td>'+esc(k)+'</td><td>'+byLab[k]+'</td></tr>'}).join("")||'<tr><td colspan="2">Belum ada pengiriman.</td></tr>')+'</table></div>';
  }
@@ -641,7 +653,7 @@ function formSampel(id){
   if(v.jenis==="LSU"){v.kedalaman="";v.titikContoh=""}else{v.umurTanaman="";v.pelepahContoh="";v.pokokContoh=""}
   catatKode(v.kode,v.jenis);
   if(id){Object.assign(byId(id),v);capWaktuInv(byId(id))}
-  else{v.id=DB.seq++;Object.assign(v,{tglKirim:"",lab:"",resi:"",targetHasil:"",tglHasil:"",hasil:"",fileNama:"",fileData:"",fileTipe:"",tindak:"",statusTindak:"Belum",batchId:"",updatedAt:new Date().toISOString()});DB.sampel.push(v)}
+  else{v.id=DB.seq++;Object.assign(v,{tglKirim:"",lab:"",resi:"",targetHasil:"",tglHasil:"",hasil:"",fileNama:"",fileData:"",fileTipe:"",tindak:"",statusTindak:"Belum",batchId:"",kodeLab:"",hasilUnsur:[],updatedAt:new Date().toISOString()});DB.sampel.push(v)}
   if(!save())return;
   addLog("Sampel",id?"Sampel diubah":"Sampel ditambah",v.kode+" · "+jenisLabel(v.jenis)+" · "+v.kebun+" Blok "+v.blok);
   closeSheet();toast("Sampel "+v.kode+" tersimpan");render()};
@@ -665,10 +677,16 @@ function batchCardHTML(b){
   +'<button class="btn" onclick="formTandaiTerkirim('+b.id+')">🚚 Tandai Terkirim</button>'
   +'<button class="btn-danger" onclick="batalkanBatch('+b.id+')">Batalkan Batch</button>';
  act+=keuanganAksiHTML(b);
+ if(b.status==="terkirim"){
+  var stB=sertifikat(b),adaHasil=sampelBatch(b).some(function(s){return hasilUnsurAda(s)||s.tglHasil});
+  if(canEdit()&&!keuangan(b).serah.diserahkanPada)act+='<button class="btn" onclick="formHasilBatch('+b.id+')">🔬 '+(adaHasil?"Edit Hasil Lab":"Input Hasil Lab")+'</button>';
+  if(adaHasil)act+='<button class="btn2" onclick="lihatRekapHasil('+b.id+')">📋 Rekap Hasil</button>';
+ }
  if(b.status==="terkirim")act+='<span class="meta">🔒 Isi batch terkunci'+(b.resi?' · resi '+esc(b.resi):'')+'</span>';
  return '<div class="item"><div class="row"><h3>'+esc(b.kodeBatch)+' · '+modeLabel(b.mode)+'</h3><span class="sp"></span><span class="badge '+(b.status==="batal"?"b-lewat":"b-"+keuanganTahap(b))+'">'+batchStatusLabel(b)+'</span></div>'
  +'<div class="meta">Surat '+esc(nomorLabel(b))+' · '+fmtD(b.tanggalSurat)+'<br>Tujuan: '+esc(b.lab)+' · '+c.total+' sampel ('+c.lsu+' LSU, '+c.ssu+' SSU) · target hasil '+fmtD(b.targetHasil)
  +(b.tglKirim?'<br>Terkirim '+fmtD(b.tglKirim)+(b.resi?' · resi '+esc(b.resi):''):'')
+ +(sertifikat(b).nomor?'<br>Sertifikat '+esc(sertifikat(b).nomor)+(sertifikat(b).tglSelesai?' · selesai '+fmtD(sertifikat(b).tglSelesai):'')+(sertifikat(b).fileNama?' · '+esc(sertifikat(b).fileNama):''):'')
  +keuanganRingkas(b)
  +'<br>'+sampelBatch(b).map(function(s){return esc(s.kode)}).join(", ")+'</div>'
  +(b.status==="terkirim"?berkasMiniHTML(b):'')
@@ -786,7 +804,7 @@ function buatSatuBatch(mode,list,lab,alamatLab,paramLSU,paramSSU,targetHasil){
  var u=currentUser();
  var nomor=ambilNomorSurat(mode,tanggal);
  var b={id:id,kodeBatch:kodeBatchBerikutnya(mode,tanggal),nomorSurat:nomor.nomor,nomorUrut:nomor.urut,mode:mode,lab:lab,alamatLab:alamatLab||"",
-  parameterLSU:paramLSU,parameterSSU:paramSSU,targetHasil:targetHasil,tanggalSurat:tanggal,status:"siap",
+  parameterLSU:paramLSU,parameterSSU:paramSSU,targetHasil:targetHasil,tanggalSurat:tanggal,status:"siap",sertifikat:defaultSertifikat(),
   sampelIds:list.map(function(s){return s.id}),tglKirim:"",resi:"",keuangan:defaultKeuangan(),dibuatOleh:u?u.nama:"",dibuatPada:new Date().toISOString(),diubahPada:new Date().toISOString()};
  DB.batch.push(b);
  list.forEach(function(s){s.batchId=String(id);s.lab=lab;s.targetHasil=targetHasil;s.tglKirim="";s.resi="";capWaktuInv(s)});
@@ -1102,7 +1120,7 @@ function keuanganTahap(b){
  if(b.status==="siap")return"siap";
  var k=keuangan(b);
  if(k.serah.diserahkanPada)return"diserahkan";
- if(hasilBatchLengkap(b))return"selesai";
+ if(hasilBatchLengkap(b)&&(k.tglDibayar||(!k.noInvoice&&!(k.biayaUji>0)&&!k.tglDiajukan)))return"selesai";
  if(k.tglDibayar)return"dibayar";
  if(k.tglDiajukan)return"diajukan";
  if(k.noInvoice||k.biayaUji>0)return"invoice";
@@ -1418,6 +1436,174 @@ function dokumenAksiHTML(b){
  }
  return act}
 
+
+/* ===== Input hasil lab per unsur (v1.6.0, desain di-ACC ro) =====
+   Mengikuti Sertifikat Hasil Pengujian lab: per pengiriman nomor
+   sertifikat + tanggal terima/selesai + lampiran PDF; per sampel
+   kode lab + angka tiap unsur. LSU tetap Total N/P/K/Mg/Ca (%)
+   dan Total B (ppm); SSU mengikuti template parameter batch.
+   Tanpa status Kurang/Optimal/Tinggi: standar ambang belum
+   dikunci ro. */
+function unsurLSU(){return[{unsur:"Total N",unit:"%"},{unsur:"Total P",unit:"%"},{unsur:"Total K",unit:"%"},{unsur:"Total Mg",unit:"%"},{unsur:"Total Ca",unit:"%"},{unsur:"Total B",unit:"ppm"}]}
+function defaultSertifikat(){return{nomor:"",tglTerima:"",tglSelesai:"",fileNama:"",fileData:"",fileTipe:""}}
+function normalizeSertifikat(r){
+ var st=defaultSertifikat();if(!r||typeof r!=="object")return st;
+ ["nomor","tglTerima","tglSelesai","fileNama","fileData","fileTipe"].forEach(function(f){st[f]=r[f]==null?"":String(r[f]).slice(0,f==="fileData"?140000000:500)});
+ ["tglTerima","tglSelesai"].forEach(function(f){if(!/^\d{4}-\d{2}-\d{2}$/.test(st[f]))st[f]=""});
+ return st}
+function sertifikat(b){if(!b.sertifikat)b.sertifikat=defaultSertifikat();return b.sertifikat}
+function normalizeHasilUnsur(r){
+ if(!Array.isArray(r))return[];
+ return r.slice(0,30).map(function(x){
+  if(!x||typeof x!=="object")return null;
+  var unsur=String(x.unsur||"").slice(0,80).trim();if(!unsur)return null;
+  var v=(x.nilai===null||x.nilai===undefined||x.nilai==="")?null:Number(x.nilai);
+  if(v!==null&&!isFinite(v))v=null;
+  return{unsur:unsur,unit:String(x.unit||"").slice(0,30),nilai:v};
+ }).filter(Boolean)}
+function unsurUntukSampel(s,b){
+ if(s.jenis==="LSU")return unsurLSU();
+ return parseParamSSU(b?b.parameterSSU:DB.pengaturan.paramSSU).map(function(x){return{unsur:x.element,unit:x.unit}})}
+function nilaiUnsur(s,unsur){
+ var x=(s.hasilUnsur||[]).find(function(y){return y.unsur===unsur});
+ return x&&x.nilai!=null?x.nilai:null}
+function hasilUnsurAda(s){return!!(s.hasilUnsur||[]).some(function(x){return x.nilai!=null})}
+function parseAngkaHasil(t){
+ t=String(t==null?"":t).trim();if(!t)return{ok:true,nilai:null};
+ var u=t.replace(/\s+/g,"");
+ if(u.indexOf(",")>=0)u=u.replace(/\./g,"").replace(",",".");
+ if(!/^-?\d+(\.\d+)?$/.test(u))return{ok:false,nilai:null};
+ var v=Number(u);return isFinite(v)?{ok:true,nilai:v}:{ok:false,nilai:null}}
+function fmtAngkaHasil(v){
+ if(v==null||!isFinite(Number(v)))return"—";
+ return Number(v).toLocaleString("id-ID",{maximumFractionDigits:3})}
+function ringkasanOtomatis(s){
+ return (s.hasilUnsur||[]).filter(function(x){return x.nilai!=null}).map(function(x){
+  var nama=x.unsur.replace(/^Total\s+/,"");
+  return nama+" "+fmtAngkaHasil(x.nilai)+(x.unit&&x.unit!=="-"?(x.unit==="%"?"%":" "+x.unit):"");
+ }).join(" · ")}
+function kolomUnsurSemua(list){
+ var kolom=[],ada={};
+ ["LSU","SSU"].forEach(function(jenis){
+  list.filter(function(s){return s.jenis===jenis}).forEach(function(s){
+   var b=batchOf(s);
+   unsurUntukSampel(s,b).concat(s.hasilUnsur||[]).forEach(function(u){
+    if(!ada[u.unsur]){ada[u.unsur]=1;kolom.push({unsur:u.unsur,unit:u.unit||""})}})})});
+ return kolom}
+function rataUnsur(list,unsur){
+ var nilai=list.map(function(s){return nilaiUnsur(s,unsur)}).filter(function(v){return v!=null});
+ if(!nilai.length)return null;
+ return nilai.reduce(function(a,v){return a+v},0)/nilai.length}
+function rekapHasilData(list){
+ return["LSU","SSU"].map(function(jenis){
+  var grup=list.filter(function(s){return s.jenis===jenis});
+  if(!grup.length)return null;
+  var kolom=kolomUnsurSemua(grup);
+  var rata={};kolom.forEach(function(u){rata[u.unsur]=rataUnsur(grup,u.unsur)});
+  return{jenis:jenis,kolom:kolom,rataRata:rata,
+   baris:grup.map(function(s){var b=batchOf(s);var st=b?sertifikat(b):defaultSertifikat();
+    var nilai={};kolom.forEach(function(u){nilai[u.unsur]=nilaiUnsur(s,u.unsur)});
+    return{kode:s.kode,kodeLab:s.kodeLab||"",pelanggan:s.pelanggan,kebun:s.kebun,blok:s.blok,
+     kodeBatch:b?b.kodeBatch:"",nomorSurat:b?nomorTampil(b):"",nomorSertifikat:st.nomor,nilai:nilai}})};
+ }).filter(Boolean)}
+function tabelHasilHTML(grup,kelas){
+ var kolom=grup.kolom;
+ var head='<tr><th>No</th><th>Kode Lab</th><th>Estate / Blok</th>'
+  +kolom.map(function(u){return '<th>'+esc(u.unsur)+(u.unit&&u.unit!=="-"?' ('+esc(u.unit)+')':'')+'</th>'}).join("")+'</tr>';
+ var rows=grup.baris.map(function(r,i){
+  return '<tr><td>'+(i+1)+'</td><td>'+esc(r.kodeLab||"—")+'<div class="small meta">'+esc(r.kode)+'</div></td>'
+   +'<td>'+esc(r.kebun)+' · Blok '+esc(r.blok)+'<div class="small meta">'+esc(r.pelanggan)+'</div></td>'
+   +kolom.map(function(u){return '<td>'+fmtAngkaHasil(r.nilai[u.unsur])+'</td>'}).join("")+'</tr>'}).join("");
+ var rata='<tr><td colspan="3"><b>Rata-rata</b></td>'
+  +kolom.map(function(u){return '<td><b>'+fmtAngkaHasil(grup.rataRata[u.unsur])+'</b></td>'}).join("")+'</tr>';
+ return '<table class="'+(kelas||"")+'"><thead>'+head+'</thead><tbody>'+rows+rata+'</tbody></table>'}
+function rekapHasilHTML(list,judul){
+ var data=rekapHasilData(list||[]);
+ if(!data.length)return"";
+ return '<div class="card"><h3 style="margin-top:0">'+esc(judul||"Rekap Hasil Lab")+'</h3>'
+  +data.map(function(g){return '<h4 style="margin:12px 0 6px">'+jenisLabel(g.jenis)+'</h4>'+tabelHasilHTML(g)}).join("")
+  +'<p class="meta">Angka hasil uji per unsur dari sertifikat lab. Status hara Kurang/Optimal/Tinggi menyusul setelah standar ambang dikunci.</p></div>'}
+function reportHasilHTML(){
+ var list=DB.sampel.filter(function(s){return hasilUnsurAda(s)});
+ var data=rekapHasilData(list);
+ if(!data.length)return"";
+ var sert=uniq(DB.batch.filter(function(b){return sertifikat(b).nomor}).map(function(b){
+  var st=sertifikat(b);return b.kodeBatch+" · sertifikat "+st.nomor+(st.tglSelesai?" · selesai "+fmtLong(st.tglSelesai):"")}));
+ return '<div class="sec"><h3>Rekap Hasil Uji per Unsur</h3>'
+  +(sert.length?'<p>'+esc(sert.join(" · "))+'</p>':"")
+  +data.map(function(g){return '<p style="margin-top:10px"><b>'+jenisLabel(g.jenis)+'</b></p>'+tabelHasilHTML(g,"rt")}).join("")
+  +'</div>'}
+function lihatRekapHasil(id){
+ var b=batchById(id);if(!b)return;
+ var st=sertifikat(b);
+ openSheet('<h2>Rekap Hasil Lab — '+esc(b.kodeBatch)+'</h2>'
+  +'<p class="sub">Surat '+esc(nomorLabel(b))+' · '+esc(b.lab)
+  +(st.nomor?' · Sertifikat '+esc(st.nomor):'')
+  +(st.tglTerima?' · diterima lab '+fmtD(st.tglTerima):'')
+  +(st.tglSelesai?' · selesai '+fmtD(st.tglSelesai):'')+'</p>'
+  +rekapHasilHTML(sampelBatch(b),"Hasil per Sampel")
+  +(st.fileNama&&st.fileData?'<p class="meta"><a href="'+esc(st.fileData)+'" download="'+esc(st.fileNama)+'">⬇️ Unduh sertifikat ('+esc(st.fileNama)+')</a></p>':'')
+  +'<div class="row" style="margin-top:14px">'
+  +(canEdit()&&!keuangan(b).serah.diserahkanPada?'<button class="btn" onclick="formHasilBatch('+b.id+')">🔬 Edit Hasil Lab</button>':'')
+  +'<button class="btn2" onclick="closeSheet()">Tutup</button></div>')}
+function formHasilBatch(id){
+ if(!guardEdit())return;var b=batchById(id);
+ if(!b||b.status!=="terkirim"){toast("Hasil lab diinput sesudah batch terkirim ke lab.");return}
+ if(keuangan(b).serah.diserahkanPada){toast("Berkas sudah diserahkan ke keuangan dan terkunci. Batalkan penyerahan dulu bila perlu koreksi hasil.");return}
+ var st=sertifikat(b),list=sampelBatch(b);
+ var kartu=list.map(function(s,i){
+  var unsur=unsurUntukSampel(s,b);
+  var isian=unsur.map(function(u,j){
+   var v=nilaiUnsur(s,u.unsur);
+   return '<label>'+esc(u.unsur)+(u.unit&&u.unit!=="-"?' ('+esc(u.unit)+')':'')
+    +'<input name="unsur_'+s.id+'_'+j+'" inputmode="decimal" placeholder="—" value="'+(v==null?"":String(v).replace(".",","))+'"></label>'}).join("");
+  return '<div class="card"><h3 style="margin-top:0">Sampel '+(i+1)+' — '+esc(s.kode)+' · '+esc(s.kebun)+' Blok '+esc(s.blok)+'</h3>'
+   +'<label>Kode Lab<input name="kodeLab_'+s.id+'" value="'+esc(s.kodeLab||"")+'" placeholder="kode dari sertifikat lab"></label>'
+   +'<div class="unsur-grid" style="margin-top:10px">'+isian+'</div></div>'}).join("");
+ openSheet('<h2>Input Hasil Lab — '+esc(b.kodeBatch)+'</h2>'
+  +'<p class="sub">Surat '+esc(nomorLabel(b))+' · '+esc(b.lab)+' · '+list.length+' sampel '+modeLabel(b.mode)+'. Angka desimal boleh koma atau titik; kosong boleh bila hasil sebagian.</p>'
+  +'<form id="f"><div class="card"><h3 style="margin-top:0">Data Sertifikat Hasil Pengujian</h3><div class="grid">'
+  +'<label>Nomor Sertifikat<input name="nomorSertifikat" value="'+esc(st.nomor)+'" placeholder="nomor sertifikat dari lab"></label>'
+  +'<label>Tanggal Terima Lab<input type="date" name="tglTerimaLab" value="'+esc(st.tglTerima)+'"></label>'
+  +'<label>Tanggal Selesai<input type="date" name="tglSelesaiLab" value="'+esc(st.tglSelesai)+'"></label>'
+  +'<label>Lampiran PDF Sertifikat (maks 100 MB)<input type="file" id="fileSertifikat" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip"></label></div>'
+  +(st.fileNama?'<p class="meta">Sertifikat saat ini: '+esc(st.fileNama)+'</p>':'')
+  +'</div><h3>Hasil per Sampel (berat kering)</h3>'+kartu
+  +'<div class="row" style="margin-top:16px"><button class="btn">🔬 Simpan Hasil</button><button class="btn2" type="button" onclick="closeSheet()">Batal</button></div></form>');
+ document.getElementById('f').onsubmit=function(e){
+  e.preventDefault();if(!guardEdit())return;var fd=new FormData(this);
+  var baru=[],salah="";
+  list.forEach(function(s){
+   var unsur=unsurUntukSampel(s,b),hasil=[];
+   unsur.forEach(function(u,j){
+    var p=parseAngkaHasil(fd.get("unsur_"+s.id+"_"+j));
+    if(!p.ok)salah=u.unsur+" sampel "+s.kode;
+    hasil.push({unsur:u.unsur,unit:u.unit,nilai:p.nilai})});
+   baru.push({s:s,kodeLab:String(fd.get("kodeLab_"+s.id)||"").trim(),hasil:hasil})});
+  if(salah){toast("⚠️ Angka tidak valid pada "+salah+". Pakai angka saja, desimal koma atau titik.");return}
+  var tglSelesai=String(fd.get("tglSelesaiLab")||"");
+  st.nomor=String(fd.get("nomorSertifikat")||"").trim();
+  st.tglTerima=String(fd.get("tglTerimaLab")||"");
+  st.tglSelesai=tglSelesai;
+  var jumlahKeluar=0;
+  baru.forEach(function(x){
+   x.s.kodeLab=x.kodeLab;x.s.hasilUnsur=x.hasil;
+   if(hasilUnsurAda(x.s)){
+    x.s.tglHasil=tglSelesai||x.s.tglHasil||dOff(0);
+    x.s.hasil=ringkasanOtomatis(x.s);
+    jumlahKeluar++}
+   capWaktuInv(x.s)});
+  capWaktuInv(b);
+  var file=document.getElementById('fileSertifikat').files[0];
+  var done=function(){save();
+   addLog("Hasil","Hasil lab per unsur disimpan",b.kodeBatch+" · sertifikat "+(st.nomor||"—")+" · "+jumlahKeluar+" dari "+list.length+" sampel hasil keluar");
+   closeSheet();toast("Hasil lab "+b.kodeBatch+" tersimpan ("+jumlahKeluar+"/"+list.length+" sampel keluar)");render()};
+  bacaLampiran(file,function(lamp){
+   if(!lamp){done();return}
+   if(lamp.error){toast("⚠️ "+lamp.error);return}
+   simpanBerkasIDB(["batch|"+b.id+"|sertifikat",st,"fileData","fileNama","fileTipe"],lamp.blob,lamp.nama,lamp.tipe)
+    .then(done).catch(function(){toast("⚠️ Lampiran sertifikat gagal disimpan di gudang berkas perangkat.")})})}}
+
 /* ===== Desain A — Formal Kop Hijau (output laporan) ===== */
 var REPORT_CSS=[
 '.report-preview{max-width:860px;margin:0 auto}',
@@ -1543,6 +1729,7 @@ function reportHTML(){
   +'<div class="sec"><h3>Ringkasan</h3><p>'+esc(ringkasan)+'</p></div>'
   +'<div class="sec"><h3>Status Sampel per Blok</h3>'+tableHTML+'</div>'
   +reportKeuanganHTML()
+  +reportHasilHTML()
   +'<div class="sec"><h3>Kesimpulan &amp; Rekomendasi Tindak Lanjut</h3>'+kesimpulan+'</div>'
   +sign+lampiran+foot+'</div></article>'}
 function reportDoc(){return '<html xmlns:o="urn:schemas-microsoft-com:office:office"><head><meta charset="utf-8"><title>Laporan Inventaris Sampel dan Lab</title>'
@@ -1551,8 +1738,12 @@ function reportDoc(){return '<html xmlns:o="urn:schemas-microsoft-com:office:off
 function download(name,content,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:type}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);toast("Mengunduh "+name)}
 function exportExcel(){addLog("Ekspor","Laporan Excel diekspor",DB.sampel.length+" sampel.");download("inventaris-sampel-lab.xls",reportDoc(),"application/vnd.ms-excel")}
 function exportWord(){addLog("Ekspor","Laporan Word diekspor",DB.sampel.length+" sampel.");download("inventaris-sampel-lab.doc",reportDoc(),"application/msword")}
-function exportCSV(){var rows=[["Kode","Jenis","Pelanggan","Kebun","Blok","Tgl Ambil","Pengambil","Jumlah","Satuan","Luas Unit (ha)","Umur Tanaman","Pelepah Contoh","Pokok Contoh","Kedalaman","Titik Contoh","Status","Kode Batch","Nomor Surat","Lab","Tgl Kirim","Resi","Target Hasil","Status Keuangan","Nomor Invoice","Tanggal Invoice","Tanggal JTP","Biaya Uji","Potong PPh","Nilai Dibayar","Tanggal Diajukan","Tanggal Dibayar","Nomor Serah Terima","Tanggal Serah Terima","Tgl Hasil","Hasil","Tindak Lanjut","Status Tindak"]];
- DB.sampel.forEach(function(s){var bb=batchOf(s);var kk=bb?keuangan(bb):defaultKeuangan();rows.push([s.kode,s.jenis,s.pelanggan,s.kebun,s.blok,s.tglAmbil,s.pengambil,s.jumlah,s.satuan,s.luasUnit,s.umurTanaman,s.pelepahContoh,s.pokokContoh,s.kedalaman,s.titikContoh,statusLabel(s),bb?bb.kodeBatch:"",bb?nomorTampil(bb):"",s.lab,s.tglKirim,s.resi,s.targetHasil,bb?tahapLabel(keuanganTahap(bb)):"",kk.noInvoice,kk.tglInvoice,kk.tglJTP,kk.biayaUji||"",kk.potongPPh||"",kk.biayaUji?nilaiBersih(kk):"",kk.tglDiajukan,kk.tglDibayar,kk.serah.nomor,kk.serah.tanggal,s.tglHasil,s.hasil,s.tindak,s.statusTindak])});
+function exportCSV(){var kolomUnsur=kolomUnsurSemua(DB.sampel);
+ var rows=[["Kode","Jenis","Pelanggan","Kebun","Blok","Tgl Ambil","Pengambil","Jumlah","Satuan","Luas Unit (ha)","Umur Tanaman","Pelepah Contoh","Pokok Contoh","Kedalaman","Titik Contoh","Status","Kode Batch","Nomor Surat","Lab","Tgl Kirim","Resi","Target Hasil","Status Keuangan","Nomor Invoice","Tanggal Invoice","Tanggal JTP","Biaya Uji","Potong PPh","Nilai Dibayar","Tanggal Diajukan","Tanggal Dibayar","Nomor Serah Terima","Tanggal Serah Terima","Tgl Hasil","Kode Lab","Nomor Sertifikat","Tanggal Terima Lab","Tanggal Selesai Lab"].concat(kolomUnsur.map(function(u){return u.unsur+(u.unit&&u.unit!=="-"?" ("+u.unit+")":"")})).concat(["Hasil","Tindak Lanjut","Status Tindak"])];
+ DB.sampel.forEach(function(s){var bb=batchOf(s);var kk=bb?keuangan(bb):defaultKeuangan();var st=bb?sertifikat(bb):defaultSertifikat();
+  rows.push([s.kode,s.jenis,s.pelanggan,s.kebun,s.blok,s.tglAmbil,s.pengambil,s.jumlah,s.satuan,s.luasUnit,s.umurTanaman,s.pelepahContoh,s.pokokContoh,s.kedalaman,s.titikContoh,statusLabel(s),bb?bb.kodeBatch:"",bb?nomorTampil(bb):"",s.lab,s.tglKirim,s.resi,s.targetHasil,bb?tahapLabel(keuanganTahap(bb)):"",kk.noInvoice,kk.tglInvoice,kk.tglJTP,kk.biayaUji||"",kk.potongPPh||"",kk.biayaUji?nilaiBersih(kk):"",kk.tglDiajukan,kk.tglDibayar,kk.serah.nomor,kk.serah.tanggal,s.tglHasil,s.kodeLab||"",st.nomor,st.tglTerima,st.tglSelesai]
+  .concat(kolomUnsur.map(function(u){var v=nilaiUnsur(s,u.unsur);return v==null?"":v}))
+  .concat([s.hasil,s.tindak,s.statusTindak]))});
  addLog("Ekspor","CSV diekspor",DB.sampel.length+" sampel.");download("inventaris-sampel-lab.csv",rows.map(function(r){return r.map(function(x){return '"'+String(x==null?"":x).replace(/"/g,'""')+'"'}).join(",")}).join("\n"),"text/csv")}
 function exportPDF(){addLog("Ekspor","Laporan PDF (HTML cetak) diekspor",DB.sampel.length+" sampel.");download("laporan-inventaris-sampel-lab.html",reportDoc(),"text/html");toast("Laporan HTML terunduh — buka lalu simpan sebagai PDF dari browser")}
 
@@ -1562,7 +1753,7 @@ function exportPDF(){addLog("Ekspor","Laporan PDF (HTML cetak) diekspor",DB.samp
    Nagisa. Tanpa server/URL baru; data, storage, dan login tidak berubah. */
 function pptPeriodeLabel(){if(!rekapBulan)return "Semua Periode";var p=rekapBulan.split("-");return (BULAN[Number(p[1])-1]||p[1])+" "+p[0]}
 function pptSampelTerfilter(){return DB.sampel.filter(function(s){return!rekapBulan||String(s.tglAmbil||"").slice(0,7)===rekapBulan}).slice().sort(function(a,b){return String(a.tglAmbil||"")<String(b.tglAmbil||"")?-1:(String(a.tglAmbil||"")>String(b.tglAmbil||"")?1:(String(a.kode||"")<String(b.kode||"")?-1:1))})}
-function pptRef(s){var bb=batchOf(s);var kk=bb?keuangan(bb):defaultKeuangan();return{kode:s.kode,jenis:s.jenis,kodeBatch:bb?bb.kodeBatch:"",nomorSurat:bb?nomorTampil(bb):"",pelanggan:s.pelanggan,kebun:s.kebun,blok:s.blok,tglAmbil:s.tglAmbil,status:statusLabel(s),lewatTarget:!!lewat(s),lab:s.lab||"",tglKirim:s.tglKirim||"",targetHasil:s.targetHasil||"",tglHasil:s.tglHasil||"",statusKeuangan:bb?tahapLabel(keuanganTahap(bb)):"",nomorInvoice:kk.noInvoice,tanggalJTP:kk.tglJTP,biayaUji:kk.biayaUji,potongPPh:kk.potongPPh,nilaiDibayar:kk.biayaUji?nilaiBersih(kk):0,tanggalDibayar:kk.tglDibayar,nomorSerahTerima:kk.serah.nomor}}
+function pptRef(s){var bb=batchOf(s);var kk=bb?keuangan(bb):defaultKeuangan();var st=bb?sertifikat(bb):defaultSertifikat();return{kode:s.kode,jenis:s.jenis,kodeBatch:bb?bb.kodeBatch:"",nomorSurat:bb?nomorTampil(bb):"",pelanggan:s.pelanggan,kebun:s.kebun,blok:s.blok,tglAmbil:s.tglAmbil,status:statusLabel(s),lewatTarget:!!lewat(s),lab:s.lab||"",tglKirim:s.tglKirim||"",targetHasil:s.targetHasil||"",tglHasil:s.tglHasil||"",kodeLab:s.kodeLab||"",nomorSertifikat:st.nomor,tanggalTerimaLab:st.tglTerima,tanggalSelesaiLab:st.tglSelesai,hasilUnsur:(s.hasilUnsur||[]).filter(function(x){return x.nilai!=null}),statusKeuangan:bb?tahapLabel(keuanganTahap(bb)):"",nomorInvoice:kk.noInvoice,tanggalJTP:kk.tglJTP,biayaUji:kk.biayaUji,potongPPh:kk.potongPPh,nilaiDibayar:kk.biayaUji?nilaiBersih(kk):0,tanggalDibayar:kk.tglDibayar,nomorSerahTerima:kk.serah.nomor}}
 function buatPaketPPT(){
  var list=pptSampelTerfilter();if(!list.length)return null;
  var c=counts(list);
@@ -1599,6 +1790,7 @@ function buatPaketPPT(){
    keuanganBatch:DB.batch.filter(function(b){return b.status!=="batal"}).map(function(b){var kk=keuangan(b);return{kodeBatch:b.kodeBatch,nomorSurat:nomorTampil(b),lab:b.lab,statusKeuangan:tahapLabel(keuanganTahap(b)),nomorInvoice:kk.noInvoice,tanggalInvoice:kk.tglInvoice,tanggalJTP:kk.tglJTP,biayaUji:kk.biayaUji,potongPPh:kk.potongPPh,nilaiDibayar:kk.biayaUji?nilaiBersih(kk):0,tanggalDiajukan:kk.tglDiajukan,tanggalDibayar:kk.tglDibayar,nomorSerahTerima:kk.serah.nomor,tanggalSerahTerima:kk.serah.tanggal,berkas:berkasBerkas(b).map(function(x){return{berkas:x.nama,lengkap:x.lengkap}})}}),
    pengirimanLab:terkirim.map(function(s){var r=pptRef(s);r.resi=s.resi||"";return r}),
    hasilLab:hasil.map(function(s){var r=pptRef(s);r.hasil=s.hasil||"";r.fileNama=s.fileNama||"";r.tindakLanjut=s.tindak||"";r.statusTindakLanjut=s.statusTindak||"";return r}),
+   rekapHasilUnsur:rekapHasilData(list.filter(function(s){return hasilUnsurAda(s)})),
    pengingatTertunda:{belumDikirim:belumKirim.map(pptRef),siapKirimBelumBerangkat:siapKirim.map(pptRef),lewatTargetHasil:lewatList.map(pptRef),menungguHasil:menunggu.map(pptRef),tindakLanjutBelumSelesai:tindakBelum.map(function(s){var r=pptRef(s);r.tindakLanjut=s.tindak||"";r.statusTindakLanjut=s.statusTindak||"";return r})},
    kesimpulanTindakLanjut:kesimpulan,
    catatan:"Foto/file hasil lab tidak ikut paket JSON ini; nama file hasil dicantumkan pada data sampel dan hasilLab."
@@ -1635,12 +1827,13 @@ function safeBerkasData(v){return(typeof v==="string"&&v.length<140000000&&/^dat
 function sanitize(data){
  var out=normalizeDB(data);
  out.sampel.forEach(function(o){
-  ["kode","pelanggan","kebun","blok","pengambil","jumlah","satuan","catatan","lab","resi","hasil","fileNama","tindak","statusTindak","luasUnit","umurTanaman","pelepahContoh","pokokContoh","kedalaman","titikContoh"].forEach(function(f){o[f]=String(o[f]==null?"":o[f]).slice(0,2000)});
+  ["kode","pelanggan","kebun","blok","pengambil","jumlah","satuan","catatan","lab","resi","hasil","fileNama","tindak","statusTindak","luasUnit","umurTanaman","pelepahContoh","pokokContoh","kedalaman","titikContoh","kodeLab"].forEach(function(f){o[f]=String(o[f]==null?"":o[f]).slice(0,2000)});
+  o.hasilUnsur=normalizeHasilUnsur(o.hasilUnsur);
   ["tglAmbil","tglKirim","targetHasil","tglHasil"].forEach(function(f){if(!/^\d{4}-\d{2}-\d{2}$/.test(o[f]||""))o[f]=""});
   o.fileData=safeBerkasData(o.fileData);o.fileTipe=String(o.fileTipe||"").slice(0,100);o.updatedAt=String(o.updatedAt||"").slice(0,40);
  });
  out.pengaturan.logoData=safeBerkasData(out.pengaturan.logoData);
- out.batch.forEach(function(b){b.updatedAt=String(b.updatedAt||b.diubahPada||"").slice(0,40);var k=b.keuangan;["invoiceFileData","buktiFileData"].forEach(function(f){k[f]=safeBerkasData(k[f])})});
+ out.batch.forEach(function(b){b.updatedAt=String(b.updatedAt||b.diubahPada||"").slice(0,40);var k=b.keuangan;["invoiceFileData","buktiFileData"].forEach(function(f){k[f]=safeBerkasData(k[f])});b.sertifikat=normalizeSertifikat(b.sertifikat);b.sertifikat.fileData=safeBerkasData(b.sertifikat.fileData)});
  var chk={};Object.keys(out.checklist).slice(0,30).forEach(function(k){var v=out.checklist[k];if(["Belum diuji","Lulus","Gagal"].indexOf(v)>=0&&/^\d+$/.test(k))chk[k]=v});out.checklist=chk;
  return out}
 /* ===== Terima Update gabung (v1.5.0, desain di-ACC ro) =====
@@ -1703,7 +1896,7 @@ function sesudahTerimaInv(imp,rencana,timpa){
   return Promise.all((kunci||[]).map(function(k){return idbInv("delete",k)}))}).catch(function(){}));
  if(rencana)rencana.hapus.forEach(function(r){
   if(r.kind==="sampel")janji.push(hapusBerkasIDB("sampel|"+r.id+"|hasil"));
-  else{janji.push(hapusBerkasIDB("batch|"+r.id+"|invoice"));janji.push(hapusBerkasIDB("batch|"+r.id+"|bukti"))}});
+  else{janji.push(hapusBerkasIDB("batch|"+r.id+"|invoice"));janji.push(hapusBerkasIDB("batch|"+r.id+"|bukti"));janji.push(hapusBerkasIDB("batch|"+r.id+"|sertifikat"))}});
  return Promise.all(janji).then(function(){
   var migrasi=[];
   slotBerkas().forEach(function(slot){var data=slot[1][slot[2]];
