@@ -85,39 +85,22 @@ try{
   if(!DB.seq||DB.seq<1)DB.seq=DB.sampel.length+1;
  }
 }catch(e){DB=emptyDB()}
-function save(){if(typeof AUTH!=="undefined"&&AUTH&&Array.isArray(AUTH.users)&&!canEdit()){toast("Akun lihat saja — perubahan data tidak disimpan. Hubungi admin untuk mengubah hak akses.");return false}
- try{localStorage.setItem(KEY,JSON.stringify(DB));return true}catch(e){toast("Penyimpanan penuh — file hasil terlalu besar");return false}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast("Penyimpanan penuh — file hasil terlalu besar")}}
 save();
 
 /* ===== Login lokal, Info Login & Log Aktivitas (seperti AgroCore) =====
    Akun, sesi, dan log tersimpan terpisah dari data sampel di perangkat ini.
    Reset/backup/pulihkan data sampel tidak menghapus akun, sesi, dan log. */
 var AUTH_KEY="inventaris-sampel-lab-auth-v1",LOG_KEY="inventaris-sampel-lab-log-v1";
-function defaultAuth(){return{users:[{username:"admin",nama:"Administrator",jabatan:"Admin",akses:"edit",password:"123",status:"Aktif",dibuat:new Date().toISOString()}],session:null,lastLogin:{}}}
+function defaultAuth(){return{users:[{username:"admin",nama:"Administrator",jabatan:"Admin",password:"123",status:"Aktif",dibuat:new Date().toISOString()}],session:null,lastLogin:{}}}
 var AUTH,LOG=[];
 try{AUTH=JSON.parse(localStorage.getItem(AUTH_KEY));if(!AUTH||!Array.isArray(AUTH.users)||!AUTH.users.length)AUTH=defaultAuth();if(!AUTH.lastLogin)AUTH.lastLogin={}}catch(e){AUTH=defaultAuth()}
 try{LOG=JSON.parse(localStorage.getItem(LOG_KEY));if(!Array.isArray(LOG))LOG=[]}catch(e){LOG=[]}
 function saveAuth(){try{localStorage.setItem(AUTH_KEY,JSON.stringify(AUTH))}catch(e){}}
 function saveLog(){try{localStorage.setItem(LOG_KEY,JSON.stringify(LOG.slice(0,1000)))}catch(e){}}
-function currentUser(){if(!AUTH.session)return null;return AUTH.users.find(function(u){return u.username===AUTH.session.username&&u.status==="Aktif"})||null}
-/* Hak akses (data bersama tim, satu kunci data untuk semua akun):
-   admin utama (@admin) & jabatan Admin = penuh; anggota akses 'edit' bisa
-   tambah/edit/simpan/impor; 'lihat' hanya lihat/cari/filter/ekspor/laporan.
-   Pengguna lama tanpa field akses = 'edit'; nilai lain selain 'edit' = 'lihat'.
-   Hapus & reset hanya admin. */
-function isMainAdmin(u){return!!u&&u.username==="admin"}
-function isAdminUser(u){return!!u&&(u.jabatan==="Admin"||isMainAdmin(u))}
-function isAdmin(){return isAdminUser(currentUser())}
-function aksesOf(u){if(!u)return"lihat";if(isAdminUser(u))return"edit";if(u.akses===undefined||u.akses===null||u.akses==="")return"edit";return u.akses==="edit"?"edit":"lihat"}
-function canEdit(){var u=currentUser();return!!u&&aksesOf(u)==="edit"}
-function hakLabel(u){if(isMainAdmin(u))return"Admin utama (penuh)";if(isAdminUser(u))return"Admin (penuh)";return aksesOf(u)==="edit"?"Anggota — bisa edit":"Anggota — lihat saja"}
-function guardEdit(){if(canEdit())return true;toast("Akun lihat saja — tambah/edit/simpan/impor tidak diizinkan. Hubungi admin untuk mengubah hak akses.");return false}
-function guardAdmin(aksi){if(isAdmin())return true;toast((aksi||"Tindakan ini")+" hanya untuk admin.");return false}
-AUTH.users.forEach(function(u){if(isMainAdmin(u)){u.jabatan="Admin";u.status="Aktif";u.akses="edit"}
- else if(isAdminUser(u))u.akses="edit";
- else if(u.akses===undefined||u.akses===null||u.akses==="")u.akses="edit";
- else if(u.akses!=="edit")u.akses="lihat"});
 saveAuth();
+function currentUser(){if(!AUTH.session)return null;return AUTH.users.find(function(u){return u.username===AUTH.session.username&&u.status==="Aktif"})||null}
+function isAdmin(){var u=currentUser();return!!u&&u.jabatan==="Admin"}
 function fmtWaktu(iso){if(!iso)return"—";var d=new Date(iso);if(isNaN(d))return"—";var p=function(n){return String(n).padStart(2,"0")};return p(d.getDate())+"/"+p(d.getMonth()+1)+"/"+d.getFullYear()+" "+p(d.getHours())+"."+p(d.getMinutes())}
 function addLog(kategori,aksi,detail,username,nama){
  var u=currentUser();
@@ -131,11 +114,11 @@ function doLogin(e){e.preventDefault();var fd=new FormData(e.target);
  if(!u||u.password!==password){addLog("Login","Login gagal","Percobaan login dengan ID @"+(username||"(kosong)")+" ditolak. Password tidak dicatat.",username||"-","-");toast("ID atau password salah");render();return}
  if(u.status!=="Aktif"){addLog("Login","Login gagal","ID @"+username+" berstatus "+u.status+" sehingga tidak bisa masuk. Password tidak dicatat.",username,u.nama);toast("Akun "+u.status.toLowerCase()+" — hubungi admin");render();return}
  AUTH.session={username:u.username,loginAt:new Date().toISOString()};AUTH.lastLogin[u.username]=AUTH.session.loginAt;saveAuth();
- addLog("Login","Login berhasil",u.nama+" ("+u.jabatan+", "+hakLabel(u)+") masuk ke sistem. Data bersama tim.");
+ addLog("Login","Login berhasil",u.nama+" ("+u.jabatan+") masuk ke sistem.");
  view="dashboard";toast("Selamat datang, "+u.nama);render();window.scrollTo(0,0)}
 function doLogout(){var u=currentUser();addLog("Login","Keluar",(u?u.nama:"Pengguna")+" keluar dari sistem.");AUTH.session=null;saveAuth();view="dashboard";toast("Sudah keluar");render();window.scrollTo(0,0)}
 function renderUserbar(){var u=currentUser();var el=document.getElementById('userbar');
- el.innerHTML=u?'<button class="userchip" onclick="go(\'infologin\')">👤 '+esc(u.nama)+' · '+esc(hakLabel(u))+' (@'+esc(u.username)+')</button><button class="logoutbtn" onclick="doLogout()">Keluar</button>':''}
+ el.innerHTML=u?'<button class="userchip" onclick="go(\'infologin\')">👤 '+esc(u.nama)+' · '+esc(u.jabatan)+' (@'+esc(u.username)+')</button><button class="logoutbtn" onclick="doLogout()">Keluar</button>':''}
 var view="dashboard",logQ="",logKategori="",filterQ="",filterStatus="",filterJenis="",rekapBulan=new Date().toISOString().slice(0,7);
 var NAV=[["dashboard","🏠","Dashboard"],["sampel","🌿","Sampel"],["kirim","🚚","Pengiriman Lab"],["hasil","🔬","Hasil Lab"],["pengingat","⏰","Pengingat"],["rekap","📊","Rekap"],["ekspor","⬇️","Ekspor"],["infologin","👤","Info Login"],["log","📜","Log Aktivitas"],["lainnya","⚙️","Lainnya"]];
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -161,16 +144,16 @@ function itemHTML(s,actions){
  +(actions?'<div class="row" style="margin-top:10px">'+actions+'</div>':'')+'</div>'}
 function counts(list){var c={total:list.length,belum:0,lab:0,selesai:0,lewat:0};list.forEach(function(s){c[status(s)]++;if(lewat(s))c.lewat++});return c}
 var CHECKS=["Tambah sampel daun/tanah","Kirim sampel ke lab","Input hasil + foto/file hasil","Pengingat lewat target tampil","Rekap per kebun/periode","Ekspor Excel/Word/PDF","Backup & pulihkan data","Reset kosongkan data","Buka offline (PWA terpasang)","Login, Info Login & log aktivitas"];
-function setCheck(i,v){if(!guardEdit()){render();return}DB.checklist[i]=v;save();addLog("Sistem","Checklist uji diubah",CHECKS[i]+" → "+v);toast("Checklist disimpan")}
+function setCheck(i,v){DB.checklist[i]=v;save();addLog("Sistem","Checklist uji diubah",CHECKS[i]+" → "+v);toast("Checklist disimpan")}
 function render(){renderUserbar();var m=document.getElementById('main');
  if(!currentUser()){
   document.getElementById('sideNav').innerHTML="";document.getElementById('bottomNav').innerHTML="";
   m.innerHTML='<div class="loginwrap"><div class="card"><h2 style="text-align:center">🔐 Masuk</h2>'
   +'<p class="sub" style="text-align:center">Login lokal di perangkat ini saja — bukan akun server/online. Akun, sesi, dan log aktivitas tersimpan di perangkat dan tetap berfungsi offline.</p>'
-  +'<form onsubmit="doLogin(event)"><label>ID Pengguna<input name="username" aria-label="username" autocomplete="username" required placeholder="ID pengguna"></label>'
+  +'<form onsubmit="doLogin(event)"><label>ID Pengguna<input name="username" aria-label="username" autocomplete="username" required placeholder="admin"></label>'
   +'<label style="margin-top:12px">Password<input type="password" name="password" aria-label="password" autocomplete="current-password" required placeholder="••••••"></label>'
   +'<button class="btn" style="width:100%;margin-top:16px">Masuk</button></form>'
-  +'</div></div>';
+  +'<p class="meta" style="text-align:center;margin-top:14px">Awal: <b>admin</b> / <b>123</b> — ganti password setelah masuk lewat Info Login.</p></div></div>';
   return}
  renderNav();var c=counts(DB.sampel);
  if(view==="dashboard"){
@@ -179,7 +162,7 @@ function render(){renderUserbar();var m=document.getElementById('main');
   +'<div class="kpis"><div class="kpi"><b>'+c.total+'</b><span>Total sampel</span></div><div class="kpi"><b>'+c.belum+'</b><span>Belum dikirim</span></div><div class="kpi"><b>'+c.lab+'</b><span>Di lab / menunggu hasil</span></div><div class="kpi"><b>'+c.selesai+'</b><span>Hasil keluar</span></div><div class="kpi"><b style="color:var(--red)">'+c.lewat+'</b><span>Lewat target hasil</span></div></div>'
   +'<div class="card"><h3 style="margin-top:0">Alur sampel</h3>'
   +[["Belum dikirim",c.belum],["Di lab",c.lab],["Hasil keluar",c.selesai]].map(function(r){return '<div class="row"><span style="width:130px">'+r[0]+'</span><div class="bar" style="flex:1"><i style="width:'+pct(r[1])+'%"></i></div><b>'+r[1]+' ('+pct(r[1])+'%)</b></div>'}).join("<br>")
-  +'</div><div class="row">'+(canEdit()?'<button class="btn" onclick="formSampel()">＋ Tambah Sampel</button>':'')+'<button class="btn2" onclick="go(\'pengingat\')">⏰ Pengingat ('+(c.belum+c.lewat)+')</button><button class="btn2" onclick="go(\'rekap\')">📊 Rekap</button></div>'
+  +'</div><div class="row"><button class="btn" onclick="formSampel()">＋ Tambah Sampel</button><button class="btn2" onclick="go(\'pengingat\')">⏰ Pengingat ('+(c.belum+c.lewat)+')</button><button class="btn2" onclick="go(\'rekap\')">📊 Rekap</button></div>'
   +'<h3>Sampel terbaru</h3>'+(DB.sampel.slice().sort(function(a,b){return b.tglAmbil<a.tglAmbil?-1:1}).slice(0,5).map(function(s){return itemHTML(s)}).join("")||'<div class="card empty">Belum ada sampel. Tambahkan sampel pertama.</div>');
  }
  else if(view==="sampel"){
@@ -188,28 +171,28 @@ function render(){renderUserbar();var m=document.getElementById('main');
   +'<div class="card"><div class="grid"><label>Cari<input id="fq" value="'+esc(filterQ)+'" placeholder="kode / pelanggan / kebun / blok" oninput="filterQ=this.value;renderKeep()"></label>'
   +'<label>Status<select onchange="filterStatus=this.value;render()"><option value="">Semua</option><option value="belum"'+(filterStatus==="belum"?" selected":"")+'>Belum dikirim</option><option value="lab"'+(filterStatus==="lab"?" selected":"")+'>Di lab</option><option value="selesai"'+(filterStatus==="selesai"?" selected":"")+'>Hasil keluar</option></select></label>'
   +'<label>Jenis<select onchange="filterJenis=this.value;render()"><option value="">Semua</option><option'+(filterJenis==="Daun"?" selected":"")+'>Daun</option><option'+(filterJenis==="Tanah"?" selected":"")+'>Tanah</option></select></label></div></div>'
-  +(canEdit()?'<div class="row" style="margin-bottom:12px"><button class="btn" onclick="formSampel()">＋ Tambah Sampel</button></div>':'<p class="meta">Akun lihat saja — data bisa dilihat, dicari, dan diekspor, tidak bisa diubah.</p>')
-  +(list.map(function(s){var act='';if(canEdit())act+='<button class="btn2" onclick="formSampel('+s.id+')">✏️ Edit</button>'+(!s.tglKirim?'<button class="btn" onclick="formKirim('+s.id+')">🚚 Kirim ke Lab</button>':'')+(s.tglKirim&&!s.tglHasil?'<button class="btn" onclick="formHasil('+s.id+')">🔬 Input Hasil</button>':'');if(isAdmin())act+='<button class="btn-danger" onclick="hapus('+s.id+')">Hapus</button>';return itemHTML(s,act)}).join("")||'<div class="card empty">Tidak ada sampel sesuai filter.</div>');
+  +'<div class="row" style="margin-bottom:12px"><button class="btn" onclick="formSampel()">＋ Tambah Sampel</button></div>'
+  +(list.map(function(s){return itemHTML(s,'<button class="btn2" onclick="formSampel('+s.id+')">✏️ Edit</button>'+(!s.tglKirim?'<button class="btn" onclick="formKirim('+s.id+')">🚚 Kirim ke Lab</button>':'')+(s.tglKirim&&!s.tglHasil?'<button class="btn" onclick="formHasil('+s.id+')">🔬 Input Hasil</button>':'')+'<button class="btn-danger" onclick="hapus('+s.id+')">Hapus</button>')}).join("")||'<div class="card empty">Tidak ada sampel sesuai filter.</div>');
  }
  else if(view==="kirim"){
   var belum=DB.sampel.filter(function(s){return!s.tglKirim}),terkirim=DB.sampel.filter(function(s){return s.tglKirim});
   m.innerHTML='<h2>Pengiriman Lab</h2><p class="sub">Tandai sampel yang dikirim, lab tujuan, dan target tanggal hasil.</p><h3>Belum dikirim ('+belum.length+')</h3>'
-  +(belum.map(function(s){return itemHTML(s,canEdit()?'<button class="btn" onclick="formKirim('+s.id+')">🚚 Tandai Terkirim</button>':'')}).join("")||'<div class="card empty">Semua sampel sudah dikirim.</div>')
-  +'<h3>Sudah dikirim ('+terkirim.length+')</h3>'+terkirim.map(function(s){return itemHTML(s,canEdit()?'<button class="btn2" onclick="formKirim('+s.id+')">✏️ Edit Pengiriman</button>':'')}).join("");
+  +(belum.map(function(s){return itemHTML(s,'<button class="btn" onclick="formKirim('+s.id+')">🚚 Tandai Terkirim</button>')}).join("")||'<div class="card empty">Semua sampel sudah dikirim.</div>')
+  +'<h3>Sudah dikirim ('+terkirim.length+')</h3>'+terkirim.map(function(s){return itemHTML(s,'<button class="btn2" onclick="formKirim('+s.id+')">✏️ Edit Pengiriman</button>')}).join("");
  }
  else if(view==="hasil"){
   var diLab=DB.sampel.filter(function(s){return s.tglKirim&&!s.tglHasil}),selesai=DB.sampel.filter(function(s){return s.tglHasil});
   m.innerHTML='<h2>Hasil Lab</h2><p class="sub">Input tanggal hasil, ringkasan, file/foto hasil, dan tindak lanjut rekomendasi.</p><h3>Menunggu hasil ('+diLab.length+')</h3>'
-  +(diLab.map(function(s){return itemHTML(s,canEdit()?'<button class="btn" onclick="formHasil('+s.id+')">🔬 Input Hasil</button>':'')}).join("")||'<div class="card empty">Tidak ada sampel menunggu hasil.</div>')
-  +'<h3>Hasil keluar ('+selesai.length+')</h3>'+selesai.map(function(s){return itemHTML(s,canEdit()?'<button class="btn2" onclick="formHasil('+s.id+')">✏️ Edit Hasil / Tindak Lanjut</button>':'')}).join("");
+  +(diLab.map(function(s){return itemHTML(s,'<button class="btn" onclick="formHasil('+s.id+')">🔬 Input Hasil</button>')}).join("")||'<div class="card empty">Tidak ada sampel menunggu hasil.</div>')
+  +'<h3>Hasil keluar ('+selesai.length+')</h3>'+selesai.map(function(s){return itemHTML(s,'<button class="btn2" onclick="formHasil('+s.id+')">✏️ Edit Hasil / Tindak Lanjut</button>')}).join("");
  }
  else if(view==="pengingat"){
   var a=DB.sampel.filter(function(s){return!s.tglKirim}),b=DB.sampel.filter(function(s){return s.tglKirim&&!s.tglHasil}),l=DB.sampel.filter(lewat),t=DB.sampel.filter(function(s){return s.tglHasil&&s.statusTindak!=="Selesai"});
   m.innerHTML='<h2>Pengingat</h2><p class="sub">Sampel yang perlu ditindaklanjuti hari ini.</p>'
-  +'<h3>📦 Belum dikirim ('+a.length+')</h3>'+(a.map(function(s){return itemHTML(s,canEdit()?'<button class="btn" onclick="formKirim('+s.id+')">🚚 Kirim ke Lab</button>':'')}).join("")||'<div class="card empty">Tidak ada.</div>')
-  +'<h3>🔴 Lewat target hasil ('+l.length+')</h3>'+(l.map(function(s){return itemHTML(s,canEdit()?'<button class="btn" onclick="formHasil('+s.id+')">🔬 Input Hasil</button>':'')}).join("")||'<div class="card empty">Tidak ada yang lewat target.</div>')
+  +'<h3>📦 Belum dikirim ('+a.length+')</h3>'+(a.map(function(s){return itemHTML(s,'<button class="btn" onclick="formKirim('+s.id+')">🚚 Kirim ke Lab</button>')}).join("")||'<div class="card empty">Tidak ada.</div>')
+  +'<h3>🔴 Lewat target hasil ('+l.length+')</h3>'+(l.map(function(s){return itemHTML(s,'<button class="btn" onclick="formHasil('+s.id+')">🔬 Input Hasil</button>')}).join("")||'<div class="card empty">Tidak ada yang lewat target.</div>')
   +'<h3>⏳ Hasil belum keluar ('+b.length+')</h3>'+(b.map(function(s){return itemHTML(s)}).join("")||'<div class="card empty">Tidak ada.</div>')
-  +'<h3>📌 Tindak lanjut belum selesai ('+t.length+')</h3>'+(t.map(function(s){return itemHTML(s,canEdit()?'<button class="btn2" onclick="formHasil('+s.id+')">Update Tindak Lanjut</button>':'')}).join("")||'<div class="card empty">Semua tindak lanjut selesai.</div>');
+  +'<h3>📌 Tindak lanjut belum selesai ('+t.length+')</h3>'+(t.map(function(s){return itemHTML(s,'<button class="btn2" onclick="formHasil('+s.id+')">Update Tindak Lanjut</button>')}).join("")||'<div class="card empty">Semua tindak lanjut selesai.</div>');
  }
  else if(view==="rekap"){
   var list=DB.sampel.filter(function(s){return!rekapBulan||s.tglAmbil.slice(0,7)===rekapBulan});
@@ -225,10 +208,13 @@ function render(){renderUserbar();var m=document.getElementById('main');
   +(Object.keys(byLab).map(function(k){return '<tr><td>'+esc(k)+'</td><td>'+byLab[k]+'</td></tr>'}).join("")||'<tr><td colspan="2">Belum ada pengiriman.</td></tr>')+'</table></div>';
  }
  else if(view==="ekspor"){
-  m.innerHTML='<h2>Ekspor</h2><p class="sub">Unduh laporan Desain A — Formal Kop Hijau: kop hijau sawit aksen emas, angka kunci, tabel status, kesimpulan, tanda tangan, dan lampiran hasil.</p><div class="card"><div class="row">'
+  var pptList=pptSampelTerfilter();
+  m.innerHTML='<h2>Ekspor</h2><p class="sub">Unduh laporan Desain A — Formal Kop Hijau: kop hijau sawit aksen emas, angka kunci, tabel status, kesimpulan, tanda tangan, dan lampiran hasil.</p><div class="card">'
+  +'<div class="grid" style="margin-bottom:12px"><label>Periode laporan PPT (bulan)<input type="month" value="'+rekapBulan+'" onchange="rekapBulan=this.value;render()"></label><label>&nbsp;<button class="btn2" onclick="rekapBulan=\'\';render()">Semua Periode</button></label></div>'
+  +'<div class="row">'
   +'<button class="btn" onclick="exportExcel()">📗 Excel (.xls)</button><button class="btn" onclick="exportWord()">📘 Word (.doc)</button>'
-  +'<button class="btn" onclick="exportPDF()">📕 PDF (HTML Cetak)</button><button class="btn2" onclick="exportCSV()">CSV</button></div>'
-  +'<p class="meta" style="margin-top:12px">PDF diunduh sebagai laporan HTML siap cetak — buka file lalu pilih Simpan sebagai PDF dari browser perangkat.</p></div>'
+  +'<button class="btn" onclick="exportPDF()">📕 PDF (HTML Cetak)</button><button class="btn2" onclick="exportCSV()">CSV</button><button class="btn" onclick="mintaPPTNagisa()">📊 Minta PPT ke Nagisa</button></div>'
+  +'<p class="meta" style="margin-top:12px">Tombol 📊 Minta PPT ke Nagisa membuat satu paket JSON berisi '+pptList.length+' sampel periode '+esc(pptPeriodeLabel())+' saja (mengikuti filter Rekap) untuk dikirim ke Nagisa; PPT-nya dibuatkan di Google Slides. PDF diunduh sebagai laporan HTML siap cetak — buka file lalu pilih Simpan sebagai PDF dari browser perangkat.</p></div>'
   +'<h3>Pratinjau laporan</h3><div class="report-preview">'+reportHTML()+'</div>';
  }
  else if(view==="lainnya"){
@@ -238,11 +224,11 @@ function render(){renderUserbar();var m=document.getElementById('main');
   +'<div class="card"><h3 style="margin-top:0">Akun &amp; Aktivitas</h3><div class="row"><button class="btn2" onclick="go(\'infologin\')">👤 Info Login</button>'+(isAdmin()?'<button class="btn2" onclick="go(\'kelola\')">👥 Kelola Pengguna</button>':'')+'<button class="btn2" onclick="go(\'log\')">📜 Log Aktivitas ('+LOG.length+')</button><button class="btn2" onclick="doLogout()">Keluar</button></div></div>'
   +'<div class="card"><h3 style="margin-top:0">Menu</h3><div class="row"><button class="btn2" onclick="go(\'pengingat\')">⏰ Pengingat</button><button class="btn2" onclick="go(\'rekap\')">📊 Rekap</button><button class="btn2" onclick="go(\'ekspor\')">⬇️ Ekspor</button></div></div>'
   +'<div class="card"><h3 style="margin-top:0">Backup Terpadu</h3><div class="row"><button class="btn" onclick="backup()">⬇️ Backup JSON</button>'
-  +(canEdit()?'<label class="btn2" style="display:inline-flex;align-items:center">⬆️ Pulihkan Backup<input type="file" accept=".json,application/json" style="display:none" onchange="restore(this)"></label>':'')+'</div>'
+  +'<label class="btn2" style="display:inline-flex;align-items:center">⬆️ Pulihkan Backup<input type="file" accept=".json,application/json" style="display:none" onchange="restore(this)"></label></div>'
   +'<p class="meta">Backup berisi seluruh sampel, pengiriman, hasil, dan checklist dengan checksum verifikasi. Akun, password, sesi, dan log aktivitas tidak ikut file backup.</p></div>'
   +'<div class="card"><h3 style="margin-top:0">Checklist Uji Perangkat</h3>'
-  +checks.map(function(ch,i){var v=DB.checklist[i]||"Belum diuji";return '<div class="row" style="margin-bottom:8px"><span style="flex:1">'+esc(ch)+'</span><select style="width:150px" '+(canEdit()?'':'disabled ')+'onchange="setCheck('+i+',this.value)"><option'+(v==="Belum diuji"?" selected":"")+'>Belum diuji</option><option'+(v==="Lulus"?" selected":"")+'>Lulus</option><option'+(v==="Gagal"?" selected":"")+'>Gagal</option></select></div>'}).join("")+'</div>'
-  +'<div class="card"><h3 style="margin-top:0">Reset Data</h3>'+(isAdmin()?'<div class="row"><button class="btn-danger" onclick="resetKosong()">🗑️ Reset Kosongkan Semua Data</button></div>':'<p class="meta">Reset data hanya untuk admin.</p>')+'</div>';
+  +checks.map(function(ch,i){var v=DB.checklist[i]||"Belum diuji";return '<div class="row" style="margin-bottom:8px"><span style="flex:1">'+esc(ch)+'</span><select style="width:150px" onchange="setCheck('+i+',this.value)"><option'+(v==="Belum diuji"?" selected":"")+'>Belum diuji</option><option'+(v==="Lulus"?" selected":"")+'>Lulus</option><option'+(v==="Gagal"?" selected":"")+'>Gagal</option></select></div>'}).join("")+'</div>'
+  +'<div class="card"><h3 style="margin-top:0">Reset Data</h3><div class="row"><button class="btn-danger" onclick="resetKosong()">🗑️ Reset Kosongkan Semua Data</button></div></div>';
  }
  else if(view==="infologin"){var u=currentUser();
   m.innerHTML='<h2>Info Login</h2><p class="sub">Profil akun yang sedang masuk di perangkat ini.</p>'
@@ -250,12 +236,10 @@ function render(){renderUserbar();var m=document.getElementById('main');
   +'<div><span class="meta">Nama</span><br><b>'+esc(u.nama)+'</b></div>'
   +'<div><span class="meta">ID Pengguna</span><br><b>@'+esc(u.username)+'</b></div>'
   +'<div><span class="meta">Jabatan</span><br><b>'+esc(u.jabatan)+'</b></div>'
-  +'<div><span class="meta">Peran / Hak Akses</span><br><b>'+esc(hakLabel(u))+'</b></div>'
-  +'<div><span class="meta">Data</span><br><b>Data bersama tim</b></div>'
   +'<div><span class="meta">Status</span><br><b>'+esc(u.status)+'</b></div>'
   +'<div><span class="meta">Login terakhir</span><br><b>'+fmtWaktu(AUTH.lastLogin[u.username])+'</b></div>'
   +'<div><span class="meta">Sesi mulai</span><br><b>'+fmtWaktu(AUTH.session?AUTH.session.loginAt:"")+'</b></div>'
-  +'</div><p class="meta" style="margin-top:14px">Login ini <b>lokal di perangkat</b>, bukan akun server/online. Akun, sesi, dan log aktivitas hanya tersimpan di perangkat ini dan tetap berfungsi offline. Semua akun memakai data bersama tim yang sama di perangkat ini. Reset data sampel tidak menghapus akun, sesi, dan log.</p>'
+  +'</div><p class="meta" style="margin-top:14px">Login ini <b>lokal di perangkat</b>, bukan akun server/online. Akun, sesi, dan log aktivitas hanya tersimpan di perangkat ini dan tetap berfungsi offline. Reset data sampel tidak menghapus akun, sesi, dan log.</p>'
   +'<div class="row" style="margin-top:12px"><button class="btn" onclick="formGantiPassword()">🔑 Ganti Password</button>'
   +(isAdmin()?'<button class="btn2" onclick="go(\'kelola\')">👥 Kelola Pengguna</button>':'')
   +'<button class="btn2" onclick="go(\'log\')">📜 Log Aktivitas ('+LOG.length+')</button>'
@@ -263,13 +247,13 @@ function render(){renderUserbar();var m=document.getElementById('main');
  }
  else if(view==="kelola"){
   if(!isAdmin()){m.innerHTML='<h2>Kelola Pengguna</h2><div class="card empty">Hanya admin yang bisa mengelola pengguna.</div>'}
-  else m.innerHTML='<h2>Kelola Pengguna</h2><p class="sub">'+AUTH.users.length+' ID terdaftar di perangkat ini. Tambah ID, edit jabatan/status/hak akses, reset password — khusus admin. Data bersama tim: semua akun melihat data yang sama.</p>'
+  else m.innerHTML='<h2>Kelola Pengguna</h2><p class="sub">'+AUTH.users.length+' ID terdaftar di perangkat ini. Tambah ID, edit jabatan/status, reset password — khusus admin.</p>'
   +'<div class="row" style="margin-bottom:12px"><button class="btn" onclick="formPengguna()">＋ Tambah ID Pengguna</button></div>'
   +AUTH.users.map(function(u){return '<div class="item"><div class="row"><h3>'+esc(u.nama)+' <span class="meta">@'+esc(u.username)+'</span></h3><span class="sp"></span><span class="badge '+(u.status==="Aktif"?"b-selesai":"b-lewat")+'">'+esc(u.status)+'</span></div>'
-   +'<div class="meta">'+esc(u.jabatan)+' · '+esc(hakLabel(u))+' · login terakhir '+fmtWaktu(AUTH.lastLogin[u.username])+'</div>'
+   +'<div class="meta">'+esc(u.jabatan)+' · login terakhir '+fmtWaktu(AUTH.lastLogin[u.username])+'</div>'
    +'<div class="row" style="margin-top:10px"><button class="btn2" onclick="formPengguna(\''+esc(u.username)+'\')">✏️ Edit</button>'
    +'<button class="btn2" onclick="formResetPassword(\''+esc(u.username)+'\')">🔑 Reset Password</button>'
-   +(isMainAdmin(u)?'<span class="meta">(admin utama — tidak bisa dihapus/diturunkan)</span>':(u.username!==currentUser().username?'<button class="btn-danger" onclick="hapusPengguna(\''+esc(u.username)+'\')">Hapus</button>':'<span class="meta">(akun Anda)</span>'))
+   +(u.username!==currentUser().username?'<button class="btn-danger" onclick="hapusPengguna(\''+esc(u.username)+'\')">Hapus</button>':'<span class="meta">(akun Anda)</span>')
    +'</div></div>'}).join("");
  }
  else if(view==="log"){
@@ -280,7 +264,7 @@ function render(){renderUserbar();var m=document.getElementById('main');
   +'<label>Kategori<select onchange="logKategori=this.value;render()"><option value="">Semua</option>'
   +kats.map(function(k){return '<option'+(logKategori===k?" selected":"")+'>'+k+'</option>'}).join("")+'</select></label></div>'
   +'<div class="row" style="margin-top:12px"><button class="btn" onclick="exportLog()">⬇️ Ekspor Log (.txt)</button>'
-  +(isAdmin()?'<button class="btn-danger" onclick="hapusLog()">🗑️ Hapus Log Aktivitas</button>':'')+'</div></div>'
+  +'<button class="btn-danger" onclick="hapusLog()">🗑️ Hapus Log Aktivitas</button></div></div>'
   +'<div class="card">'+(list.map(function(l){return '<div class="logitem"><b>'+esc(l.aksi)+'</b> <span class="badge b-lab">'+esc(l.kategori)+'</span>'
    +'<div class="meta">'+fmtWaktu(l.waktu)+' · '+esc(l.nama)+' (@'+esc(l.username)+')'+(l.detail?'<br>'+esc(l.detail):'')+'</div></div>'}).join("")
    ||'<div class="empty">Belum ada log aktivitas sesuai filter.</div>')+'</div>';
@@ -293,7 +277,7 @@ function openSheet(html){document.getElementById('sheet').innerHTML=html;documen
 function closeSheet(){document.getElementById('modal').classList.remove('open')}
 document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)closeSheet()});
 function byId(id){return DB.sampel.find(function(s){return s.id===id})}
-function formSampel(id){if(!guardEdit())return;var s=id?byId(id):{kode:"",jenis:"Daun",pelanggan:"",kebun:"",blok:"",tglAmbil:dOff(0),pengambil:"",jumlah:"",satuan:"pelepah",catatan:""};
+function formSampel(id){var s=id?byId(id):{kode:"",jenis:"Daun",pelanggan:"",kebun:"",blok:"",tglAmbil:dOff(0),pengambil:"",jumlah:"",satuan:"pelepah",catatan:""};
  openSheet('<h2>'+(id?"Edit":"Tambah")+' Sampel</h2><p class="sub">Kode kosong akan dibuat otomatis.</p><form id="f"><div class="grid">'
  +'<label>Kode Sampel<input name="kode" aria-label="kode" value="'+esc(s.kode)+'" placeholder="otomatis"></label>'
  +'<label>Jenis Sampel<select name="jenis" aria-label="jenis"><option'+(s.jenis==="Daun"?" selected":"")+'>Daun</option><option'+(s.jenis==="Tanah"?" selected":"")+'>Tanah</option></select></label>'
@@ -306,20 +290,20 @@ function formSampel(id){if(!guardEdit())return;var s=id?byId(id):{kode:"",jenis:
  +'<label>Satuan<input name="satuan" aria-label="satuan" value="'+esc(s.satuan)+'" placeholder="pelepah / titik bor"></label></div>'
  +'<label style="margin-top:12px">Catatan<textarea name="catatan" aria-label="catatan" rows="2">'+esc(s.catatan)+'</textarea></label>'
  +'<div class="row" style="margin-top:16px"><button class="btn" type="submit">💾 Simpan Sampel</button><button class="btn2" type="button" onclick="closeSheet()">Batal</button></div></form>');
- document.getElementById('f').onsubmit=function(e){e.preventDefault();if(!guardEdit())return;var fd=new FormData(this);var v={};fd.forEach(function(val,k){v[k]=val});
+ document.getElementById('f').onsubmit=function(e){e.preventDefault();var fd=new FormData(this);var v={};fd.forEach(function(val,k){v[k]=val});
   if(!v.kode)v.kode="SPL-"+(v.jenis==="Daun"?"D":"T")+"-"+String(DB.seq).padStart(3,"0");
   if(DB.sampel.some(function(x){return x.kode===v.kode&&x.id!==id})){toast("Kode sampel sudah dipakai");return}
   if(id){Object.assign(byId(id),v)}else{v.id=DB.seq++;Object.assign(v,{tglKirim:"",lab:"",resi:"",targetHasil:"",tglHasil:"",hasil:"",fileNama:"",fileData:"",tindak:"",statusTindak:"Belum"});DB.sampel.push(v)}
   save();addLog("Sampel",id?"Sampel diubah":"Sampel ditambah",v.kode+" · "+v.jenis+" · "+v.kebun+" Blok "+v.blok);closeSheet();toast("Sampel "+v.kode+" tersimpan");render()}}
-function formKirim(id){if(!guardEdit())return;var s=byId(id);if(!s)return;
+function formKirim(id){var s=byId(id);
  openSheet('<h2>Pengiriman Lab — '+esc(s.kode)+'</h2><p class="sub">'+esc(s.kebun)+' · Blok '+esc(s.blok)+'</p><form id="f"><div class="grid">'
  +'<label>Tanggal Kirim<input type="date" name="tglKirim" aria-label="tglKirim" required value="'+(s.tglKirim||dOff(0))+'"></label>'
  +'<label>Lab Tujuan<input name="lab" aria-label="lab" required value="'+esc(s.lab)+'" placeholder="nama laboratorium"></label>'
  +'<label>No. Resi / Pengantar<input name="resi" aria-label="resi" value="'+esc(s.resi)+'"></label>'
  +'<label>Target Tanggal Hasil<input type="date" name="targetHasil" aria-label="targetHasil" value="'+(s.targetHasil||dOff(14))+'"></label></div>'
  +'<div class="row" style="margin-top:16px"><button class="btn">🚚 Simpan Pengiriman</button><button class="btn2" type="button" onclick="closeSheet()">Batal</button></div></form>');
- document.getElementById('f').onsubmit=function(e){e.preventDefault();if(!guardEdit())return;var fd=new FormData(this);fd.forEach(function(val,k){s[k]=val});save();addLog("Pengiriman","Sampel dikirim ke lab",s.kode+" dikirim ke "+s.lab+" · target hasil "+fmtD(s.targetHasil));closeSheet();toast(s.kode+" terkirim ke "+s.lab);render()}}
-function formHasil(id){if(!guardEdit())return;var s=byId(id);if(!s)return;
+ document.getElementById('f').onsubmit=function(e){e.preventDefault();var fd=new FormData(this);fd.forEach(function(val,k){s[k]=val});save();addLog("Pengiriman","Sampel dikirim ke lab",s.kode+" dikirim ke "+s.lab+" · target hasil "+fmtD(s.targetHasil));closeSheet();toast(s.kode+" terkirim ke "+s.lab);render()}}
+function formHasil(id){var s=byId(id);
  openSheet('<h2>Hasil Lab — '+esc(s.kode)+'</h2><p class="sub">'+esc(s.lab||"")+' · kirim '+fmtD(s.tglKirim)+'</p><form id="f"><div class="grid">'
  +'<label>Tanggal Hasil Keluar<input type="date" name="tglHasil" aria-label="tglHasil" required value="'+(s.tglHasil||dOff(0))+'"></label>'
  +'<label>Status Tindak Lanjut<select name="statusTindak" aria-label="statusTindak"><option'+(s.statusTindak==="Belum"?" selected":"")+'>Belum</option><option'+(s.statusTindak==="Diproses"?" selected":"")+'>Diproses</option><option'+(s.statusTindak==="Selesai"?" selected":"")+'>Selesai</option></select></label></div>'
@@ -328,7 +312,7 @@ function formHasil(id){if(!guardEdit())return;var s=byId(id);if(!s)return;
  +(s.fileNama?'<p class="meta">File saat ini: '+esc(s.fileNama)+'</p>':'')
  +'<label style="margin-top:12px">Tindak Lanjut Rekomendasi<textarea name="tindak" aria-label="tindak" rows="2">'+esc(s.tindak)+'</textarea></label>'
  +'<div class="row" style="margin-top:16px"><button class="btn">🔬 Simpan Hasil</button><button class="btn2" type="button" onclick="closeSheet()">Batal</button></div></form>');
- document.getElementById('f').onsubmit=function(e){e.preventDefault();if(!guardEdit())return;var fd=new FormData(this);
+ document.getElementById('f').onsubmit=function(e){e.preventDefault();var fd=new FormData(this);
   s.tglHasil=fd.get('tglHasil');s.hasil=fd.get('hasil');s.tindak=fd.get('tindak');s.statusTindak=fd.get('statusTindak');
   var file=document.getElementById('fileHasil').files[0];
   var done=function(){save();addLog("Hasil","Hasil lab disimpan",s.kode+" · hasil "+fmtD(s.tglHasil)+" · tindak lanjut "+s.statusTindak);closeSheet();toast("Hasil "+s.kode+" tersimpan");render()};
@@ -345,67 +329,48 @@ function formGantiPassword(){var u=currentUser();
   if(fd.get('baru')!==fd.get('ulang')){toast("Password baru tidak sama");return}
   u.password=String(fd.get('baru'));saveAuth();addLog("Pengguna","Password diganti","Password @"+u.username+" diganti sendiri.");
   closeSheet();toast("Password berhasil diganti");render()}}
-function formPengguna(username){if(!guardAdmin("Kelola Pengguna"))return;
+function formPengguna(username){if(!isAdmin()){toast("Kelola Pengguna hanya untuk admin");return}
  var u=username?AUTH.users.find(function(x){return x.username===username}):null;
- var utama=isMainAdmin(u),diri=!!u&&u.username===currentUser().username,kunci=utama||diri;
- openSheet('<h2>'+(u?"Edit":"Tambah ID")+' Pengguna</h2>'
- +(utama?'<p class="sub">Admin utama selalu penuh — jabatan, status, dan hak akses tidak bisa diubah/diturunkan.</p>':(diri?'<p class="sub">Akun Anda sendiri — jabatan, status, dan hak akses tidak bisa diubah sendiri.</p>':'<p class="sub">Data bersama tim. Hak akses: bisa edit, atau lihat saja (lihat/cari/ekspor).</p>'))
- +'<form id="f"><div class="grid">'
+ openSheet('<h2>'+(u?"Edit":"Tambah ID")+' Pengguna</h2><form id="f"><div class="grid">'
  +'<label>ID Pengguna<input name="username" aria-label="username" required '+(u?"readonly":"")+' value="'+esc(u?u.username:"")+'" placeholder="cth. agronomis1"></label>'
  +'<label>Nama<input name="nama" aria-label="nama" required value="'+esc(u?u.nama:"")+'"></label>'
- +'<label>Jabatan<select name="jabatan" aria-label="jabatan"'+(kunci?" disabled":"")+'>'+["Admin","Agronomis","Petugas Sampel","Manajer"].map(function(j){return '<option'+((u?u.jabatan:"Agronomis")===j?" selected":"")+'>'+j+'</option>'}).join("")+'</select></label>'
- +'<label>Hak Akses<select name="akses" aria-label="akses"'+(kunci?" disabled":"")+'>'
- +'<option value="edit"'+(aksesOf(u||{akses:"edit"})==="edit"?" selected":"")+'>Bisa edit</option>'
- +'<option value="lihat"'+(u&&aksesOf(u)==="lihat"?" selected":"")+'>Lihat saja</option></select></label>'
- +'<label>Status<select name="status" aria-label="status"'+(kunci?" disabled":"")+'><option'+(u&&u.status==="Aktif"?" selected":"")+'>Aktif</option><option'+(u&&u.status==="Nonaktif"?" selected":"")+'>Nonaktif</option></select></label>'
+ +'<label>Jabatan<select name="jabatan" aria-label="jabatan">'+["Admin","Agronomis","Petugas Sampel","Manajer"].map(function(j){return '<option'+(u&&u.jabatan===j?" selected":"")+'>'+j+'</option>'}).join("")+'</select></label>'
+ +'<label>Status<select name="status" aria-label="status"><option'+(u&&u.status==="Aktif"?" selected":"")+'>Aktif</option><option'+(u&&u.status==="Nonaktif"?" selected":"")+'>Nonaktif</option></select></label>'
  +(u?'':'<label>Password Awal<input type="text" name="password" aria-label="password" required minlength="3" placeholder="password awal"></label>')
- +'</div><p class="meta" style="margin-top:10px">Jabatan Admin selalu penuh. Hapus data &amp; reset hanya admin, termasuk untuk anggota bisa edit.</p>'
- +'<div class="row" style="margin-top:16px"><button class="btn">💾 Simpan Pengguna</button><button class="btn2" type="button" onclick="closeSheet()">Batal</button></div></form>');
- document.getElementById('f').onsubmit=function(e){e.preventDefault();if(!guardAdmin("Kelola Pengguna"))return;var fd=new FormData(this);
+ +'</div><div class="row" style="margin-top:16px"><button class="btn">💾 Simpan Pengguna</button><button class="btn2" type="button" onclick="closeSheet()">Batal</button></div></form>');
+ document.getElementById('f').onsubmit=function(e){e.preventDefault();var fd=new FormData(this);
   var uname=String(fd.get('username')||"").trim().toLowerCase().replace(/[^a-z0-9._-]/g,"");
   if(!uname){toast("ID pengguna tidak valid");return}
-  var jabatan=kunci?u.jabatan:String(fd.get('jabatan')||"Agronomis");
-  var status=kunci?u.status:String(fd.get('status')||"Aktif");
-  var akses=String(fd.get('akses')||"edit")==="edit"?"edit":"lihat";
-  if(jabatan==="Admin")akses="edit";
-  if(u){if(isMainAdmin(u)){jabatan="Admin";status="Aktif";akses="edit"}
-   if(u.username===currentUser().username){jabatan=u.jabatan;status=u.status;akses=aksesOf(u)}
-   if(isAdminUser(u)&&jabatan!=="Admin"&&AUTH.users.filter(function(x){return isAdminUser(x)&&x.status==="Aktif"&&x.username!==u.username}).length<1){toast("Tidak bisa menurunkan admin aktif terakhir");return}
-   var hakLama=aksesOf(u);
-   u.nama=String(fd.get('nama'));u.jabatan=jabatan;u.status=status;u.akses=akses;saveAuth();
-   addLog("Pengguna","Pengguna diubah","@"+u.username+" ("+u.nama+", "+u.jabatan+", "+u.status+", hak "+akses+") diperbarui.");
-   if(hakLama!==akses)addLog("Pengguna","Hak akses diubah","Hak akses @"+u.username+": "+hakLama+" → "+akses+".");
-   toast("Pengguna @"+u.username+" diperbarui")}
+  if(u){u.nama=String(fd.get('nama'));u.jabatan=String(fd.get('jabatan'));u.status=String(fd.get('status'));saveAuth();
+   addLog("Pengguna","Pengguna diubah","@"+u.username+" ("+u.nama+", "+u.jabatan+", "+u.status+") diperbarui.");toast("Pengguna @"+u.username+" diperbarui")}
   else{if(AUTH.users.some(function(x){return x.username===uname})){toast("ID @"+uname+" sudah dipakai");return}
-   AUTH.users.push({username:uname,nama:String(fd.get('nama')),jabatan:jabatan,status:status,akses:akses,password:String(fd.get('password')),dibuat:new Date().toISOString()});saveAuth();
-   addLog("Pengguna","Pengguna ditambah","ID @"+uname+" ("+fd.get('nama')+", "+jabatan+", hak "+akses+") ditambahkan.");toast("ID @"+uname+" ditambahkan")}
+   AUTH.users.push({username:uname,nama:String(fd.get('nama')),jabatan:String(fd.get('jabatan')),status:String(fd.get('status')),password:String(fd.get('password')),dibuat:new Date().toISOString()});saveAuth();
+   addLog("Pengguna","Pengguna ditambah","ID @"+uname+" ("+fd.get('nama')+", "+fd.get('jabatan')+") ditambahkan.");toast("ID @"+uname+" ditambahkan")}
   closeSheet();render()}}
-function formResetPassword(username){if(!guardAdmin("Reset password pengguna"))return;
+function formResetPassword(username){if(!isAdmin()){toast("Kelola Pengguna hanya untuk admin");return}
  var u=AUTH.users.find(function(x){return x.username===username});if(!u)return;
  openSheet('<h2>Reset Password</h2><p class="sub">@'+esc(u.username)+' · '+esc(u.nama)+'</p><form id="f">'
  +'<label>Password Baru<input type="text" name="baru" aria-label="baru" required minlength="3"></label>'
  +'<div class="row" style="margin-top:16px"><button class="btn">🔑 Reset Password</button><button class="btn2" type="button" onclick="closeSheet()">Batal</button></div></form>');
- document.getElementById('f').onsubmit=function(e){e.preventDefault();if(!guardAdmin("Reset password pengguna"))return;u.password=String(new FormData(this).get('baru'));saveAuth();
-  addLog("Pengguna","Password direset admin","Password @"+u.username+" direset oleh admin @"+currentUser().username+".");closeSheet();toast("Password @"+u.username+" direset");render()}}
-function hapusPengguna(username){if(!guardAdmin("Hapus pengguna"))return;var u=AUTH.users.find(function(x){return x.username===username});if(!u)return;
- if(isMainAdmin(u)){toast("Admin utama tidak bisa dihapus");return}
- if(u.username===currentUser().username){toast("Tidak bisa menghapus akun sendiri");return}
- if(isAdminUser(u)&&AUTH.users.filter(function(x){return isAdminUser(x)&&x.status==="Aktif"&&x.username!==u.username}).length<1){toast("Tidak bisa menghapus admin aktif terakhir");return}
+ document.getElementById('f').onsubmit=function(e){e.preventDefault();u.password=String(new FormData(this).get('baru'));saveAuth();
+  addLog("Pengguna","Password direset admin","Password @"+u.username+" direset oleh admin.");closeSheet();toast("Password @"+u.username+" direset");render()}}
+function hapusPengguna(username){if(!isAdmin())return;var u=AUTH.users.find(function(x){return x.username===username});if(!u)return;
+ if(u.jabatan==="Admin"&&AUTH.users.filter(function(x){return x.jabatan==="Admin"&&x.status==="Aktif"}).length<=1){toast("Tidak bisa menghapus admin aktif terakhir");return}
  openSheet('<h2>Hapus Pengguna?</h2><p>ID @'+esc(u.username)+' ('+esc(u.nama)+', '+esc(u.jabatan)+') akan dihapus dari perangkat ini dan tidak bisa login lagi. Log aktivitas lamanya tetap tersimpan.</p><div class="row"><button class="btn-danger" id="okDelUser">Ya, Hapus</button><button class="btn2" onclick="closeSheet()">Batal</button></div>');
- document.getElementById('okDelUser').onclick=function(){if(!guardAdmin("Hapus pengguna")||isMainAdmin(u))return;AUTH.users=AUTH.users.filter(function(x){return x.username!==username});saveAuth();
+ document.getElementById('okDelUser').onclick=function(){AUTH.users=AUTH.users.filter(function(x){return x.username!==username});saveAuth();
   addLog("Pengguna","Pengguna dihapus","ID @"+username+" ("+u.nama+") dihapus.");closeSheet();toast("Pengguna @"+username+" dihapus");render()}}
 function exportLog(){var list=LOG.filter(function(l){return(!logKategori||l.kategori===logKategori)&&(!logQ||JSON.stringify(l).toLowerCase().indexOf(logQ.toLowerCase())>=0)});
  var txt=["LOG AKTIVITAS INVENTARIS SAMPEL DAN LAB","Diekspor "+fmtWaktu(new Date().toISOString())+" · "+list.length+" catatan",""]
   .concat(list.map(function(l){return "["+fmtWaktu(l.waktu)+"] ["+l.kategori+"] "+l.aksi+" — "+l.nama+" (@"+l.username+")"+(l.detail?" · "+l.detail:"")})).join("\n");
  download("log-aktivitas-inventaris-sampel-lab.txt",txt,"text/plain");
  addLog("Sistem","Log aktivitas diekspor",list.length+" catatan log diekspor ke file txt.");render()}
-function hapusLog(){if(!guardAdmin("Hapus log aktivitas"))return;if(!LOG.length){toast("Log aktivitas sudah kosong");return}
+function hapusLog(){if(!LOG.length){toast("Log aktivitas sudah kosong");return}
  openSheet('<h2>Hapus Log Aktivitas?</h2><p>Semua '+LOG.length+' catatan log aktivitas di perangkat ini akan dihapus. Data sampel, akun, dan sesi login tidak ikut terhapus.</p><p class="meta">Setelah dihapus, satu catatan baru "Log aktivitas dihapus" akan tercatat sebagai jejak penghapusan.</p><div class="row"><button class="btn-danger" id="okDelLog">Ya, Hapus Log</button><button class="btn2" onclick="closeSheet()">Batal</button></div>');
- document.getElementById('okDelLog').onclick=function(){if(!guardAdmin("Hapus log aktivitas"))return;var n=LOG.length;LOG=[];saveLog();
+ document.getElementById('okDelLog').onclick=function(){var n=LOG.length;LOG=[];saveLog();
   addLog("Sistem","Log aktivitas dihapus",n+" catatan log sebelumnya dihapus dari perangkat ini.");
   closeSheet();toast("Log aktivitas dihapus ("+n+" catatan)");render()}}
-function hapus(id){if(!guardAdmin("Hapus sampel"))return;var s=byId(id);if(!s)return;openSheet('<h2>Hapus Sampel?</h2><p>'+esc(s.kode)+' — '+esc(s.kebun)+' Blok '+esc(s.blok)+' akan dihapus permanen.</p><div class="row"><button class="btn-danger" id="okDelSampel">Ya, Hapus</button><button class="btn2" onclick="closeSheet()">Batal</button></div>');
- document.getElementById('okDelSampel').onclick=function(){if(!guardAdmin("Hapus sampel"))return;DB.sampel=DB.sampel.filter(function(x){return x.id!==id});save();addLog("Sampel","Sampel dihapus",s.kode+" · "+s.kebun+" Blok "+s.blok);closeSheet();toast("Sampel dihapus");render()}}
+function hapus(id){var s=byId(id);openSheet('<h2>Hapus Sampel?</h2><p>'+esc(s.kode)+' — '+esc(s.kebun)+' Blok '+esc(s.blok)+' akan dihapus permanen.</p><div class="row"><button class="btn-danger" id="okDelSampel">Ya, Hapus</button><button class="btn2" onclick="closeSheet()">Batal</button></div>');
+ document.getElementById('okDelSampel').onclick=function(){DB.sampel=DB.sampel.filter(function(x){return x.id!==id});save();addLog("Sampel","Sampel dihapus",s.kode+" · "+s.kebun+" Blok "+s.blok);closeSheet();toast("Sampel dihapus");render()}}
 /* ===== Desain A — Formal Kop Hijau (output laporan) ===== */
 var REPORT_CSS=[
 '.report-preview{max-width:860px;margin:0 auto}',
@@ -540,6 +505,67 @@ function exportCSV(){var rows=[["Kode","Jenis","Pelanggan","Kebun","Blok","Tgl A
  DB.sampel.forEach(function(s){rows.push([s.kode,s.jenis,s.pelanggan,s.kebun,s.blok,s.tglAmbil,s.pengambil,s.jumlah,s.satuan,statusLabel(s),s.lab,s.tglKirim,s.targetHasil,s.tglHasil,s.hasil,s.tindak,s.statusTindak])});
  addLog("Ekspor","CSV diekspor",DB.sampel.length+" sampel.");download("inventaris-sampel-lab.csv",rows.map(function(r){return r.map(function(x){return '"'+String(x==null?"":x).replace(/"/g,'""')+'"'}).join(",")}).join("\n"),"text/csv")}
 function exportPDF(){addLog("Ekspor","Laporan PDF (HTML cetak) diekspor",DB.sampel.length+" sampel.");download("laporan-inventaris-sampel-lab.html",reportDoc(),"text/html");toast("Laporan HTML terunduh — buka lalu simpan sebagai PDF dari browser")}
+
+/* ===== Minta PPT ke Nagisa (v1.2.1) =====
+   Membuat SATU paket JSON berisi laporan periode/filter Rekap yang aktif
+   saja (bukan seluruh database bila periode dipilih), untuk dikirim ro ke
+   Nagisa. Tanpa server/URL baru; data, storage, dan login tidak berubah. */
+function pptPeriodeLabel(){if(!rekapBulan)return "Semua Periode";var p=rekapBulan.split("-");return (BULAN[Number(p[1])-1]||p[1])+" "+p[0]}
+function pptSampelTerfilter(){return DB.sampel.filter(function(s){return!rekapBulan||String(s.tglAmbil||"").slice(0,7)===rekapBulan}).slice().sort(function(a,b){return String(a.tglAmbil||"")<String(b.tglAmbil||"")?-1:(String(a.tglAmbil||"")>String(b.tglAmbil||"")?1:(String(a.kode||"")<String(b.kode||"")?-1:1))})}
+function pptRef(s){return{kode:s.kode,jenis:s.jenis,pelanggan:s.pelanggan,kebun:s.kebun,blok:s.blok,tglAmbil:s.tglAmbil,status:statusLabel(s),lewatTarget:!!lewat(s),lab:s.lab||"",tglKirim:s.tglKirim||"",targetHasil:s.targetHasil||"",tglHasil:s.tglHasil||""}}
+function buatPaketPPT(){
+ var list=pptSampelTerfilter();if(!list.length)return null;
+ var c=counts(list);
+ var daun=list.filter(function(s){return s.jenis==="Daun"}).length;
+ var terkirim=list.filter(function(s){return s.tglKirim});
+ var hasil=list.filter(function(s){return s.tglHasil});
+ var belumKirim=list.filter(function(s){return!s.tglKirim});
+ var menunggu=list.filter(function(s){return s.tglKirim&&!s.tglHasil});
+ var lewatList=list.filter(lewat);
+ var tindakBelum=list.filter(function(s){return s.tglHasil&&s.statusTindak!=="Selesai"});
+ var byKebun={};list.forEach(function(s){var k=s.kebun;byKebun[k]=byKebun[k]||{total:0,belum:0,lab:0,selesai:0,daun:0,tanah:0};var r=byKebun[k];r.total++;r[status(s)]++;if(s.jenis==="Daun")r.daun++;else r.tanah++});
+ var byLab={};list.forEach(function(s){if(s.lab)byLab[s.lab]=(byLab[s.lab]||0)+1});
+ var kesimpulan=[];
+ if(belumKirim.length)kesimpulan.push("Kirim sampel yang belum terkirim ke laboratorium: "+belumKirim.map(function(s){return s.kode+" ("+s.kebun+" Blok "+s.blok+")"}).join(", ")+".");
+ if(lewatList.length)kesimpulan.push("Tagih hasil yang melewati target ke laboratorium: "+lewatList.map(function(s){return s.kode+" ("+s.lab+", target "+fmtD(s.targetHasil)+")"}).join(", ")+".");
+ tindakBelum.forEach(function(s){kesimpulan.push(s.kode+" ("+s.kebun+" Blok "+s.blok+"): "+(s.tindak||"susun tindak lanjut rekomendasi dari hasil lab")+" — status "+s.statusTindak+".")});
+ if(menunggu.length&&!lewatList.length)kesimpulan.push(menunggu.length+" sampel masih menunggu hasil laboratorium sesuai target tanggal hasil masing-masing.");
+ if(!kesimpulan.length)kesimpulan.push("Seluruh sampel periode ini telah terkirim, hasil diterima, dan tindak lanjut rekomendasi selesai.");
+ var periode=pptPeriodeLabel();
+ var paket={paket:"minta-ppt-nagisa",versiPaket:1,sistem:"Inventaris Sampel dan Lab",
+  jenisLaporan:"Rekap Sampel dan Hasil Lab",
+  judul:"Laporan Inventaris Sampel & Hasil Laboratorium — "+periode,
+  periode:periode,dibuatPada:new Date().toISOString(),
+  templateSlide:["Cover: periode · kebun · jenis sampel","Angka kunci: sampel · terkirim · hasil keluar","Daftar sampel daun & tanah","Status pengiriman ke lab","Hasil lab & status hara","Pengingat sampel/hasil tertunda","Kesimpulan & tindak lanjut"],
+  instruksi:"Buatkan PPT yang bagus dari data laporan ini mengikuti templateSlide, upload ke Google Slides, kirim link Slides + file PPTX editable.",
+  data:{
+   filter:{periodeBulan:rekapBulan||"",periodeLabel:periode,berdasarkan:"Tanggal pengambilan sampel (filter Rekap aktif)"},
+   angkaKunci:{totalSampel:c.total,sampelDaun:daun,sampelTanah:c.total-daun,belumDikirim:c.belum,terkirim:terkirim.length,diLabMenungguHasil:c.lab,hasilKeluar:c.selesai,lewatTarget:c.lewat,tindakLanjutBelumSelesai:tindakBelum.length,jumlahKebun:Object.keys(byKebun).length,jumlahLab:Object.keys(byLab).length},
+   perKebun:Object.keys(byKebun).sort().map(function(k){var r=byKebun[k];return{kebun:k,total:r.total,daun:r.daun,tanah:r.tanah,belumDikirim:r.belum,diLab:r.lab,hasilKeluar:r.selesai}}),
+   perLab:Object.keys(byLab).sort().map(function(k){return{lab:k,sampelDikirim:byLab[k]}}),
+   sampel:list.map(function(s){return{id:s.id,kode:s.kode,jenis:s.jenis,pelanggan:s.pelanggan,kebun:s.kebun,blok:s.blok,tglAmbil:s.tglAmbil,pengambil:s.pengambil,jumlah:s.jumlah,satuan:s.satuan,catatan:s.catatan||"",status:statusLabel(s),lewatTarget:!!lewat(s),tglKirim:s.tglKirim||"",lab:s.lab||"",resi:s.resi||"",targetHasil:s.targetHasil||"",tglHasil:s.tglHasil||"",hasil:s.hasil||"",fileNama:s.fileNama||"",fotoHasilTersedia:!!(s.fileData&&String(s.fileData).indexOf("data:image")===0),tindakLanjut:s.tindak||"",statusTindakLanjut:s.statusTindak||""}}),
+   pengirimanLab:terkirim.map(function(s){var r=pptRef(s);r.resi=s.resi||"";return r}),
+   hasilLab:hasil.map(function(s){var r=pptRef(s);r.hasil=s.hasil||"";r.fileNama=s.fileNama||"";r.tindakLanjut=s.tindak||"";r.statusTindakLanjut=s.statusTindak||"";return r}),
+   pengingatTertunda:{belumDikirim:belumKirim.map(pptRef),lewatTargetHasil:lewatList.map(pptRef),menungguHasil:menunggu.map(pptRef),tindakLanjutBelumSelesai:tindakBelum.map(function(s){var r=pptRef(s);r.tindakLanjut=s.tindak||"";r.statusTindakLanjut=s.statusTindak||"";return r})},
+   kesimpulanTindakLanjut:kesimpulan,
+   catatan:"Foto/file hasil lab tidak ikut paket JSON ini; nama file hasil dicantumkan pada data sampel dan hasilLab."
+  }};
+ var namaFile="MintaPPT_InventarisLab_Rekap_"+(rekapBulan||"SemuaPeriode")+"_"+dOff(0)+".json";
+ return{paket:paket,namaFile:namaFile,jumlahSampel:list.length,periode:periode};
+}
+async function mintaPPTNagisa(){
+ var hasilPaket=buatPaketPPT();
+ if(!hasilPaket){toast("Belum ada sampel pada periode "+pptPeriodeLabel()+" — paket PPT tidak dibuat.");return}
+ var isi=JSON.stringify(hasilPaket.paket,null,2);
+ addLog("Ekspor","Paket PPT Nagisa dibuat",hasilPaket.jumlahSampel+" sampel periode "+hasilPaket.periode+" · "+hasilPaket.namaFile);
+ var file=null;
+ try{file=new File([isi],hasilPaket.namaFile,{type:"application/json"})}catch(e){file=null}
+ if(file&&navigator.canShare&&navigator.share&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file],title:hasilPaket.paket.judul,text:"Paket laporan Inventaris Sampel dan Lab periode "+hasilPaket.periode+" untuk dibuatkan PPT."});toast("Paket laporan dibagikan — kirim ke Nagisa, nanti PPT-nya dibuatkan di Google Slides.");return}catch(e){}
+ }
+ var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([isi],{type:"application/json"}));a.download=hasilPaket.namaFile;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+ toast("Paket laporan dibuat. Kirim file ini ke Nagisa, nanti PPT-nya dibuatkan di Google Slides.");
+}
 function checksum(str){var h=0;for(var i=0;i<str.length;i++){h=(h*31+str.charCodeAt(i))>>>0}return h.toString(16)}
 function backup(){addLog("Backup","Backup dibuat",DB.sampel.length+" sampel dibackup (tanpa akun/sesi/log).");var data=JSON.stringify(DB);download("backup-inventaris-sampel-lab-"+dOff(0)+".json",JSON.stringify({app:"inventaris-sampel-dan-lab",version:VERSION,tanggal:dOff(0),checksum:checksum(data),data:DB},null,2),"application/json")}
 
@@ -554,14 +580,13 @@ function sanitize(data){var fields=["kode","jenis","pelanggan","kebun","blok","t
  out.seq=maxId+1;
  if(data.checklist&&typeof data.checklist==="object"){Object.keys(data.checklist).slice(0,30).forEach(function(k){var v=data.checklist[k];if(["Belum diuji","Lulus","Gagal"].indexOf(v)>=0&&/^\d+$/.test(k))out.checklist[k]=v})}
  return out}
-function restore(input){if(!guardEdit()){input.value="";return}var f=input.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var p=JSON.parse(r.result);var data=p.data||p;
+function restore(input){var f=input.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var p=JSON.parse(r.result);var data=p.data||p;
  if(p.checksum&&p.checksum!==checksum(JSON.stringify(data))){toast("Checksum tidak cocok — backup rusak");return}
  if(!data.sampel||!Array.isArray(data.sampel))throw 0;data=sanitize(data);
  openSheet('<h2>Pulihkan Backup?</h2><p>Backup berisi <b>'+data.sampel.length+' sampel</b>. Data saat ini ('+DB.sampel.length+' sampel) akan diganti.</p><div class="row"><button class="btn" id="okRestore">Ya, Pulihkan</button><button class="btn2" onclick="closeSheet()">Batal</button></div>');
- document.getElementById('okRestore').onclick=function(){if(!guardEdit())return;DB=data;save();addLog("Backup","Backup dipulihkan",data.sampel.length+" sampel dipulihkan. Akun, sesi, dan log tidak berubah.");closeSheet();toast("Backup dipulihkan");go("dashboard")};
+ document.getElementById('okRestore').onclick=function(){DB=data;save();addLog("Backup","Backup dipulihkan",data.sampel.length+" sampel dipulihkan. Akun, sesi, dan log tidak berubah.");closeSheet();toast("Backup dipulihkan");go("dashboard")};
  }catch(e){toast("File backup tidak valid")}};r.readAsText(f)}
-function resetKosong(){if(!guardAdmin("Reset data"))return;openSheet('<h2>Reset Kosong?</h2><p>Semua data sampel akan dihapus dan sistem kosong seperti baru. Akun, sesi login, dan log aktivitas tidak ikut terhapus. Backup dulu bila perlu.</p><div class="row"><button class="btn-danger" id="okReset">Ya, Kosongkan</button><button class="btn2" onclick="closeSheet()">Batal</button></div>');
- document.getElementById('okReset').onclick=function(){if(!guardAdmin("Reset data"))return;var n=DB.sampel.length;DB={sampel:[],checklist:{},seq:1};save();addLog("Sistem","Reset data sampel",n+" sampel dikosongkan oleh admin. Akun, sesi, dan log tetap tersimpan.");closeSheet();toast("Semua data dikosongkan");go("dashboard")}}
+function resetKosong(){openSheet('<h2>Reset Kosong?</h2><p>Semua data sampel akan dihapus dan sistem kosong seperti baru. Akun, sesi login, dan log aktivitas tidak ikut terhapus. Backup dulu bila perlu.</p><div class="row"><button class="btn-danger" onclick="var n=DB.sampel.length;DB={sampel:[],checklist:{},seq:1};save();addLog(\'Sistem\',\'Reset data sampel\',n+\' sampel dikosongkan. Akun, sesi, dan log tetap tersimpan.\');closeSheet();toast(\'Semua data dikosongkan\');go(\'dashboard\')">Ya, Kosongkan</button><button class="btn2" onclick="closeSheet()">Batal</button></div>')}
 function cekUpdate(){toast("Memeriksa update…");setTimeout(function(){toast("Sudah versi terbaru v"+VERSION)},700)}
 render();
 </script><script>
