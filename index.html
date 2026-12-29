@@ -50,6 +50,7 @@ table{display:block;overflow-x:auto;white-space:nowrap}}
 .loginwrap{max-width:430px;margin:34px auto;padding:0 16px}
 .logitem{border-bottom:1px solid var(--line);padding:11px 2px}.logitem:last-child{border-bottom:0}
 .b-siap{background:#ede9fe;color:#6d28d9}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tab{border:2px solid var(--green);background:#fff;color:var(--green);border-radius:99px;padding:8px 16px;font-weight:700}.tab.on{background:var(--green);color:#fff}.kebun-card{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:#fff;cursor:pointer}.kebun-card.on{border-color:var(--green);outline:1.5px solid var(--green);background:#f2f7e8}.kebun-card h3{margin:0 0 2px;font-size:16px}
 .checkitem{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .checkitem input[type=checkbox]{width:22px;height:22px;flex:0 0 22px;margin-top:2px}
 .radioRow{display:flex;gap:10px;flex-wrap:wrap}.radioRow label{flex:1;min-width:140px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
@@ -128,7 +129,7 @@ table{display:block;overflow-x:auto;white-space:nowrap}}
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <script>
-var VERSION="1.6.1";var NOMOR_BERSAMA_KEY="agronomis_nomor_surat_v1";document.getElementById('ver').textContent=VERSION;
+var VERSION="1.6.2";var NOMOR_BERSAMA_KEY="agronomis_nomor_surat_v1";document.getElementById('ver').textContent=VERSION;
 var KEY="inventaris-sampel-lab-v1";
 var WIPE_KEY="inventaris-sampel-lab-wipe-v1.1.2";
 function dOff(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
@@ -313,7 +314,7 @@ function doLogin(e){e.preventDefault();var fd=new FormData(e.target);
 function doLogout(){var u=currentUser();addLog("Login","Keluar",(u?u.nama:"Pengguna")+" keluar dari sistem.");AUTH.session=null;saveAuth();view="dashboard";toast("Sudah keluar");render();window.scrollTo(0,0)}
 function renderUserbar(){var u=currentUser();var el=document.getElementById('userbar');
  el.innerHTML=u?'<button class="userchip" onclick="go(\'infologin\')">👤 '+esc(u.nama)+' · '+esc(hakLabel(u))+' (@'+esc(u.username)+')</button><button class="logoutbtn" onclick="doLogout()">Keluar</button>':''}
-var view="dashboard",logQ="",logKategori="",filterQ="",filterStatus="",filterJenis="",kirimQ="",kirimJenis="",kirimKebun="",batchPilihan={},currentBatchId=null,rekapBulan=new Date().toISOString().slice(0,7);
+var view="dashboard",logQ="",logKategori="",filterQ="",filterStatus="",filterJenis="",kirimQ="",kirimJenis="",kirimKebun="",batchPilihan={},currentBatchId=null,rekapBulan=new Date().toISOString().slice(0,7),rekapTab="kebun",dbQ="",dbPelanggan="",dbJenis="",dbStatus="",dbTahun="",dbKebunKey="";
 var NAV=[["dashboard","🏠","Dashboard"],["sampel","🌿","Sampel"],["kirim","🚚","Pengiriman Lab"],["hasil","🔬","Hasil Lab"],["pengingat","⏰","Pengingat"],["rekap","📊","Rekap"],["ekspor","⬇️","Ekspor"],["infologin","👤","Info Login"],["log","📜","Log Aktivitas"],["lainnya","⚙️","Lainnya"]];
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function batchOf(s){return s&&s.batchId?DB.batch.find(function(b){return String(b.id)===String(s.batchId)}):null}
@@ -345,7 +346,7 @@ function itemHTML(s,actions){
  +'</div>'+(berkasGambar(s.fileData,s.fileTipe)&&s.fileData?'<img class="thumb" src="'+esc(s.fileData)+'" alt="Foto hasil lab '+esc(s.kode)+'">':'')+(s.fileData&&s.fileNama?'<div class="meta"><a href="'+esc(s.fileData)+'" download="'+esc(s.fileNama)+'">⬇️ Unduh file hasil ('+esc(s.fileNama)+')</a></div>':'')
  +(actions?'<div class="row" style="margin-top:10px">'+actions+'</div>':'')+'</div>'}
 function counts(list){var c={total:list.length,belum:0,siap:0,lab:0,invoice:0,diajukan:0,dibayar:0,selesai:0,diserahkan:0,lewat:0};list.forEach(function(s){var st=status(s);if(c[st]!==undefined)c[st]++;if(lewat(s))c.lewat++});return c}
-var CHECKS=["Tambah sampel LSU/SSU","Buat batch + surat pengantar","Label kemasan sampel","Catat invoice + form pembayaran bank","Catat pembayaran + bukti bayar","Serah terima berkas ke keuangan","Input hasil per unsur + sertifikat lab","Pengingat lewat target tampil","Rekap per kebun/periode","Ekspor Excel/Word/PDF","Backup & Terima Update gabung (laptop/HP)","Lampiran gudang berkas maks 100 MB","Reset kosongkan data","Buka offline (PWA terpasang)","Login, Info Login & log aktivitas"];
+var CHECKS=["Tambah sampel LSU/SSU","Buat batch + surat pengantar","Label kemasan sampel","Catat invoice + form pembayaran bank","Catat pembayaran + bukti bayar","Serah terima berkas ke keuangan","Input hasil per unsur + sertifikat lab","Pengingat lewat target tampil","Rekap Database Kebun + periode/keuangan","Ekspor Excel/Word/PDF","Backup & Terima Update gabung (laptop/HP)","Lampiran gudang berkas maks 100 MB","Reset kosongkan data","Buka offline (PWA terpasang)","Login, Info Login & log aktivitas"];
 function setCheck(i,v){if(!guardEdit()){render();return}DB.checklist[i]=v;save();addLog("Sistem","Checklist uji diubah",CHECKS[i]+" → "+v);toast("Checklist disimpan")}
 function render(){renderUserbar();var m=document.getElementById('main');
  if(!currentUser()){
@@ -403,11 +404,13 @@ function render(){renderUserbar();var m=document.getElementById('main');
   +'<h3>📌 Tindak lanjut belum selesai ('+t.length+')</h3>'+(t.map(function(s){return itemHTML(s,canEdit()?'<button class="btn2" onclick="formHasil('+s.id+')">Update Tindak Lanjut</button>':'')}).join("")||'<div class="card empty">Semua tindak lanjut selesai.</div>');
  }
  else if(view==="rekap"){
+  if(rekapTab==="kebun"){m.innerHTML=databaseKebunHTML()}
+  else{
   var list=DB.sampel.filter(function(s){return!rekapBulan||s.tglAmbil.slice(0,7)===rekapBulan});
   var byKebun={};list.forEach(function(s){var k=s.kebun;byKebun[k]=byKebun[k]||{total:0,belum:0,siap:0,lab:0,invoice:0,diajukan:0,dibayar:0,selesai:0,diserahkan:0,lsu:0,ssu:0};var r=byKebun[k];r.total++;r[status(s)]++;if(s.jenis==="LSU")r.lsu++;else r.ssu++});
   var byLab={};list.forEach(function(s){if(s.lab)byLab[s.lab]=(byLab[s.lab]||0)+1});
   var cc=counts(list);
-  m.innerHTML='<h2>Rekap per Kebun &amp; Periode</h2><p class="sub">Berdasarkan tanggal pengambilan sampel.</p>'
+  m.innerHTML=rekapTabsHTML()+'<h2>Rekap Periode &amp; Keuangan</h2><p class="sub">Berdasarkan tanggal pengambilan sampel.</p>'
   +'<div class="card"><div class="grid"><label>Periode (bulan)<input type="month" value="'+rekapBulan+'" onchange="rekapBulan=this.value;render()"></label><label>&nbsp;<button class="btn2" onclick="rekapBulan=\'\';render()">Semua Periode</button></label></div></div>'
   +'<div class="kpis"><div class="kpi"><b>'+cc.total+'</b><span>Total periode</span></div><div class="kpi"><b>'+cc.belum+'</b><span>Belum dikirim</span></div><div class="kpi"><b>'+cc.siap+'</b><span>Siap kirim</span></div><div class="kpi"><b>'+cc.lab+'</b><span>Di lab</span></div><div class="kpi"><b>'+cc.invoice+'</b><span>Invoice diterima</span></div><div class="kpi"><b>'+cc.diajukan+'</b><span>Diajukan</span></div><div class="kpi"><b>'+cc.dibayar+'</b><span>Dibayar</span></div><div class="kpi"><b>'+cc.selesai+'</b><span>Hasil keluar</span></div><div class="kpi"><b>'+cc.diserahkan+'</b><span>Diserahkan</span></div></div>'
   +'<div class="card"><h3 style="margin-top:0">Per Kebun</h3><table><tr><th>Kebun</th><th>Total</th><th>LSU</th><th>SSU</th><th>Belum kirim</th><th>Siap kirim</th><th>Di lab</th><th>Invoice</th><th>Diajukan</th><th>Dibayar</th><th>Hasil keluar</th><th>Diserahkan</th></tr>'
@@ -416,6 +419,7 @@ function render(){renderUserbar();var m=document.getElementById('main');
   +rekapHasilHTML(list.filter(function(s){return hasilUnsurAda(s)}),"Rekap Hasil Lab — Periode Terfilter")
   +'<div class="card"><h3 style="margin-top:0">Per Lab Tujuan</h3><table><tr><th>Lab</th><th>Sampel dikirim</th></tr>'
   +(Object.keys(byLab).map(function(k){return '<tr><td>'+esc(k)+'</td><td>'+byLab[k]+'</td></tr>'}).join("")||'<tr><td colspan="2">Belum ada pengiriman.</td></tr>')+'</table></div>';
+  }
  }
  else if(view==="ekspor"){
   var pptList=pptSampelTerfilter();
@@ -505,6 +509,7 @@ function render(){renderUserbar();var m=document.getElementById('main');
 }
 function renderKeepLog(){var q=document.getElementById('lq');var pos=q?q.selectionStart:0;render();var n=document.getElementById('lq');if(n){n.focus();n.setSelectionRange(pos,pos)}}
 function renderKeepKirim(){var q=document.getElementById('kq');var pos=q?q.selectionStart:0;render();var n=document.getElementById('kq');if(n){n.focus();n.setSelectionRange(pos,pos)}}
+function renderKeepDb(){var q=document.getElementById('dbq');var pos=q?q.selectionStart:0;render();var n=document.getElementById('dbq');if(n){n.focus();n.setSelectionRange(pos,pos)}}
 function renderKeep(){var q=document.getElementById('fq');var pos=q?q.selectionStart:0;render();var n=document.getElementById('fq');if(n){n.focus();n.setSelectionRange(pos,pos)}}
 function openSheet(html){document.getElementById('sheet').innerHTML=html;document.getElementById('modal').classList.add('open')}
 function closeSheet(){document.getElementById('modal').classList.remove('open')}
@@ -1523,6 +1528,108 @@ function rekapHasilHTML(list,judul){
  return '<div class="card"><h3 style="margin-top:0">'+esc(judul||"Rekap Hasil Lab")+'</h3>'
   +data.map(function(g){return '<h4 style="margin:12px 0 6px">'+jenisLabel(g.jenis)+'</h4>'+tabelHasilHTML(g)}).join("")
   +'<p class="meta">Angka hasil uji per unsur dari sertifikat lab. Status hara Kurang/Optimal/Tinggi menyusul setelah standar ambang dikunci.</p></div>'}
+
+/* ===== Rekap Database Kebun (v1.6.2, desain di-ACC ro 29 Dec 2026) =====
+   Menu Rekap dua tab: Database Kebun (utama) untuk cek data
+   berdasarkan pelanggan+kebun, dan Rekap Periode & Keuangan lama.
+   Tanpa struktur data baru: pengelompokan diturunkan dari sampel. */
+var dbGroups=[];
+function rekapTabsHTML(){
+ return '<div class="tabs"><button class="tab'+(rekapTab==="kebun"?" on":"")+'" onclick="rekapTab=\'kebun\';render()">🌴 Database Kebun</button>'
+ +'<button class="tab'+(rekapTab==="periode"?" on":"")+'" onclick="rekapTab=\'periode\';render()">🗓️ Rekap Periode &amp; Keuangan</button></div>'}
+function kunciKebun(s){return String(s.pelanggan||"").trim().toLowerCase()+"|"+String(s.kebun||"").trim().toLowerCase()}
+function sampelDatabaseKebun(){
+ var q=dbQ.trim().toLowerCase();
+ return DB.sampel.filter(function(s){
+  if(dbPelanggan&&String(s.pelanggan||"").trim()!==dbPelanggan)return false;
+  if(dbJenis&&s.jenis!==dbJenis)return false;
+  if(dbStatus&&status(s)!==dbStatus)return false;
+  if(dbTahun&&String(s.tglHasil||"").slice(0,4)!==dbTahun)return false;
+  if(q){var b=batchOf(s);var hay=[s.kode,s.pelanggan,s.kebun,s.blok,s.kodeLab,s.lab,b?b.kodeBatch:"",b?sertifikat(b).nomor:"",b?keuangan(b).noInvoice:""].join(" ").toLowerCase();
+   if(hay.indexOf(q)<0)return false}
+  return true})}
+function grupDatabaseKebun(list){
+ var map={},order=[];
+ list.forEach(function(s){var k=kunciKebun(s);
+  if(!map[k]){map[k]={key:k,pelanggan:String(s.pelanggan||"").trim(),kebun:String(s.kebun||"").trim(),list:[]};order.push(k)}
+  map[k].list.push(s)});
+ var grup=order.map(function(k){var g=map[k];
+  g.lsu=g.list.filter(function(s){return s.jenis==="LSU"}).length;
+  g.ssu=g.list.length-g.lsu;
+  g.hasil=g.list.filter(function(s){return s.tglHasil}).length;
+  g.blok=uniq(g.list.map(function(s){return s.blok}));
+  g.terakhir=g.list.map(function(s){return s.tglHasil||""}).sort().pop()||"";
+  g.batchIds=uniq(g.list.map(function(s){return s.batchId}).filter(Boolean));
+  return g});
+ grup.sort(function(a,b){if(b.list.length!==a.list.length)return b.list.length-a.list.length;var x=(a.pelanggan+"|"+a.kebun).toLowerCase(),y=(b.pelanggan+"|"+b.kebun).toLowerCase();return x<y?-1:(x>y?1:0)});
+ return grup}
+function pilihKebunDb(i){if(dbGroups[i])dbKebunKey=dbGroups[i].key;render()}
+function resetFilterDb(){dbQ="";dbPelanggan="";dbJenis="";dbStatus="";dbTahun="";render()}
+function eksporKebunDb(format){
+ var g=dbGroups.find(function(x){return x.key===dbKebunKey})||dbGroups[0];
+ if(!g){toast("Belum ada kebun terpilih");return}
+ var sampelLama=DB.sampel,batchLama=DB.batch;
+ DB.sampel=g.list.slice();
+ DB.batch=batchLama.filter(function(b){return g.list.some(function(s){return String(s.batchId)===String(b.id)})});
+ try{if(format==="excel")exportExcel();else exportPDF()}
+ finally{DB.sampel=sampelLama;DB.batch=batchLama}}
+function databaseKebunHTML(){
+ var list=sampelDatabaseKebun();
+ dbGroups=grupDatabaseKebun(list);
+ if(!dbGroups.some(function(g){return g.key===dbKebunKey}))dbKebunKey=dbGroups.length?dbGroups[0].key:"";
+ var g=dbGroups.find(function(x){return x.key===dbKebunKey})||null;
+ var pelangganList=uniq(DB.sampel.map(function(s){return String(s.pelanggan||"").trim()}).filter(Boolean)).sort();
+ var tahunList=uniq(DB.sampel.map(function(s){return String(s.tglHasil||"").slice(0,4)}).filter(Boolean)).sort().reverse();
+ var cc=counts(list);
+ var html=rekapTabsHTML()
+ +'<h2>Database Kebun</h2><p class="sub">Cek sampel, hasil lab, dan riwayat pengiriman berdasarkan pelanggan dan kebunnya. Klik kartu kebun untuk membuka detailnya.</p>'
+ +'<div class="card"><div class="grid">'
+ +'<label>Cari kebun / blok / kode lab<input id="dbq" value="'+esc(dbQ)+'" placeholder="mis. nama kebun, SSU-03, kode lab" oninput="dbQ=this.value;renderKeepDb()"></label>'
+ +'<label>Pelanggan<select onchange="dbPelanggan=this.value;render()"><option value="">Semua</option>'
+ +pelangganList.map(function(p){return '<option value="'+esc(p)+'"'+(dbPelanggan===p?" selected":"")+'>'+esc(p)+'</option>'}).join("")+'</select></label>'
+ +'<label>Jenis<select onchange="dbJenis=this.value;render()"><option value="">Semua</option><option value="LSU"'+(dbJenis==="LSU"?" selected":"")+'>LSU (daun)</option><option value="SSU"'+(dbJenis==="SSU"?" selected":"")+'>SSU (tanah)</option></select></label>'
+ +'<label>Status<select onchange="dbStatus=this.value;render()"><option value="">Semua</option>'
+ +["belum","siap","lab","invoice","diajukan","dibayar","selesai","diserahkan"].map(function(st){return '<option value="'+st+'"'+(dbStatus===st?" selected":"")+'>'+tahapLabel(st)+'</option>'}).join("")+'</select></label>'
+ +'<label>Tahun hasil<select onchange="dbTahun=this.value;render()"><option value="">Semua</option>'
+ +tahunList.map(function(t){return '<option value="'+esc(t)+'"'+(dbTahun===t?" selected":"")+'>'+esc(t)+'</option>'}).join("")+'</select></label>'
+ +'</div><div class="row" style="margin-top:10px"><button class="btn2" onclick="resetFilterDb()">Reset Filter</button>'
+ +'<span class="meta">'+list.length+' sampel tampil dari '+DB.sampel.length+' total.</span></div></div>'
+ +'<div class="kpis"><div class="kpi"><b>'+dbGroups.length+'</b><span>Kebun</span></div>'
+ +'<div class="kpi"><b>'+cc.total+'</b><span>Total sampel</span></div>'
+ +'<div class="kpi"><b>'+list.filter(function(s){return s.jenis==="LSU"}).length+' / '+list.filter(function(s){return s.jenis==="SSU"}).length+'</b><span>LSU / SSU</span></div>'
+ +'<div class="kpi"><b>'+(cc.selesai+cc.diserahkan)+'</b><span>Hasil keluar</span></div>'
+ +'<div class="kpi"><b>'+uniq(list.map(function(s){return s.batchId}).filter(Boolean)).length+'</b><span>Batch / sertifikat</span></div></div>';
+ if(!DB.sampel.length)return html+'<div class="card empty">Belum ada sampel. Tambahkan sampel atau impor file Terima Update dulu, nanti kebunnya muncul di sini.</div>';
+ if(!dbGroups.length)return html+'<div class="card empty">Tidak ada kebun sesuai filter. <button class="btn2" onclick="resetFilterDb()">Reset Filter</button></div>';
+ html+='<div class="card"><h3 style="margin-top:0">Daftar Kebun ('+dbGroups.length+')</h3>'
+ +dbGroups.map(function(x,i){
+  return '<div class="kebun-card'+(x.key===dbKebunKey?" on":"")+'" onclick="pilihKebunDb('+i+')">'
+  +'<h3>🌴 '+esc(x.kebun||"Kebun belum diisi")+'</h3>'
+  +'<div class="meta">'+esc(x.pelanggan||"Pelanggan belum diisi")+'<br>'
+  +'<span class="badge b-selesai">'+x.list.length+' sampel</span> <span class="badge b-lab">LSU '+x.lsu+'</span> <span class="badge b-siap">SSU '+x.ssu+'</span> <span class="badge b-selesai">Hasil '+x.hasil+'</span><br>'
+  +'Blok: '+esc(x.blok.join(", ")||"—")+' · hasil terakhir '+(x.terakhir?fmtD(x.terakhir):"—")+'</div></div>'}).join("")
+ +'</div>';
+ if(g){
+  var batchG=uniq(g.list.map(function(s){return batchOf(s)}).filter(Boolean));
+  html+='<div class="card"><h3 style="margin-top:0">🌴 '+esc(g.kebun||"Kebun belum diisi")+'</h3>'
+  +'<p class="meta">'+esc(g.pelanggan||"Pelanggan belum diisi")+' · '+g.list.length+' sampel ('+g.lsu+' LSU, '+g.ssu+' SSU) · '+batchG.length+' batch · hasil terakhir '+(g.terakhir?fmtD(g.terakhir):"—")+'</p>'
+  +'<table><tr><th>Kode</th><th>Jenis</th><th>Blok</th><th>Kode Lab</th><th>Tgl Ambil</th><th>Tgl Hasil</th><th>Sertifikat</th><th>Status</th><th>Tindak Lanjut</th></tr>'
+  +g.list.slice().sort(function(a,b){return String(a.blok)<String(b.blok)?-1:(String(a.blok)>String(b.blok)?1:(String(a.kode)<String(b.kode)?-1:1))}).map(function(s){
+    var b=batchOf(s);
+    return '<tr><td>'+esc(s.kode)+'</td><td>'+esc(s.jenis)+'</td><td>'+esc(s.blok)+'</td><td>'+esc(s.kodeLab||"—")+'</td><td>'+fmtD(s.tglAmbil)+'</td><td>'+fmtD(s.tglHasil)+'</td><td>'+esc(b?sertifikat(b).nomor||"—":"—")+'</td><td>'+tahapLabel(status(s))+'</td><td>'+esc(s.statusTindak||"Belum")+'</td></tr>'}).join("")
+  +'</table>'
+  +'<div class="row" style="margin-top:12px"><button class="btn" onclick="eksporKebunDb(\'excel\')">⬇️ Ekspor Kebun Ini (Excel)</button>'
+  +'<button class="btn2" onclick="eksporKebunDb(\'pdf\')">📕 Laporan PDF Kebun Ini</button></div>'
+  +'<p class="meta">Ekspor mengikuti kebun dan filter yang sedang tampil, bukan semua data.</p></div>'
+  +rekapHasilHTML(g.list.filter(function(s){return hasilUnsurAda(s)}),"Hasil per Unsur — "+(g.kebun||"Kebun belum diisi"))
+  +'<div class="card"><h3 style="margin-top:0">Riwayat Pengiriman &amp; Keuangan — '+esc(g.kebun||"Kebun belum diisi")+'</h3>'
+  +(batchG.length?'<table><tr><th>Batch / Surat</th><th>Jenis</th><th>Lab</th><th>Sertifikat</th><th>Invoice</th><th>Tahap</th><th>Nilai</th><th>Dibayar</th></tr>'
+   +batchG.slice().sort(function(a,b){return b.id-a.id}).map(function(b){var k=keuangan(b);var st=sertifikat(b);
+     return '<tr><td>'+esc(b.kodeBatch)+'<br>'+esc(nomorLabel(b))+'</td><td>'+esc(b.mode)+'</td><td>'+esc(b.lab)+'</td><td>'+esc(st.nomor||"—")+(st.tglSelesai?'<br>selesai '+fmtD(st.tglSelesai):'')+'</td><td>'+esc(k.noInvoice||"—")+'</td><td>'+tahapLabel(keuanganTahap(b))+'</td><td>Rp'+fmtRp(nilaiBersih(k))+'</td><td>'+(k.tglDibayar?fmtD(k.tglDibayar):"—")+'</td></tr>'}).join("")
+   +'</table>':'<p class="meta">Belum ada pengiriman ke lab untuk kebun ini.</p>')
+  +'</div>';
+ }
+ return html}
 function reportHasilHTML(){
  var list=DB.sampel.filter(function(s){return hasilUnsurAda(s)});
  var data=rekapHasilData(list);
