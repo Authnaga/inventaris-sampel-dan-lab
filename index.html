@@ -129,7 +129,7 @@ table{display:block;overflow-x:auto;white-space:nowrap}}
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <script>
-var VERSION="1.6.2";var NOMOR_BERSAMA_KEY="agronomis_nomor_surat_v1";document.getElementById('ver').textContent=VERSION;
+var VERSION="1.6.3";var NOMOR_BERSAMA_KEY="agronomis_nomor_surat_v1";document.getElementById('ver').textContent=VERSION;
 var KEY="inventaris-sampel-lab-v1";
 var WIPE_KEY="inventaris-sampel-lab-wipe-v1.1.2";
 function dOff(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
@@ -138,13 +138,20 @@ var PARAM_SSU_DEFAULT="pH-H2O | -\nC-Organic | %\nTotal N | %\nTotal P2O5-HCl | 
 var KOP_SURAT_ATAS="data:image/png;base64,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";
 var KOP_SURAT_BAWAH="data:image/png;base64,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";
 function defaultPengaturan(){return{perusahaan:"",logoData:"",logoTipe:"",updatedAt:"",alamat:"",telepon:"",email:"",labs:[],pengirim:"",jabatanPengirim:"",atasan:"",kontak:"",awalanSurat:"SP",nomorSuratBerikutnya:1,nomorSuratTahun:0,kotaSurat:"Padang",paramLSU:PARAM_LSU_DEFAULT,paramSSU:PARAM_SSU_DEFAULT}}
-function emptyDB(){return{sampel:[],batch:[],pengaturan:defaultPengaturan(),counters:{surat:{},batch:{}},checklist:{},seq:1,seqJenis:{LSU:1,SSU:1},tombstones:[]}}
+function emptyDB(){return{sampel:[],batch:[],pengaturan:defaultPengaturan(),counters:{surat:{},batch:{}},checklist:{},seq:1,seqJenis:{LSU:1,SSU:1},tombstones:[],analisis:[]}}
 function jenisBaru(j){return j==="SSU"||j==="Tanah"?"SSU":"LSU"}
 function normalizeDB(data){
  var out=emptyDB();if(!data||typeof data!=="object")return out;
  out.checklist=(data.checklist&&typeof data.checklist==="object"&&!Array.isArray(data.checklist))?data.checklist:{};
  out.tombstones=(Array.isArray(data.tombstones)?data.tombstones:[]).filter(function(t){return t&&(t.kind==="sampel"||t.kind==="batch")&&Number(t.id)>0&&typeof t.deletedAt==="string"&&t.deletedAt}).map(function(t){return{kind:t.kind,id:Number(t.id),deletedAt:t.deletedAt,title:String(t.title||"").slice(0,200)}});
  out.seq=Number(data.seq)>0?Number(data.seq):1;
+ var idAnalisis={};
+ out.analisis=(Array.isArray(data.analisis)?data.analisis:[]).filter(function(x){return x&&typeof x==="object"&&x.id&&!idAnalisis[x.id]&&(idAnalisis[x.id]=1)}).slice(0,500).map(function(x){
+  return{id:String(x.id).slice(0,300),pelanggan:String(x.pelanggan||"").slice(0,200),kebun:String(x.kebun||"").slice(0,200),
+   kesimpulan:String(x.kesimpulan||"").slice(0,5000),
+   tindakLanjut:(Array.isArray(x.tindakLanjut)?x.tindakLanjut:[]).slice(0,50).map(function(t){
+    return{tindakan:String((t||{}).tindakan||"").slice(0,500),pic:String((t||{}).pic||"").slice(0,100),target:String((t||{}).target||"").slice(0,100)}}).filter(function(t){return t.tindakan}),
+   updatedAt:String(x.updatedAt||"").slice(0,40)}});
  if(data.pengaturan&&typeof data.pengaturan==="object"){var dp=defaultPengaturan();Object.keys(dp).forEach(function(k){if(k==="labs")out.pengaturan.labs=Array.isArray(data.pengaturan.labs)?data.pengaturan.labs.map(function(x){if(x&&typeof x==="object")return{nama:String(x.nama||"").slice(0,200),alamat:String(x.alamat||"").slice(0,600),bank:String(x.bank||"").slice(0,100),noRek:String(x.noRek||"").slice(0,60),namaRek:String(x.namaRek||"").slice(0,200)};return{nama:String(x).slice(0,200),alamat:"",bank:"",noRek:"",namaRek:""}}).filter(function(x){return x.nama}).slice(0,50):[];else if(typeof data.pengaturan[k]==="string")out.pengaturan[k]=data.pengaturan[k].slice(0,k==="logoData"?2000000:1000)});
   if(out.pengaturan.paramLSU==="N, P, K, Mg, Ca, B")out.pengaturan.paramLSU=PARAM_LSU_DEFAULT;
   if(out.pengaturan.paramSSU==="pH, C-organik, N, P, K, Mg, Ca, KTK")out.pengaturan.paramSSU=PARAM_SSU_DEFAULT;
@@ -346,7 +353,7 @@ function itemHTML(s,actions){
  +'</div>'+(berkasGambar(s.fileData,s.fileTipe)&&s.fileData?'<img class="thumb" src="'+esc(s.fileData)+'" alt="Foto hasil lab '+esc(s.kode)+'">':'')+(s.fileData&&s.fileNama?'<div class="meta"><a href="'+esc(s.fileData)+'" download="'+esc(s.fileNama)+'">⬇️ Unduh file hasil ('+esc(s.fileNama)+')</a></div>':'')
  +(actions?'<div class="row" style="margin-top:10px">'+actions+'</div>':'')+'</div>'}
 function counts(list){var c={total:list.length,belum:0,siap:0,lab:0,invoice:0,diajukan:0,dibayar:0,selesai:0,diserahkan:0,lewat:0};list.forEach(function(s){var st=status(s);if(c[st]!==undefined)c[st]++;if(lewat(s))c.lewat++});return c}
-var CHECKS=["Tambah sampel LSU/SSU","Buat batch + surat pengantar","Label kemasan sampel","Catat invoice + form pembayaran bank","Catat pembayaran + bukti bayar","Serah terima berkas ke keuangan","Input hasil per unsur + sertifikat lab","Pengingat lewat target tampil","Rekap Database Kebun + periode/keuangan","Ekspor Excel/Word/PDF","Backup & Terima Update gabung (laptop/HP)","Lampiran gudang berkas maks 100 MB","Reset kosongkan data","Buka offline (PWA terpasang)","Login, Info Login & log aktivitas"];
+var CHECKS=["Tambah sampel LSU/SSU","Buat batch + surat pengantar","Label kemasan sampel","Catat invoice + form pembayaran bank","Catat pembayaran + bukti bayar","Serah terima berkas ke keuangan","Input hasil per unsur + sertifikat lab","Pengingat lewat target tampil","Rekap Database Kebun + periode/keuangan","Analisis Sementara + solusi per kebun","Ekspor Excel/Word/PDF","Backup & Terima Update gabung (laptop/HP)","Lampiran gudang berkas maks 100 MB","Reset kosongkan data","Buka offline (PWA terpasang)","Login, Info Login & log aktivitas"];
 function setCheck(i,v){if(!guardEdit()){render();return}DB.checklist[i]=v;save();addLog("Sistem","Checklist uji diubah",CHECKS[i]+" → "+v);toast("Checklist disimpan")}
 function render(){renderUserbar();var m=document.getElementById('main');
  if(!currentUser()){
@@ -1527,7 +1534,7 @@ function rekapHasilHTML(list,judul){
  if(!data.length)return"";
  return '<div class="card"><h3 style="margin-top:0">'+esc(judul||"Rekap Hasil Lab")+'</h3>'
   +data.map(function(g){return '<h4 style="margin:12px 0 6px">'+jenisLabel(g.jenis)+'</h4>'+tabelHasilHTML(g)}).join("")
-  +'<p class="meta">Angka hasil uji per unsur dari sertifikat lab. Status hara Kurang/Optimal/Tinggi menyusul setelah standar ambang dikunci.</p></div>'}
+  +'<p class="meta">Angka hasil uji per unsur dari sertifikat lab. Unsur di bawah angka optimal dan solusinya dibaca lewat Generate Analisis Sementara di detail kebun; ambang optimal contoh belum dikunci.</p></div>'}
 
 /* ===== Rekap Database Kebun (v1.6.2, desain di-ACC ro 29 Dec 2026) =====
    Menu Rekap dua tab: Database Kebun (utama) untuk cek data
@@ -1618,7 +1625,8 @@ function databaseKebunHTML(){
     var b=batchOf(s);
     return '<tr><td>'+esc(s.kode)+'</td><td>'+esc(s.jenis)+'</td><td>'+esc(s.blok)+'</td><td>'+esc(s.kodeLab||"—")+'</td><td>'+fmtD(s.tglAmbil)+'</td><td>'+fmtD(s.tglHasil)+'</td><td>'+esc(b?sertifikat(b).nomor||"—":"—")+'</td><td>'+tahapLabel(status(s))+'</td><td>'+esc(s.statusTindak||"Belum")+'</td></tr>'}).join("")
   +'</table>'
-  +'<div class="row" style="margin-top:12px"><button class="btn" onclick="eksporKebunDb(\'excel\')">⬇️ Ekspor Kebun Ini (Excel)</button>'
+  +'<div class="row" style="margin-top:12px"><button class="btn" onclick="analisisSementara()">🔬 Generate Analisis Sementara</button>'
+  +'<button class="btn2" onclick="eksporKebunDb(\'excel\')">⬇️ Ekspor Kebun Ini (Excel)</button>'
   +'<button class="btn2" onclick="eksporKebunDb(\'pdf\')">📕 Laporan PDF Kebun Ini</button></div>'
   +'<p class="meta">Ekspor mengikuti kebun dan filter yang sedang tampil, bukan semua data.</p></div>'
   +rekapHasilHTML(g.list.filter(function(s){return hasilUnsurAda(s)}),"Hasil per Unsur — "+(g.kebun||"Kebun belum diisi"))
@@ -1630,6 +1638,266 @@ function databaseKebunHTML(){
   +'</div>';
  }
  return html}
+/* ===== Analisis Sementara + Solusi per Kebun (v1.6.3, ACC ro 29 Dec 2026) =====
+   Penekanan unsur di bawah angka optimal, langsung diikuti solusi per
+   unsur. Ambang optimal contoh yang sama dengan AgroCore, belum dikunci
+   ro. Solusi adalah arah tindakan, bukan dosis/rekomendasi final:
+   dosis angka tidak dihitung dan tidak ditampilkan. Unsur SSU selain
+   pH dan C-organik tidak dilabeli kurang/optimal karena satuan metode
+   sertifikatnya beda; hanya dibandingkan antarblok di angka kunci. */
+var AMBANG_ANALISIS=[
+ {jenis:"LSU",unsur:"Total N",nama:"Nitrogen daun (N)",satuan:"%",min:2.40,max:2.80,solusi:[
+  "Naikkan porsi pupuk nitrogen pada rotasi berikutnya di blok yang kurang, sumbernya urea atau NPK yang kandungan N-nya tinggi.",
+  "Cek dulu riwayat aplikasi N terakhir dan warna daun di lapangan, supaya kenaikan tidak dobel dengan yang baru masuk."]},
+ {jenis:"LSU",unsur:"Total P",nama:"Fosfor daun (P)",satuan:"%",min:0.15,max:0.19,solusi:[
+  "Tambahkan sumber fosfor, misalnya RP atau TSP, pada aplikasi berikutnya khusus blok yang kurang.",
+  "Cek dulu P tanah dan pH tanah blok itu: kalau tanahnya juga rendah, daun dan tanah sejalan; pH yang terlalu masam membuat fosfor terikat."]},
+ {jenis:"LSU",unsur:"Total K",nama:"Kalium daun (K)",satuan:"%",min:0.90,max:1.20,solusi:[
+  "Naikkan porsi pupuk kalium pada rotasi berikutnya di blok yang kurang, sumbernya MOP/KCl atau NPK yang kandungan K-nya tinggi.",
+  "Cek dulu riwayat aplikasi K terakhir: dosis, waktu, dan cara taburnya, supaya kenaikan tidak dobel dengan yang baru masuk."]},
+ {jenis:"LSU",unsur:"Total Mg",nama:"Magnesium daun (Mg)",satuan:"%",min:0.20,max:0.30,solusi:[
+  "Tambahkan sumber magnesium, misalnya dolomit atau kieserite, pada aplikasi berikutnya di blok yang kurang.",
+  "Cek dulu pemupukan kaliumnya: K yang berlebih menekan serapan Mg, jadi Mg kurang bisa membaik dengan menyeimbangkan K, bukan hanya menambah Mg."]},
+ {jenis:"LSU",unsur:"Total Ca",nama:"Kalsium daun (Ca)",satuan:"%",min:0.50,max:0.75,solusi:[
+  "Tambahkan sumber kalsium, misalnya dolomit atau kaptan, di blok yang kurang.",
+  "Cek dulu pH tanahnya: Ca daun rendah sering sepaket dengan tanah masam, dan pilihan bahan kapurnya mengikuti kondisi pH dan Mg."]},
+ {jenis:"LSU",unsur:"Total B",nama:"Boron daun (B)",satuan:"ppm",min:15,max:25,solusi:[
+  "Berikan pupuk borat, misalnya HGF Borate atau boraks pertanian, dosis kecil dan merata di blok yang kurang. Jangan berlebihan, boron mudah jadi racun bila kelewat.",
+  "Cek dulu gejala di lapangan: daun muda mengkerut, ujung daun patah, atau pelepah memendek, untuk memastikan angka lab sejalan kondisi tanaman."]},
+ {jenis:"SSU",unsur:"pH-H2O",nama:"pH tanah",satuan:"",min:4.5,max:5.5,solusi:[
+  "Pertimbangkan pengapuran, dolomit atau kaptan, untuk menaikkan pH perlahan ke zona optimal. Dolomit sekalian menambah Mg.",
+  "Cek dulu riwayat pengapuran terakhir dan ada tidaknya genangan atau drainase buruk, karena tanah masam sering sepaket dengan air berlebih.",
+  "Naikkan bertahap lalu cek ulang SSU. Jangan kapur berlebihan sekaligus dan jangan mengejar pH netral, sawit tidak membutuhkannya."]},
+ {jenis:"SSU",unsur:"C-Organic",nama:"C-organik tanah",satuan:"%",min:1.0,max:2.0,solusi:[
+  "Tambahkan bahan organik di blok yang kurang, misalnya janjang kosong, kompos, atau sisa pelepah yang ditata di gawangan.",
+  "Cek dulu penutup tanahnya: tanah terbuka tanpa LCC atau mulsa kehilangan bahan organik lebih cepat, jadi penutup tanahnya diperbaiki sekalian."]}
+];
+var analisisAktif=null;
+function fmtNilaiAnalisis(v,satuan){return fmtAngkaHasil(v)+(satuan?(satuan==="%"?"%":" "+satuan):"")}
+function hitungAnalisisKebun(g){
+ var kurang=[],batas=[],terukur={},kurangUnsur={};
+ AMBANG_ANALISIS.forEach(function(amb){
+  g.list.filter(function(s){return s.jenis===amb.jenis}).forEach(function(s){
+   var v=nilaiUnsur(s,amb.unsur);if(v==null)return;
+   terukur[amb.nama]=1;
+   var persen=Math.round((amb.min-v)/amb.min*100);
+   if(v<amb.min){kurang.push({amb:amb,blok:s.blok||s.kode,nilai:v,persen:persen});kurangUnsur[amb.nama]=1}
+   else if(v<=amb.min*1.02)batas.push({amb:amb,blok:s.blok||s.kode,nilai:v})})});
+ kurang.sort(function(a,b){return b.persen-a.persen});
+ var aman=Object.keys(terukur).filter(function(n){return!kurangUnsur[n]});
+ var sert=uniq(g.list.map(function(s){var b=batchOf(s);return b?sertifikat(b).nomor:""}).filter(Boolean));
+ return{kurang:kurang,batas:batas,aman:aman,sertifikat:sert,
+  lsu:g.list.filter(function(s){return s.jenis==="LSU"&&hasilUnsurAda(s)}).length,
+  ssu:g.list.filter(function(s){return s.jenis==="SSU"&&hasilUnsurAda(s)}).length}}
+function solusiAnalisis(a){
+ var grup=[];
+ a.kurang.forEach(function(k){
+  var x=grup.find(function(y){return y.amb===k.amb});
+  if(!x){x={amb:k.amb,blok:[],batas:[]};grup.push(x)}
+  if(x.blok.indexOf(k.blok)<0)x.blok.push(k.blok)});
+ grup.forEach(function(x){
+  x.batas=a.batas.filter(function(b){return b.amb===x.amb}).map(function(b){return b.blok})});
+ return grup}
+function ringkasanAnalisis(g,a){
+ var bagian=[];
+ if(a.kurang.length){
+  var teratas=a.kurang[0];
+  bagian.push("Fokus utama kebun ini "+teratas.amb.nama.toLowerCase()+" di blok "+teratas.blok+", "+teratas.persen+"% di bawah batas bawah optimal. Total "+a.kurang.length+" unsur-blok berada di bawah angka optimal contoh, urutannya dari yang paling kurang di bagian pertama.");
+ }else{
+  bagian.push("Semua unsur terukur berada di dalam atau di atas zona optimal contoh, tidak ada unsur di bawah angka optimal pada data yang masuk.");
+ }
+ if(!a.lsu)bagian.push("Belum ada sampel daun (LSU) yang hasil labnya keluar, jadi hara tanaman belum bisa dinilai; bacaan ini murni dari tanah.");
+ if(!a.ssu)bagian.push("Belum ada sampel tanah (SSU) yang hasil labnya keluar, jadi kondisi tanah belum bisa dinilai; bacaan ini murni dari daun.");
+ if(a.aman.length)bagian.push("Unsur yang aman menurut ambang contoh: "+a.aman.join(", ")+".");
+ if(a.batas.length)bagian.push("Yang persis atau nyaris di batas bawah dan ikut diawasi: "+a.batas.map(function(b){return b.amb.nama+" blok "+b.blok}).join("; ")+".");
+ return bagian.join(" ")}
+function kesimpulanAnalisis(g,a){
+ if(!a.kurang.length)return"Secara sementara tidak ada unsur di bawah angka optimal contoh pada data "+(g.kebun||"kebun ini")+". Pertahankan pemupukan yang berjalan sambil menunggu ambang resmi dikunci dan data berikutnya masuk.";
+ var nama=uniq(a.kurang.map(function(k){return k.amb.nama+" ("+k.blok+")"}));
+ return"Prioritas sementara: "+nama.join(", ")+". Solusi di atas adalah arah tindakannya; dosis final dihitung sesudah ambang optimal dikunci, riwayat pemupukan terakhir, dan umur tanaman dicek."}
+function tindakAnalisis(g,a){
+ var t=[];
+ if(a.kurang.length)t.push({tindakan:"Cek riwayat pemupukan "+uniq(a.kurang.map(function(k){return k.amb.nama})).join(", ")+" per blok yang kurang",pic:"Agronomis",target:""});
+ if(!a.lsu)t.push({tindakan:"Ambil sampel LSU (daun) supaya hara tanaman bisa dinilai",pic:"Agronomis",target:""});
+ if(!a.ssu)t.push({tindakan:"Ambil sampel SSU (tanah) supaya kondisi tanah bisa dinilai",pic:"Agronomis",target:""});
+ if(!g.pelanggan)t.push({tindakan:"Lengkapi nama pelanggan kebun ini",pic:"Agronomis",target:""});
+ t.push({tindakan:"Kunci ambang optimal resmi menggantikan ambang contoh",pic:"Agronomis",target:""});
+ t.push({tindakan:"Cek ulang LSU/SSU sesudah satu rotasi sebelum aplikasi diulang",pic:"Agronomis",target:""});
+ return t}
+function analisisTersimpan(key){return (DB.analisis||[]).find(function(x){return x.id==="analisis|"+key})||null}
+function barisTindakHTML(t){
+ return '<div class="row tl-baris" style="gap:6px;margin-bottom:6px;align-items:flex-start">'
+ +'<input class="tl-tindakan" style="flex:3;min-width:160px" value="'+esc(t.tindakan)+'" placeholder="Tindakan">'
+ +'<input class="tl-pic" style="flex:1;min-width:90px" value="'+esc(t.pic)+'" placeholder="PIC">'
+ +'<input class="tl-target" style="flex:1;min-width:90px" value="'+esc(t.target)+'" placeholder="Target"></div>'}
+function bacaTindakAnalisis(){
+ return Array.prototype.map.call(document.querySelectorAll(".tl-baris"),function(r){
+  return{tindakan:r.querySelector(".tl-tindakan").value.trim(),
+   pic:r.querySelector(".tl-pic").value.trim(),
+   target:r.querySelector(".tl-target").value.trim()}}).filter(function(t){return t.tindakan})}
+function analisisSementara(){
+ var grup=grupDatabaseKebun(DB.sampel);
+ var g=grup.find(function(x){return x.key===dbKebunKey})||grup[0];
+ if(!g){toast("Belum ada kebun untuk dianalisis");return}
+ var a=hitungAnalisisKebun(g);
+ var tersimpan=analisisTersimpan(g.key);
+ analisisAktif={g:g,a:a};
+ var kesimpulan=tersimpan&&tersimpan.kesimpulan?tersimpan.kesimpulan:kesimpulanAnalisis(g,a);
+ var tindak=tersimpan&&tersimpan.tindakLanjut&&tersimpan.tindakLanjut.length?tersimpan.tindakLanjut:tindakAnalisis(g,a);
+ var kurangHTML=a.kurang.length
+  ?'<div style="border:1.5px solid var(--red);border-radius:12px;padding:12px 14px">'
+   +a.kurang.map(function(k){
+     var lebar=Math.max(4,Math.min(100,k.nilai/k.amb.min*100));
+     return '<div style="font-size:14px;line-height:1.5"><b style="color:var(--red)">'+esc(k.amb.nama)+' — '+esc(k.blok)+': '+fmtNilaiAnalisis(k.nilai,k.amb.satuan)+'</b>'
+      +' · optimal '+fmtNilaiAnalisis(k.amb.min,k.amb.satuan)+'–'+fmtNilaiAnalisis(k.amb.max,k.amb.satuan)
+      +' · kurang '+k.persen+'% dari batas bawah</div>'
+      +'<div style="height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:4px 0 12px"><i style="display:block;height:100%;width:'+lebar+'%;background:var(--red)"></i></div>'}).join("")
+   +(a.batas.length?'<p class="meta" style="margin:0">Di batas bawah optimal, ikut diawasi dan dosisnya dipertahankan, jangan diturunkan: '
+     +a.batas.map(function(b){return esc(b.amb.nama)+' blok '+esc(b.blok)+' ('+fmtNilaiAnalisis(b.nilai,b.amb.satuan)+')'}).join("; ")+'.</p>':"")
+   +'</div>'
+  :'<div class="card" style="margin:0"><b>✅ Semua unsur terukur berada di dalam atau di atas zona optimal contoh.</b><p class="meta" style="margin:6px 0 0">Tidak ada unsur di bawah angka optimal pada data yang masuk.'
+   +(a.batas.length?' Yang di batas bawah dan ikut diawasi: '+a.batas.map(function(b){return esc(b.amb.nama)+' blok '+esc(b.blok)}).join("; ")+'.':"")+'</p></div>';
+ var solusi=solusiAnalisis(a);
+ var solusiHTML=solusi.length
+  ?solusi.map(function(x){
+    return '<div class="card" style="margin:0 0 10px;border:1.5px solid var(--green)"><b style="color:var(--green)">💡 '+esc(x.amb.nama)+' — '+esc(x.blok.join(", "))+'</b><ul style="margin:8px 0 0;padding-left:18px;line-height:1.6;font-size:14px">'
+     +x.amb.solusi.map(function(s){return '<li>'+esc(s)+'</li>'}).join("")
+     +(x.batas.length?'<li>Blok '+esc(x.batas.join(", "))+' nilainya di batas bawah optimal: dosis unsur ini dipertahankan dan ikut dipantau, jangan diturunkan.</li>':"")
+     +'<li>Cek ulang '+(x.amb.jenis==="LSU"?"LSU":"SSU")+' sesudah satu rotasi untuk melihat unsur ini naik ke zona optimal atau belum, sebelum aplikasi diulang.</li>'
+     +'</ul></div>'}).join("")
+  :'<p class="meta">Tidak ada unsur di bawah optimal, jadi tidak ada solusi koreksi. Pertahankan pemupukan yang berjalan dan cek ulang pada pengambilan sampel berikutnya.</p>';
+ openSheet('<h2>Analisis Sementara Hasil Lab — '+esc(g.kebun||"Kebun belum diisi")+' <span style="display:inline-block;border:2px solid #b45309;color:#b45309;border-radius:8px;padding:2px 10px;font-size:12px;transform:rotate(-2deg)">SEMENTARA</span></h2>'
+ +'<p class="sub">'+esc(g.pelanggan||"Pelanggan belum diisi")+' · '+g.list.length+' sampel ('+a.lsu+' LSU hasil keluar, '+a.ssu+' SSU hasil keluar)'
+ +(a.sertifikat.length?' · sertifikat '+esc(a.sertifikat.join(", ")):'')
+ +'<br>Penekanan pada unsur di bawah angka optimal, langsung diikuti solusinya. Ambang optimal yang dipakai ambang contoh AgroCore, belum dikunci. Ini bacaan awal, bukan dosis atau rekomendasi final.</p>'
+ +'<h3>1. Unsur di Bawah Optimal — Prioritas Utama</h3>'+kurangHTML
+ +'<h3>2. Solusi Sementara per Unsur</h3>'+solusiHTML
+ +'<p class="meta">Solusi adalah arah tindakan, bukan dosis final. Dosis dihitung sesudah ambang optimal dikunci, riwayat pemupukan terakhir, dan umur tanaman dicek. Unsur tanah selain pH dan C-organik (P2O5, K2O, Mg, KTK, N tanah, tekstur) belum ada ambang optimalnya karena satuan metodenya beda, jadi tidak dilabeli kurang dan hanya dibandingkan antarblok di angka kunci.</p>'
+ +'<h3>3. Angka Kunci per Blok</h3>'
+ +rekapHasilHTML(g.list.filter(function(s){return hasilUnsurAda(s)}),"Hasil per Unsur — "+(g.kebun||"Kebun belum diisi"))
+ +'<h3>4. Ringkasan</h3><p style="line-height:1.65">'+esc(ringkasanAnalisis(g,a))+'</p>'
+ +'<h3>5. Kesimpulan Sementara (bisa diedit)</h3>'
+ +'<textarea id="analisisKesimpulan" rows="4" style="width:100%">'+esc(kesimpulan)+'</textarea>'
+ +'<h3>6. Tindak Lanjut (bisa diedit)</h3><div id="analisisTindak">'
+ +tindak.map(barisTindakHTML).join("")+'</div>'
+ +(canEdit()?'<button class="btn2" type="button" onclick="tambahBarisTindak()">➕ Tambah Baris</button>':"")
+ +(tersimpan?'<p class="meta">Kesimpulan dan tindak lanjut tersimpan terakhir '+esc(fmtWaktu(tersimpan.updatedAt)||tersimpan.updatedAt)+' dimuat di sini.</p>':"")
+ +'<div class="row" style="margin-top:16px">'
+ +(canEdit()?'<button class="btn" onclick="simpanAnalisis()">💾 Simpan Analisis</button>'
+   :'<span class="meta">Akun lihat saja: boleh generate dan download, tidak boleh menyimpan.</span>')
+ +'<button class="btn2" onclick="unduhAnalisisPDF()">📕 Download PDF</button>'
+ +'<button class="btn2" onclick="unduhAnalisisWord()">📘 Download Word</button>'
+ +'<button class="btn2" onclick="closeSheet()">Tutup</button></div>')}
+function tambahBarisTindak(){
+ var w=document.getElementById("analisisTindak");if(!w)return;
+ var d=document.createElement("div");d.innerHTML=barisTindakHTML({tindakan:"",pic:"",target:""});
+ w.appendChild(d.firstChild)}
+function simpanAnalisis(){
+ if(!guardEdit()||!analisisAktif)return;
+ var g=analisisAktif.g;
+ var rec={id:"analisis|"+g.key,pelanggan:g.pelanggan,kebun:g.kebun,
+  kesimpulan:document.getElementById("analisisKesimpulan").value.trim(),
+  tindakLanjut:bacaTindakAnalisis(),updatedAt:new Date().toISOString()};
+ if(!Array.isArray(DB.analisis))DB.analisis=[];
+ var i=DB.analisis.findIndex(function(x){return x.id===rec.id});
+ if(i>=0)DB.analisis[i]=rec;else DB.analisis.push(rec);
+ if(!save())return;
+ addLog("Analisis","Analisis sementara disimpan",(g.kebun||"Kebun belum diisi")+" · "+(g.pelanggan||"pelanggan belum diisi"));
+ toast("Analisis sementara "+(g.kebun||"kebun ini")+" tersimpan")}
+function namaFileAnalisis(ext){
+ var g=analisisAktif?analisisAktif.g:{kebun:"kebun"};
+ return "Analisis_Sementara_"+String(g.kebun||"Kebun").replace(/[^A-Za-z0-9]+/g,"_")+"."+ext}
+function isiAnalisisSaatIni(){
+ return{kesimpulan:document.getElementById("analisisKesimpulan").value.trim(),
+  tindak:bacaTindakAnalisis()}}
+function unduhAnalisisPDF(){
+ if(!analisisAktif)return;
+ var g=analisisAktif.g,a=analisisAktif.a,isi=isiAnalisisSaatIni();
+ var kurang=a.kurang.length?a.kurang.map(function(k){
+   var lebar=Math.max(4,Math.min(100,k.nilai/k.amb.min*100));
+   return '<p style="margin:0 0 4px"><b style="color:#b91c1c">'+esc(k.amb.nama)+' — '+esc(k.blok)+': '+fmtNilaiAnalisis(k.nilai,k.amb.satuan)+'</b> · optimal '+fmtNilaiAnalisis(k.amb.min,k.amb.satuan)+'–'+fmtNilaiAnalisis(k.amb.max,k.amb.satuan)+' · kurang '+k.persen+'% dari batas bawah</p>'
+    +'<div style="height:10px;border-radius:99px;background:#e2e8da;overflow:hidden;margin:0 0 12px"><i style="display:block;height:100%;width:'+lebar+'%;background:#b91c1c"></i></div>'}).join("")
+  :'<p><b>Semua unsur terukur berada di dalam atau di atas zona optimal contoh.</b> Tidak ada unsur di bawah angka optimal pada data yang masuk.</p>';
+ var solusi=solusiAnalisis(a);
+ var solusiHTML=solusi.length?solusi.map(function(x){
+   return '<p style="margin:12px 0 4px"><b style="color:#14532d">'+esc(x.amb.nama)+' — '+esc(x.blok.join(", "))+'</b></p><ul style="margin:0;padding-left:20px;line-height:1.6">'
+    +x.amb.solusi.map(function(s){return '<li>'+esc(s)+'</li>'}).join("")
+    +(x.batas.length?'<li>Blok '+esc(x.batas.join(", "))+' nilainya di batas bawah optimal: dosis unsur ini dipertahankan dan ikut dipantau, jangan diturunkan.</li>':"")
+    +'<li>Cek ulang '+(x.amb.jenis==="LSU"?"LSU":"SSU")+' sesudah satu rotasi sebelum aplikasi diulang.</li></ul>'}).join("")
+  :'<p>Tidak ada unsur di bawah optimal, jadi tidak ada solusi koreksi. Pertahankan pemupukan yang berjalan.</p>';
+ var angka=rekapHasilData(g.list.filter(function(s){return hasilUnsurAda(s)}))
+  .map(function(gr){return '<p style="margin:10px 0 6px"><b>'+jenisLabel(gr.jenis)+'</b></p>'+tabelHasilHTML(gr,"rt")}).join("");
+ var doc='<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Analisis Sementara — '+esc(g.kebun||"Kebun")+'</title>'
+  +'<style>@page{size:A4 portrait;margin:14mm}body{font-family:Calibri,Arial,sans-serif;color:#1c2419;font-size:13.5px;line-height:1.6}h1{font-size:20px;color:#123c24;margin:0 0 4px}h2{font-size:15px;color:#123c24;border-bottom:2px solid #c19a3d;padding-bottom:4px;margin:20px 0 10px}table{width:100%;border-collapse:collapse;font-size:12px}th{background:#14532d;color:#fff;text-align:left;padding:7px}td{padding:6px 7px;border-bottom:1px solid #e2e8da}.stamp{border:2px solid #b45309;color:#b45309;border-radius:8px;padding:2px 10px;font-size:12px;font-weight:700}.meta{color:#5d6b58;font-size:12px}</style></head><body>'
+  +'<h1>Analisis Sementara Hasil Lab — '+esc(g.kebun||"Kebun belum diisi")+' <span class="stamp">SEMENTARA</span></h1>'
+  +'<p class="meta">'+esc(g.pelanggan||"Pelanggan belum diisi")+' · '+g.list.length+' sampel ('+a.lsu+' LSU hasil keluar, '+a.ssu+' SSU hasil keluar)'
+  +(a.sertifikat.length?' · sertifikat '+esc(a.sertifikat.join(", ")):'')
+  +'<br>Penekanan pada unsur di bawah angka optimal, langsung diikuti solusinya. Ambang optimal contoh AgroCore, belum dikunci. Bukan dosis atau rekomendasi final.</p>'
+  +'<h2>1. Unsur di Bawah Optimal — Prioritas Utama</h2>'+kurang
+  +(a.batas.length?'<p>Di batas bawah optimal, ikut diawasi dan dosisnya dipertahankan: '+a.batas.map(function(b){return esc(b.amb.nama)+' blok '+esc(b.blok)+' ('+fmtNilaiAnalisis(b.nilai,b.amb.satuan)+')'}).join("; ")+'.</p>':"")
+  +'<h2>2. Solusi Sementara per Unsur</h2>'+solusiHTML
+  +'<p class="meta">Solusi adalah arah tindakan, bukan dosis final. Dosis dihitung sesudah ambang optimal dikunci, riwayat pemupukan terakhir, dan umur tanaman dicek.</p>'
+  +'<h2>3. Angka Kunci per Blok</h2>'+angka
+  +'<h2>4. Ringkasan</h2><p>'+esc(ringkasanAnalisis(g,a))+'</p>'
+  +'<h2>5. Kesimpulan Sementara</h2><p>'+esc(isi.kesimpulan)+'</p>'
+  +'<h2>6. Tindak Lanjut</h2><table><tr><th>Tindakan</th><th>PIC</th><th>Target</th></tr>'
+  +isi.tindak.map(function(t){return '<tr><td>'+esc(t.tindakan)+'</td><td>'+esc(t.pic)+'</td><td>'+esc(t.target)+'</td></tr>'}).join("")
+  +'</table><p class="meta" style="margin-top:18px">Inventaris Sampel dan Lab v'+VERSION+' · dicetak '+fmtLong(dOff(0))+'</p></body></html>';
+ addLog("Ekspor","Analisis sementara PDF diekspor",(g.kebun||"Kebun belum diisi"));
+ download(namaFileAnalisis("html"),doc,"text/html");
+ toast("Analisis HTML terunduh — buka lalu simpan sebagai PDF dari browser")}
+function unduhAnalisisWord(){
+ if(!analisisAktif)return;
+ var g=analisisAktif.g,a=analisisAktif.a,isi=isiAnalisisSaatIni();
+ var judul=function(t){return P([R(t,{b:1,sz:13,color:"14532D"})],{spaceBefore:16,spaceAfter:8,keepNext:1})};
+ var blok=[];
+ blok.push(P([R("Analisis Sementara Hasil Lab — "+(g.kebun||"Kebun belum diisi")+"  [SEMENTARA]",{b:1,sz:16,color:"123C24"})],{spaceAfter:4}));
+ blok.push(P((g.pelanggan||"Pelanggan belum diisi")+" · "+g.list.length+" sampel ("+a.lsu+" LSU hasil keluar, "+a.ssu+" SSU hasil keluar)"
+  +(a.sertifikat.length?" · sertifikat "+a.sertifikat.join(", "):""),{spaceAfter:4}));
+ blok.push(P("Penekanan pada unsur di bawah angka optimal, langsung diikuti solusinya. Ambang optimal contoh AgroCore, belum dikunci. Bukan dosis atau rekomendasi final.",{spaceAfter:8}));
+ blok.push(judul("1. Unsur di Bawah Optimal — Prioritas Utama"));
+ if(a.kurang.length)a.kurang.forEach(function(k){
+  blok.push(P([R(k.amb.nama+" — "+k.blok+": "+fmtNilaiAnalisis(k.nilai,k.amb.satuan),{b:1,color:"B91C1C"}),
+   R(" · optimal "+fmtNilaiAnalisis(k.amb.min,k.amb.satuan)+"–"+fmtNilaiAnalisis(k.amb.max,k.amb.satuan)+" · kurang "+k.persen+"% dari batas bawah")],{spaceAfter:4}))});
+ else blok.push(P("Semua unsur terukur berada di dalam atau di atas zona optimal contoh. Tidak ada unsur di bawah angka optimal pada data yang masuk.",{spaceAfter:4}));
+ if(a.batas.length)blok.push(P("Di batas bawah optimal, ikut diawasi dan dosisnya dipertahankan: "
+  +a.batas.map(function(b){return b.amb.nama+" blok "+b.blok+" ("+fmtNilaiAnalisis(b.nilai,b.amb.satuan)+")"}).join("; ")+".",{spaceAfter:4}));
+ blok.push(judul("2. Solusi Sementara per Unsur"));
+ var solusi=solusiAnalisis(a);
+ if(solusi.length)solusi.forEach(function(x){
+  blok.push(P([R(x.amb.nama+" — "+x.blok.join(", "),{b:1,color:"14532D"})],{spaceBefore:8,spaceAfter:4,keepNext:1}));
+  x.amb.solusi.forEach(function(s){blok.push(P("•  "+s,{indentLeft:360,spaceAfter:3}))});
+  if(x.batas.length)blok.push(P("•  Blok "+x.batas.join(", ")+" nilainya di batas bawah optimal: dosis unsur ini dipertahankan dan ikut dipantau, jangan diturunkan.",{indentLeft:360,spaceAfter:3}));
+  blok.push(P("•  Cek ulang "+(x.amb.jenis==="LSU"?"LSU":"SSU")+" sesudah satu rotasi sebelum aplikasi diulang.",{indentLeft:360,spaceAfter:3}))});
+ else blok.push(P("Tidak ada unsur di bawah optimal, jadi tidak ada solusi koreksi. Pertahankan pemupukan yang berjalan.",{spaceAfter:4}));
+ blok.push(P("Solusi adalah arah tindakan, bukan dosis final. Dosis dihitung sesudah ambang optimal dikunci, riwayat pemupukan terakhir, dan umur tanaman dicek.",{spaceAfter:6}));
+ blok.push(judul("3. Angka Kunci per Blok"));
+ rekapHasilData(g.list.filter(function(s){return hasilUnsurAda(s)})).forEach(function(gr){
+  blok.push(P([R(jenisLabel(gr.jenis),{b:1,sz:11})],{spaceBefore:8,spaceAfter:6,keepNext:1}));
+  var kolom=gr.kolom,sisa=10547-500-1500-2200,per=Math.floor(sisa/Math.max(kolom.length,1));
+  var widths=[500,1500,2200].concat(kolom.map(function(){return per}));
+  widths[widths.length-1]+=10547-widths.reduce(function(x,y){return x+y},0);
+  var rows=[kepalaTabel(["No","Kode Lab","Estate / Blok"].concat(kolom.map(function(u){
+    return u.unsur+(u.unit&&u.unit!=="-"?" ("+u.unit+")":"")})) )];
+  gr.baris.forEach(function(r,i){rows.push([selKecil(String(i+1)),
+    selKecil((r.kodeLab||"—")+"\n"+r.kode),selKecil(r.kebun+" · Blok "+r.blok+"\n"+r.pelanggan)]
+    .concat(kolom.map(function(u){return selKecil(fmtAngkaHasil(r.nilai[u.unsur]))})))});
+  rows.push([{blocks:[P([R("Rata-rata",{b:1,sz:8.5})],{spaceAfter:0})],span:3}]
+    .concat(kolom.map(function(u){return{blocks:[P([R(fmtAngkaHasil(gr.rataRata[u.unsur]),{b:1,sz:8.5})],{spaceAfter:0})]}})));
+  blok.push(T(widths,rows,{borders:BATAS_TABEL,cellMarX:80,cellMarY:60}))});
+ blok.push(judul("4. Ringkasan"));
+ blok.push(P(ringkasanAnalisis(g,a),{spaceAfter:6}));
+ blok.push(judul("5. Kesimpulan Sementara"));
+ blok.push(P(isi.kesimpulan,{spaceAfter:6}));
+ blok.push(judul("6. Tindak Lanjut"));
+ blok.push(T([6500,2000,2047],[kepalaTabel(["Tindakan","PIC","Target"])]
+  .concat(isi.tindak.map(function(t){return[selKecil(t.tindakan),selKecil(t.pic),selKecil(t.target)]})),
+  {borders:BATAS_TABEL,cellMarX:90,cellMarY:60}));
+ blok.push(P([R("Inventaris Sampel dan Lab v"+VERSION+" · dicetak "+fmtLong(dOff(0)),{sz:8.5,color:"75816F"})],{spaceBefore:16,spaceAfter:0}));
+ addLog("Ekspor","Analisis sementara Word diekspor",(g.kebun||"Kebun belum diisi"));
+ downloadBytes(namaFileAnalisis("docx"),
+  docxBuild({title:"Analisis Sementara — "+(g.kebun||"Kebun"),blocks:blok,
+   margins:{top:14,right:14,bottom:14,left:14,header:6,footer:6},font:"Calibri",sz:11}),MIME_DOCX)}
 function reportHasilHTML(){
  var list=DB.sampel.filter(function(s){return hasilUnsurAda(s)});
  var data=rekapHasilData(list);
@@ -2562,7 +2830,8 @@ function rencanaGabungInv(imp){
  (DB.tombstones||[]).concat(imp.tombstones||[]).forEach(function(t){var k=t.kind+"|"+t.id;
   if(!tomb[k]||t.deletedAt>tomb[k].deletedAt)tomb[k]=t});
  [["sampel",DB.sampel,imp.sampel,function(x){return x.kode+" · "+x.kebun+" Blok "+x.blok}],
-  ["batch",DB.batch,imp.batch,function(x){return x.kodeBatch+" · surat "+(nomorTampil(x)||"belum bernomor")+" · "+x.lab}]
+  ["batch",DB.batch,imp.batch,function(x){return x.kodeBatch+" · surat "+(nomorTampil(x)||"belum bernomor")+" · "+x.lab}],
+  ["analisis",DB.analisis||[],imp.analisis||[],function(x){return "Analisis sementara "+(x.kebun||"kebun belum diisi")+" · "+(x.pelanggan||"pelanggan belum diisi")}]
  ].forEach(function(cfg){var kind=cfg[0],lokal=cfg[1],file=cfg[2],label=cfg[3];
   var petaLokal={},petaFile={};
   lokal.forEach(function(x){petaLokal[x.id]=x});file.forEach(function(x){petaFile[x.id]=x});
@@ -2585,7 +2854,7 @@ function terapkanGabungInv(imp,rencana){
    .map(function(x){return ganti[kind+"|"+x.id]||x});
   rencana.baru.filter(function(r){return r.kind===kind}).forEach(function(r){out.push(r.data)});return out};
  var out=emptyDB();
- out.sampel=gabung("sampel",DB.sampel);out.batch=gabung("batch",DB.batch);
+ out.sampel=gabung("sampel",DB.sampel);out.batch=gabung("batch",DB.batch);out.analisis=gabung("analisis",DB.analisis||[]);
  var pLokal=DB.pengaturan,pFile=imp.pengaturan;
  var lokalKosong=!pLokal.perusahaan&&!pLokal.pengirim&&!(pLokal.labs||[]).length;
  out.pengaturan=(waktuEntInv(pFile)>waktuEntInv(pLokal)||(lokalKosong&&(pFile.perusahaan||pFile.pengirim||(pFile.labs||[]).length)))?pFile:pLokal;
