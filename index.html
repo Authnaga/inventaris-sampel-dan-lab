@@ -47,6 +47,8 @@ table{display:block;overflow-x:auto;white-space:nowrap}}
 .userbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
 .userchip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:99px;padding:7px 13px;font-weight:700;min-height:36px}
 .logoutbtn{background:#fff;color:#14532d;border:0;border-radius:99px;padding:7px 13px;font-weight:800;min-height:36px}
+.topbtn{background:#fff;color:#14532d;border:1px solid rgba(255,255,255,.5);border-radius:99px;padding:7px 13px;font-weight:800;min-height:36px}
+.topbtn:disabled{opacity:.45;cursor:not-allowed}.topbtn{white-space:nowrap}
 .loginwrap{max-width:430px;margin:34px auto;padding:0 16px}
 .logitem{border-bottom:1px solid var(--line);padding:11px 2px}.logitem:last-child{border-bottom:0}
 .b-siap{background:#ede9fe;color:#6d28d9}
@@ -129,7 +131,7 @@ table{display:block;overflow-x:auto;white-space:nowrap}}
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <script>
-var VERSION="1.6.5";var NOMOR_BERSAMA_KEY="agronomis_nomor_surat_v1";document.getElementById('ver').textContent=VERSION;
+var VERSION="1.6.6";var NOMOR_BERSAMA_KEY="agronomis_nomor_surat_v1";document.getElementById('ver').textContent=VERSION;
 var KEY="inventaris-sampel-lab-v1";
 var WIPE_KEY="inventaris-sampel-lab-wipe-v1.1.2";
 function dOff(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
@@ -205,7 +207,7 @@ try{
   DB=normalizeDB(JSON.parse(localStorage.getItem(KEY)));
  }
 }catch(e){DB=emptyDB()}
-function save(){if(typeof AUTH!=="undefined"&&AUTH&&Array.isArray(AUTH.users)&&!canEdit()){toast("Akun lihat saja — perubahan data tidak disimpan. Hubungi admin untuk mengubah hak akses.");return false}
+function save(){if(typeof AUTH!=="undefined"&&AUTH&&Array.isArray(AUTH.users)&&!canEdit()&&!(typeof izinkanSimpanUpdateInv!=="undefined"&&izinkanSimpanUpdateInv)){toast("Akun lihat saja — perubahan data tidak disimpan. Hubungi admin untuk mengubah hak akses.");return false}
  DB.batch.forEach(function(b){if(b.diubahPada&&(!b.updatedAt||b.diubahPada>b.updatedAt))b.updatedAt=b.diubahPada});
  try{var salin=JSON.parse(JSON.stringify(DB,function(k,v){return(k==="fileData"||k==="invoiceFileData"||k==="buktiFileData"||k==="logoData"||k==="fileBlob"||k==="fileUrl")?undefined:v}));
   localStorage.setItem(KEY,JSON.stringify(salin));return true}catch(e){toast("Penyimpanan penuh — buat backup lalu kurangi data");return false}}
@@ -367,7 +369,7 @@ function doLogin(e){e.preventDefault();var fd=new FormData(e.target);
  })}
 function doLogout(){var u=currentUser();addLog("Login","Keluar",(u?u.nama:"Pengguna")+" keluar dari sistem.");AUTH.session=null;saveAuth();view="dashboard";toast("Sudah keluar");render();window.scrollTo(0,0)}
 function renderUserbar(){var u=currentUser();var el=document.getElementById('userbar');
- el.innerHTML=u?'<button class="userchip" onclick="go(\'infologin\')">👤 '+esc(u.nama)+' · '+esc(hakLabel(u))+' (@'+esc(u.username)+')</button><button class="logoutbtn" onclick="doLogout()">Keluar</button>':''}
+ el.innerHTML=u?'<button class="topbtn" id="btnAmbilUpdate" onclick="ambilUpdateInv()"'+(isAdmin()?' title="Unduh satu file JSON semua akun + semua data (hanya admin)"':' disabled title="Ambil Update hanya untuk admin"')+'>Ambil Update</button><button class="topbtn" id="btnUpdateSistem" onclick="pilihUpdateInv()" title="Impor file Ambil Update / backup lama dengan pratinjau gabung">Update Sistem</button><button class="userchip" onclick="go(\'infologin\')">👤 '+esc(u.nama)+' · '+esc(hakLabel(u))+' (@'+esc(u.username)+')</button><button class="logoutbtn" onclick="doLogout()">Keluar</button>':''}
 var view="dashboard",logQ="",logKategori="",filterQ="",filterStatus="",filterJenis="",kirimQ="",kirimJenis="",kirimKebun="",batchPilihan={},currentBatchId=null,rekapBulan=new Date().toISOString().slice(0,7),rekapTab="kebun",dbQ="",dbPelanggan="",dbJenis="",dbStatus="",dbTahun="",dbKebunKey="";
 var NAV=[["dashboard","🏠","Dashboard"],["sampel","🌿","Sampel"],["kirim","🚚","Pengiriman Lab"],["hasil","🔬","Hasil Lab"],["pengingat","⏰","Pengingat"],["rekap","📊","Rekap"],["ekspor","⬇️","Ekspor"],["infologin","👤","Info Login"],["log","📜","Log Aktivitas"],["lainnya","⚙️","Lainnya"]];
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -410,6 +412,8 @@ function render(){renderUserbar();var m=document.getElementById('main');
   +'<form onsubmit="doLogin(event)"><label>ID Pengguna<input name="username" aria-label="username" autocomplete="username" required placeholder="ID pengguna"></label>'
   +'<label style="margin-top:12px">Password<input type="password" name="password" aria-label="password" autocomplete="current-password" required placeholder="••••••"></label>'
   +'<button class="btn" style="width:100%;margin-top:16px">Masuk</button></form>'
+  +'<button class="btn" style="width:100%;margin-top:12px" onclick="pilihUpdateInv()">Update Sistem</button>'
+  +'<p class="meta" style="text-align:center;margin-top:10px">Punya file <b>Ambil Update</b> (semua akun + semua data) atau backup lama? Tekan <b>Update Sistem</b>, periksa pratinjau akun + data, lalu Gabungkan Data / Timpa Semua / Batal. Sesudah itu login dengan akun dari file.</p>'
   +'<button class="btn2" style="width:100%;margin-top:12px" onclick="pilihFileAkunInv()">📥 Punya file akun? Impor di sini</button>'
   +'<p class="meta" style="text-align:center;margin-top:10px">Akun anggota dari perangkat lain (mis. laptop) bisa dipindah ke perangkat ini lewat file akun dari admin, lalu login dengan ID dan password yang sama. Data bersama tim tidak ikut file akun — data dipindah lewat Terima Update.</p>'
   +'</div></div>';
@@ -496,7 +500,7 @@ function render(){renderUserbar();var m=document.getElementById('main');
   +'<div class="card"><h3 style="margin-top:0">Menu</h3><div class="row"><button class="btn2" onclick="go(\'pengingat\')">⏰ Pengingat</button><button class="btn2" onclick="go(\'rekap\')">📊 Rekap</button><button class="btn2" onclick="go(\'ekspor\')">⬇️ Ekspor</button></div></div>'
   +'<div class="card"><h3 style="margin-top:0">Backup Terpadu</h3><div class="row"><button class="btn" onclick="backup()">⬇️ Backup JSON</button>'
   +(canEdit()?'<label class="btn2" style="display:inline-flex;align-items:center">⬆️ Terima Update / Pulihkan<input type="file" accept=".json,application/json" style="display:none" onchange="restore(this)"></label>':'')+'</div>'
-  +'<p class="meta">Backup berisi seluruh sampel, batch/surat pengantar, pengaturan kop & lab, penghitung nomor, hasil, dan checklist dengan checksum verifikasi. Akun, password, sesi, dan log aktivitas tidak ikut file backup.</p></div>'
+  +'<p class="meta">Backup berisi seluruh sampel, batch/surat pengantar, pengaturan kop & lab, penghitung nomor, hasil, dan checklist dengan checksum verifikasi. Akun, password, sesi, dan log aktivitas tidak ikut file backup lama ini — untuk satu file semua akun + semua data, admin memakai tombol <b>Ambil Update</b> di atas; impornya lewat <b>Update Sistem</b>.</p></div>'
   +'<div class="card"><h3 style="margin-top:0">Checklist Uji Perangkat</h3>'
   +checks.map(function(ch,i){var v=DB.checklist[i]||"Belum diuji";return '<div class="row" style="margin-bottom:8px"><span style="flex:1">'+esc(ch)+'</span><select style="width:150px" '+(canEdit()?'':'disabled ')+'onchange="setCheck('+i+',this.value)"><option'+(v==="Belum diuji"?" selected":"")+'>Belum diuji</option><option'+(v==="Lulus"?" selected":"")+'>Lulus</option><option'+(v==="Gagal"?" selected":"")+'>Gagal</option></select></div>'}).join("")+'</div>'
   +'<div class="card"><h3 style="margin-top:0">Reset Data</h3>'+(isAdmin()?'<div class="row"><button class="btn-danger" onclick="resetKosong()">🗑️ Reset Kosongkan Semua Data</button></div>':'<p class="meta">Reset data hanya untuk admin.</p>')+'</div>';
@@ -3010,14 +3014,17 @@ async function mintaPPTNagisa(){
  toast("Paket laporan dibuat. Kirim file ini ke Nagisa, nanti PPT-nya dibuatkan di Google Slides.");
 }
 function checksum(str){var h=0;for(var i=0;i<str.length;i++){h=(h*31+str.charCodeAt(i))>>>0}return h.toString(16)}
-function backup(){
+function buatDataBackupInv(){
  var salin=JSON.parse(JSON.stringify(DB,function(k,v){return k==="fileBlob"?undefined:v}));
  var slotSalin={};(function(){var tmp=DB;DB=salin;slotBerkas().forEach(function(sl){slotSalin[sl[0]]=sl});DB=tmp})();
  var janji=slotBerkas().filter(function(sl){return sl[1].fileBlob}).map(function(sl){
   return blobKeDataUrlInv(sl[1].fileBlob).then(function(d){var t=slotSalin[sl[0]];if(t)t[1][t[2]]=d}).catch(function(){})});
- Promise.all(janji).then(function(){
+ return Promise.all(janji).then(function(){
   slotBerkas().forEach(function(sl){var t=slotSalin[sl[0]];
    if(t&&String(t[1][t[2]]||"").indexOf("blob:")===0)t[1][t[2]]=""});
+  return salin})}
+function backup(){
+ buatDataBackupInv().then(function(salin){
   var data=JSON.stringify(salin);
   download("backup-inventaris-sampel-lab-"+dOff(0)+".json",JSON.stringify({app:"inventaris-sampel-dan-lab",version:VERSION,tanggal:dOff(0),checksum:checksum(data),data:salin},null,2),"application/json");
   addLog("Backup","Backup dibuat",DB.sampel.length+" sampel, "+DB.batch.length+" batch termasuk invoice/pembayaran/serah terima dan berkas lampirannya, dan pengaturan kop/lab+rekening dibackup (tanpa akun/sesi/log).")})}
@@ -3107,7 +3114,10 @@ function majukanNomorDariDataInv(){
   var sr=keuangan(b).serah;if(sr.nomorUrut>0)majukanPenghitung(tahunSurat(sr.tanggal),sr.nomorUrut)});
  sinkronNomorBersama()}
 function restore(input){if(!guardEdit()){input.value="";return}var f=input.files[0];if(!f)return;
- var r=new FileReader();r.onload=function(){try{var p=JSON.parse(r.result);var data=p.data||p;
+ var r=new FileReader();r.onload=function(){try{var p=JSON.parse(r.result);
+ if(p&&(p.format===FORMAT_FILE_AKUN_INV||p.jenis==="update-akun-data"||(p.data&&Array.isArray(p.data.akun)))){prosesFileUpdateInv(p,f.name);return}
+ if(p&&p.app&&p.app!=="inventaris-sampel-dan-lab"){toast("File itu bukan file Inventaris Sampel dan Lab — file sistem lain ditolak");return}
+ var data=p.data||p;
  if(p.checksum&&p.checksum!==checksum(JSON.stringify(data))){toast("Checksum tidak cocok — backup rusak");return}
  if(!data.sampel||!Array.isArray(data.sampel))throw 0;data=sanitize(data);
  var rencana=rencanaGabungInv(data);pendingGabung={data:data,rencana:rencana,namaFile:f.name};
@@ -3145,6 +3155,270 @@ function restore(input){if(!guardEdit()){input.value="";return}var f=input.files
  }catch(e){toast("File backup tidak valid")}};r.readAsText(f)}
 function resetKosong(){if(!guardAdmin("Reset data"))return;openSheet('<h2>Reset Kosong?</h2><p>Semua data sampel, batch/surat, invoice, pembayaran, dan serah terima akan dihapus. <b>Pengaturan kop & lab termasuk rekening lab dan penghitung nomor bersama dipertahankan</b> sebagai konfigurasi agar nomor surat tidak dobel, termasuk penghitung bersama lintas sistem. Akun, sesi login, dan log aktivitas tidak ikut terhapus. Backup dulu bila perlu.</p><div class="row"><button class="btn-danger" id="okReset">Ya, Kosongkan</button><button class="btn2" onclick="closeSheet()">Batal</button></div>');
  document.getElementById('okReset').onclick=function(){if(!guardAdmin("Reset data"))return;var n=DB.sampel.length,nb=DB.batch.length;var pengaturan=DB.pengaturan,counters=DB.counters;DB=emptyDB();DB.pengaturan=pengaturan;DB.counters=counters;batchPilihan={};idbInv("keys").then(function(kunci){return Promise.all((kunci||[]).filter(function(k){return k!=="pengaturan|logo"}).map(function(k){return idbInv("delete",k)}))}).catch(function(){});save();addLog("Sistem","Reset data sampel",n+" sampel dan "+nb+" batch dikosongkan oleh admin. Pengaturan kop/lab, penghitung nomor, akun, sesi, dan log tetap tersimpan.");closeSheet();toast("Data sampel dan batch dikosongkan");go("dashboard")}}
+/* ================== AMBIL UPDATE + UPDATE SISTEM (v1.6.6) ==================
+   Ambil Update (khusus admin, tombol atas): SATU file JSON jenis
+   "update-akun-data" berisi SEMUA akun (ID, nama, jabatan, hak
+   akses, status, kunci login hash cara File Akun lama — tidak
+   pernah password mentah) + SEMUA data backup lama termasuk
+   berkas gudang, checksum atas isi data+akun.
+   Update Sistem (layar login + tombol atas): impor file gabungan
+   baru maupun file lama (backup lama tanpa akun, file akun lama)
+   dengan pratinjau akun+data ditambah/diperbarui/terhapus, lalu
+   Gabungkan Data / Timpa Semua / Batal. Gabung akun menurut
+   username tanpa dobel dan akun lokal lain tidak dihapus; Timpa
+   mengganti akun+data persis file (dengan peringatan). File
+   sistem lain ditolak. Bila sudah login, file berisi akun hanya
+   boleh diimpor admin; dari layar login boleh (perangkat tujuan).
+   Lainnya Backup/Terima Update lama tetap jalan. Segmen nomor
+   surat tidak diubah fitur ini. */
+var izinkanSimpanUpdateInv=false;
+function paketAkunUpdateDariInv(u){
+ var a=paketAkunDariInv(u);
+ a.id=u.username;a.utama=isMainAdmin(u);a.aktif=u.status!=="Nonaktif";
+ return a;
+}
+function validasiAkunUpdateInv(daftar){
+ var siap=[],ditolak=[],terlihat={};
+ (Array.isArray(daftar)?daftar:[]).forEach(function(a){
+  if(!a||typeof a!=="object"){ditolak.push({username:"?",alasan:"isi akun tidak terbaca"});return}
+  var username=String(a.username||a.id||"").trim().toLowerCase();
+  if(!/^[a-z0-9._-]{1,30}$/.test(username)){ditolak.push({username:username||"?",alasan:"ID pengguna tidak valid"});return}
+  if(terlihat[username]){ditolak.push({username:username,alasan:"ID dobel di dalam file"});return}
+  terlihat[username]=1;
+  var nama=String(a.nama||"").trim().slice(0,80);
+  var hash=String(a.passwordHash||"");
+  var fallback=String(a.passwordHashFallback||"");
+  if(!nama||!(/^[a-f0-9]{64}$/.test(hash)||/^fnv-[a-f0-9]{8}$/.test(hash))){
+   ditolak.push({username:username,alasan:"nama atau kunci password tidak valid"});return}
+  if(fallback&&!/^fnv-[a-f0-9]{8}$/.test(fallback))fallback="";
+  var utama=username==="admin";
+  var jabatan=utama?"Admin":(["Admin","Agronomis","Petugas Sampel","Manajer"].indexOf(String(a.jabatan||""))>=0?String(a.jabatan):"Agronomis");
+  siap.push({username:username,nama:nama,jabatan:jabatan,
+   akses:(utama||jabatan==="Admin")?"edit":(a.akses==="lihat"?"lihat":"edit"),
+   status:utama?"Aktif":((a.status==="Nonaktif"||a.aktif===false)?"Nonaktif":"Aktif"),
+   utama:utama,passwordHash:hash,passwordHashFallback:fallback});
+ });
+ return {siap:siap,ditolak:ditolak};
+}
+function userInvByUsername(username){
+ return AUTH.users.find(function(x){return x.username===username})||null;
+}
+function akunSamaUpdateInv(a,l){
+ return !!l&&l.nama===a.nama&&String(l.jabatan||"")===a.jabatan&&
+  aksesOf(l)===a.akses&&String(l.status||"Aktif")===a.status&&
+  String(l.passwordHash||"")===a.passwordHash&&
+  String(l.passwordHashFallback||"")===a.passwordHashFallback;
+}
+function rencanaAkunUpdateInv(akun){
+ var r={baru:[],perbarui:[],tetap:[],terhapusTimpa:[]},diFile={};
+ akun.forEach(function(a){diFile[a.username]=1;var l=userInvByUsername(a.username);
+  if(!l)r.baru.push(a);else if(akunSamaUpdateInv(a,l))r.tetap.push(a);else r.perbarui.push(a);});
+ AUTH.users.forEach(function(u){if(!diFile[u.username])r.terhapusTimpa.push(u)});
+ return r;
+}
+function akunPratinjauHTMLInv(akun){
+ var r=rencanaAkunUpdateInv(akun);
+ function daftar(judul,items,simbol){
+  if(!items.length)return "";
+  return '<p style="margin:10px 0 4px"><b>'+judul+' ('+items.length+')</b></p><ul style="margin:0;padding-left:18px">'
+   +items.map(function(a){return '<li>'+simbol+' <b>'+esc(a.nama)+'</b> @'+esc(a.username)+' · '+esc(a.jabatan)+' · hak '+(a.utama?"Admin utama":(a.jabatan==="Admin"?"Admin":(a.akses==="lihat"?"Lihat saja":"Bisa edit")))+(a.status==="Nonaktif"?" · nonaktif":"")+'</li>'}).join("")
+   +'</ul>';
+ }
+ return '<div class="card" style="margin-top:12px"><b>Pratinjau Akun</b><br>'
+  +'<span class="meta">File berisi '+akun.length+' akun. <b>+'+r.baru.length+' akun baru</b> ditambah · <b>'+r.perbarui.length+' akun diperbarui</b> mengikuti file · <b>'+r.tetap.length+' akun tetap</b> sama persis.<br>'
+  +'Gabungkan Data: akun digabung menurut username tanpa dobel, akun lokal lain tidak dihapus. '
+  +(r.terhapusTimpa.length?'<b>Timpa Semua:</b> '+r.terhapusTimpa.length+' akun lokal yang tidak ada di file ('+r.terhapusTimpa.map(function(u){return "@"+esc(u.username)}).join(", ")+') akan <b>terhapus</b>.':'Timpa Semua: akun diganti persis isi file.')
+  +' Sesudah impor, login dengan akun dari file (ID dan password yang sama).</span>'
+  +daftar("Akun baru ditambah",r.baru,"+")
+  +daftar("Akun diperbarui dari file",r.perbarui,"↻")
+  +daftar("Akun tetap sama",r.tetap,"=")
+  +'</div>';
+}
+function terapkanAkunGabungInv(akun){
+ var baru=0,diperbarui=0,tetap=0;
+ akun.forEach(function(a){
+  var l=userInvByUsername(a.username);
+  if(l){
+   if(akunSamaUpdateInv(a,l)){tetap++;return}
+   l.nama=a.nama;l.jabatan=a.jabatan;l.akses=a.akses;l.status=a.status;
+   l.passwordHash=a.passwordHash;l.passwordHashFallback=a.passwordHashFallback;
+   delete l.password;diperbarui++;
+  }else{
+   AUTH.users.push({username:a.username,nama:a.nama,jabatan:a.jabatan,akses:a.akses,
+    status:a.status,passwordHash:a.passwordHash,passwordHashFallback:a.passwordHashFallback,
+    dibuat:new Date().toISOString()});
+   baru++;
+  }
+ });
+ var adm=userInvByUsername("admin");
+ if(adm){adm.jabatan="Admin";adm.status="Aktif";adm.akses="edit"}
+ saveAuth();
+ return {baru:baru,diperbarui:diperbarui,tetap:tetap};
+}
+function terapkanAkunTimpaInv(akun){
+ var diFile={};akun.forEach(function(a){diFile[a.username]=1});
+ var terhapus=AUTH.users.filter(function(u){return !diFile[u.username]}).length;
+ var adminLokal=userInvByUsername("admin");
+ AUTH.users=akun.map(function(a){return {username:a.username,nama:a.nama,jabatan:a.jabatan,
+  akses:a.akses,status:a.status,passwordHash:a.passwordHash,
+  passwordHashFallback:a.passwordHashFallback,dibuat:new Date().toISOString()}});
+ if(!userInvByUsername("admin")&&adminLokal)AUTH.users.unshift(adminLokal);
+ var adm=userInvByUsername("admin");
+ if(adm){adm.jabatan="Admin";adm.status="Aktif";adm.akses="edit"}
+ if(AUTH.session&&!userInvByUsername(AUTH.session.username))AUTH.session=null;
+ saveAuth();
+ return {total:AUTH.users.length,terhapus:terhapus};
+}
+function ambilUpdateInv(){
+ if(!guardAdmin("Ambil Update"))return;
+ openSheet('<h2>Ambil Update</h2>'
+  +'<p class="sub">Satu file JSON berisi <b>semua akun</b> ('+AUTH.users.length+' akun: ID, nama, jabatan, hak akses, status, kunci login hash) dan <b>semua data</b> Inventaris Sampel dan Lab ('+DB.sampel.length+' sampel, '+DB.batch.length+' batch, termasuk berkas gudang, pengaturan kop/lab, dan penghitung nomor), lengkap dengan checksum.</p>'
+  +'<p class="meta" style="background:#fff7e0;border-radius:12px;padding:12px 14px">⚠️ <b>Simpan file ini secara pribadi.</b> File berisi kunci login semua akun dan seluruh data — jangan dibagikan publik, kirim hanya ke perangkat/orang yang memang harus menerima update ini. Di perangkat tujuan tekan <b>Update Sistem</b> di layar login.</p>'
+  +'<div class="row"><button class="btn" id="ambilUpdateOkInv">Unduh Ambil Update</button>'
+  +'<button class="btn2" onclick="closeSheet()">Batal</button></div>');
+ document.getElementById('ambilUpdateOkInv').onclick=function(){unduhAmbilUpdateInv()};
+}
+async function unduhAmbilUpdateInv(){
+ if(!guardAdmin("Ambil Update"))return;
+ try{
+  for(var i=0;i<AUTH.users.length;i++){
+   var u=AUTH.users[i];
+   if(!u.passwordHash&&typeof u.password==="string"&&u.password)await simpanPassword(u,u.password);
+   if(!u.passwordHash)throw new Error("kunci akun @"+u.username+" belum siap");
+  }
+  var salin=await buatDataBackupInv();
+  salin.akun=AUTH.users.map(paketAkunUpdateDariInv);
+  var payload={app:"inventaris-sampel-dan-lab",version:VERSION,tanggal:dOff(0),
+   jenis:"update-akun-data",
+   catatan:"File Ambil Update Inventaris Sampel dan Lab: semua akun (kunci login hash) + semua data. Simpan secara pribadi, jangan dibagikan publik. Impor lewat tombol Update Sistem.",
+   checksum:checksum(JSON.stringify(salin)),data:salin};
+  var namaFile="Ambil_Update_Inventaris_Sampel_dan_Lab_"+dOff(0)+".json";
+  download(namaFile,JSON.stringify(payload,null,2),"application/json");
+  addLog("Backup","Ambil Update diunduh","Satu file JSON semua akun ("+salin.akun.length+" akun) + semua data ("+DB.sampel.length+" sampel, "+DB.batch.length+" batch) diunduh admin. File disimpan pribadi.");
+  closeSheet();
+  toast("Ambil Update diunduh: "+namaFile+". Simpan secara pribadi.");
+ }catch(e){toast("⚠️ Ambil Update gagal: "+(e&&e.message?e.message:"coba lagi")+".")}
+}
+function pilihUpdateInv(){
+ if(currentUser()&&!canEdit()){toast("Akun lihat saja — Update Sistem (impor) tidak diizinkan. Hubungi admin untuk mengubah hak akses.");return}
+ var inp=document.createElement("input");
+ inp.type="file";inp.accept=".json,application/json";inp.style.display="none";
+ document.body.appendChild(inp);
+ inp.addEventListener("change",function(){
+  var file=inp.files&&inp.files[0];inp.remove();
+  if(!file)return;
+  if(file.size>200*1024*1024){toast("⚠️ File terlalu besar (maks 200 MB).");return}
+  file.text().then(function(teks){
+   var paket;
+   try{paket=JSON.parse(teks)}
+   catch(e){toast("⚠️ File tidak bisa dibaca. Pilih file Ambil Update / backup Inventaris Sampel dan Lab (.json).");return}
+   prosesFileUpdateInv(paket,file.name||"file update");
+  }).catch(function(){toast("⚠️ File tidak bisa dibaca. Coba pilih lagi filenya.")});
+ });
+ inp.click();
+}
+function prosesFileUpdateInv(p,namaFile){
+ if(currentUser()&&!canEdit()){toast("Akun lihat saja — Update Sistem (impor) tidak diizinkan.");return}
+ if(p&&p.format===FORMAT_FILE_AKUN_INV){
+  if(currentUser()&&!isAdmin()){toast("🔒 File berisi akun — impor hanya dari layar login atau oleh admin.");return}
+  var hasilLama=validasiPaketFileAkunInv(p);
+  if(hasilLama.error){toast("⚠️ "+hasilLama.error);return}
+  if(!hasilLama.siap.length){toast("⚠️ Tidak ada akun yang bisa diimpor dari file itu.");return}
+  var akunSaja=hasilLama.siap.map(function(a){a.utama=false;return a});
+  openSheet('<h2>Update Sistem</h2><p class="sub">File akun lama dari '+esc(namaFile)+' — berisi akun saja, data tidak ikut dan tidak berubah.</p>'
+   +akunPratinjauHTMLInv(akunSaja)
+   +'<div class="row" style="margin-top:14px"><button class="btn" id="okGabungAkunInv">Gabungkan Data</button>'
+   +'<button class="btn2" id="okTimpaAkunInv">Timpa Semua</button>'
+   +'<button class="btn2" onclick="closeSheet()">Batal</button></div>');
+  document.getElementById('okGabungAkunInv').onclick=function(){
+   if(currentUser()&&!isAdmin()){toast("🔒 File berisi akun — impor hanya dari layar login atau oleh admin.");return}
+   var hasil=terapkanAkunGabungInv(akunSaja);
+   addLog("Pengguna","Update Sistem: akun digabung","File akun lama digabung lewat Update Sistem: "+hasil.baru+" baru, "+hasil.diperbarui+" diperbarui, akun lokal lain tidak dihapus. Data tidak berubah.",currentUser()?currentUser().username:"-",currentUser()?currentUser().nama:"Layar login");
+   closeSheet();toast("Akun digabung: "+hasil.baru+" baru, "+hasil.diperbarui+" diperbarui. Login dengan akun dari file.");render();
+  };
+  document.getElementById('okTimpaAkunInv').onclick=function(){
+   openSheet('<h2>Timpa Semua Akun?</h2><p>⚠️ <b>Peringatan:</b> akun di perangkat ini <b>diganti persis isi file</b> ('+akunSaja.length+' akun); akun lokal yang tidak ada di file akan terhapus (admin utama bawaan tetap dipertahankan bila tidak ada di file). Data sampel/batch tidak berubah.</p>'
+    +'<div class="row"><button class="btn-danger" id="okTimpaAkun2Inv">Ya, Timpa Semua</button><button class="btn2" onclick="closeSheet()">Batal</button></div>');
+   document.getElementById('okTimpaAkun2Inv').onclick=function(){
+    if(currentUser()&&!isAdmin()){toast("🔒 Timpa Semua hanya untuk admin (atau dari layar login).");return}
+    var hasil=terapkanAkunTimpaInv(akunSaja);
+    addLog("Pengguna","Update Sistem: akun ditimpa","Akun diganti persis isi file akun lama ("+hasil.total+" akun, "+hasil.terhapus+" akun lokal terhapus). Data tidak berubah.",currentUser()?currentUser().username:"-",currentUser()?currentUser().nama:"Layar login");
+    closeSheet();toast("Akun ditimpa dari file. Login dengan akun dari file.");render();
+   };
+  };
+  return;
+ }
+ if(!p||p.app!=="inventaris-sampel-dan-lab"||!p.data||typeof p.data!=="object"||!Array.isArray(p.data.sampel)){
+  toast("⚠️ File itu bukan file Inventaris Sampel dan Lab — file sistem lain ditolak. Pilih file Ambil Update / backup Inventaris Sampel dan Lab.");
+  return;
+ }
+ if(p.checksum&&p.checksum!==checksum(JSON.stringify(p.data))){toast("Checksum tidak cocok — file rusak, impor ditolak");return}
+ var akunRaw=Array.isArray(p.data.akun)?p.data.akun:[];
+ if(akunRaw.length&&currentUser()&&!isAdmin()){
+  toast("🔒 File berisi semua akun — impor hanya dari layar login atau oleh admin.");return;
+ }
+ var hasilAkun=validasiAkunUpdateInv(akunRaw);
+ if(akunRaw.length&&!hasilAkun.siap.length){
+  toast("⚠️ Akun di file tidak bisa dibaca: "+hasilAkun.ditolak.map(function(d){return "@"+d.username+" ("+d.alasan+")"}).join(", ")+".");return;
+ }
+ var akun=hasilAkun.siap;
+ var data=sanitize(p.data);
+ var rencana=rencanaGabungInv(data);
+ var daftar=function(judul,items,warna){if(!items.length)return"";
+  return '<p style="margin:10px 0 4px"><b style="color:'+warna+'">'+judul+' ('+items.length+')</b></p><ul style="margin:0;padding-left:18px">'
+   +items.slice(0,30).map(function(x){return '<li>'+esc(x.label)+(x.alasan?' — <span class="meta">'+esc(x.alasan)+'</span>':'')+'</li>'}).join("")
+   +(items.length>30?'<li class="meta">…dan '+(items.length-30)+' lainnya</li>':'')+'</ul>'};
+ openSheet('<h2>Update Sistem — Pratinjau</h2><p class="sub">File: '+esc(namaFile)
+  +(p.jenis==="update-akun-data"?' — file Ambil Update (semua akun + semua data)':' — file backup lama (data saja, akun tidak ikut)')
+  +' · berisi '+data.sampel.length+' sampel, '+data.batch.length+' batch. Di perangkat ini: '+DB.sampel.length+' sampel, '+DB.batch.length+' batch.'
+  +(hasilAkun.ditolak.length?'<br>Tidak diimpor: '+hasilAkun.ditolak.map(function(d){return "@"+esc(d.username)+" ("+esc(d.alasan)+")"}).join(", ")+'.':'')
+  +'</p>'
+  +(akun.length?akunPratinjauHTMLInv(akun):"")
+  +'<div class="grid" style="grid-template-columns:1fr 1fr;margin-top:12px">'
+  +'<div class="card"><b style="font-size:22px;color:var(--green)">+'+rencana.baru.length+'</b><br><span class="meta">Data baru dari file, ditambahkan</span></div>'
+  +'<div class="card"><b style="font-size:22px;color:#e08a00">'+rencana.perbarui.length+'</b><br><span class="meta">Data sama, isi beda — diambil yang terakhir diubah</span></div>'
+  +'<div class="card"><b style="font-size:22px">'+rencana.tetap.length+'</b><br><span class="meta">Data tetap di perangkat ini, tidak hilang</span></div>'
+  +'<div class="card"><b style="font-size:22px;color:var(--red)">'+rencana.hapus.length+'</b><br><span class="meta">Sudah dihapus di file — ikut terhapus</span></div></div>'
+  +daftar("Baru",rencana.baru,"var(--green)")+daftar("Diperbarui",rencana.perbarui,"#e08a00")
+  +daftar("Dihapus",rencana.hapus,"var(--red)")
+  +'<p class="meta" style="margin-top:10px">Pengaturan kop &amp; lab diambil yang terakhir diubah; penghitung nomor surat bersama diambil yang tertinggi, tidak mundur dan tidak dobel. Berkas lampiran gudang ikut digabung per sampel/batch.</p>'
+  +'<div class="row" style="margin-top:14px"><button class="btn" id="okGabungUpdateInv">Gabungkan Data</button>'
+  +'<button class="btn2" id="okTimpaUpdateInv">Timpa Semua</button>'
+  +'<button class="btn2" onclick="closeSheet()">Batal</button></div>');
+ document.getElementById('okGabungUpdateInv').onclick=function(){
+  if(currentUser()&&akun.length&&!isAdmin()){toast("🔒 File berisi akun — impor hanya dari layar login atau oleh admin.");return}
+  if(currentUser()&&!canEdit()){toast("Akun lihat saja — impor tidak diizinkan.");return}
+  DB=terapkanGabungInv(data,rencana);batchPilihan={};majukanNomorDariDataInv();
+  izinkanSimpanUpdateInv=true;var tersimpan=save();izinkanSimpanUpdateInv=false;
+  if(!tersimpan)return;
+  sesudahTerimaInv(data,rencana,false);
+  var hasilA=akun.length?terapkanAkunGabungInv(akun):null;
+  addLog("Backup","Update Sistem digabung",rencana.baru.length+" data ditambah, "+rencana.perbarui.length+" diperbarui, "+rencana.tetap.length+" tetap, "+rencana.hapus.length+" dihapus dari file "+namaFile+"."+(hasilA?" Akun digabung: "+hasilA.baru+" baru, "+hasilA.diperbarui+" diperbarui, akun lokal lain tidak dihapus.":" Akun tidak berubah (file lama tanpa akun)."),currentUser()?currentUser().username:"-",currentUser()?currentUser().nama:"Layar login");
+  closeSheet();
+  toast("Data digabung: +"+rencana.baru.length+" baru, "+rencana.perbarui.length+" diperbarui, "+rencana.hapus.length+" dihapus."+(hasilA?" Akun: "+hasilA.baru+" baru, "+hasilA.diperbarui+" diperbarui. Login dengan akun dari file.":""));
+  view="dashboard";render();window.scrollTo(0,0);
+ };
+ document.getElementById('okTimpaUpdateInv').onclick=function(){
+  if(currentUser()&&!isAdmin()){toast("🔒 Timpa Semua hanya untuk admin (atau dari layar login sebelum masuk).");return}
+  openSheet('<h2>Timpa Semua?</h2><p>⚠️ <b>Peringatan:</b> seluruh data sampel, batch/surat, pengaturan, dan checklist di perangkat ini <b>diganti persis isi file</b> ('+data.sampel.length+' sampel, '+data.batch.length+' batch). Data yang cuma ada di perangkat ini ikut hilang. Penghitung nomor bersama tidak dimundurkan. '
+   +(akun.length?'<b>Akun juga diganti persis isi file</b> ('+akun.length+' akun); akun lokal yang tidak ada di file akan terhapus.':'Akun login tidak berubah (file lama tanpa akun).')
+   +'</p><div class="row"><button class="btn-danger" id="okTimpaUpdate2Inv">Ya, Timpa Semua</button><button class="btn2" onclick="closeSheet()">Batal</button></div>');
+  document.getElementById('okTimpaUpdate2Inv').onclick=function(){
+   if(currentUser()&&!isAdmin()){toast("🔒 Timpa Semua hanya untuk admin (atau dari layar login).");return}
+   DB=data;batchPilihan={};majukanNomorDariDataInv();
+   izinkanSimpanUpdateInv=true;var tersimpan=save();izinkanSimpanUpdateInv=false;
+   if(!tersimpan)return;
+   sesudahTerimaInv(data,null,true);
+   var hasilA=akun.length?terapkanAkunTimpaInv(akun):null;
+   addLog("Backup","Update Sistem ditimpa","Timpa semua: "+data.sampel.length+" sampel dan "+data.batch.length+" batch mengganti data perangkat ini dari file "+namaFile+"."+(hasilA?" Akun diganti persis isi file ("+hasilA.total+" akun, "+hasilA.terhapus+" akun lokal terhapus).":" Akun tidak berubah (file lama tanpa akun)."),currentUser()?currentUser().username:"-",currentUser()?currentUser().nama:"Layar login");
+   closeSheet();
+   toast("Data ditimpa dari file."+(hasilA?" Login dengan akun dari file.":""));
+   view="dashboard";render();window.scrollTo(0,0);
+  };
+ };
+}
+
+
 function cekUpdate(){toast("Memeriksa update…");setTimeout(function(){toast("Sudah versi terbaru v"+VERSION)},700)}
 render();
 </script><script>
