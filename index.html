@@ -328,7 +328,7 @@ table{display:block;overflow-x:auto;white-space:nowrap}}
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 <script>
-var VERSION="1.6.7";var NOMOR_BERSAMA_KEY="agronomis_nomor_surat_v1";document.getElementById('ver').textContent=VERSION;
+var VERSION="1.6.8";var NOMOR_BERSAMA_KEY="agronomis_nomor_surat_v1";document.getElementById('ver').textContent=VERSION;
 var KEY="inventaris-sampel-lab-v1";
 var WIPE_KEY="inventaris-sampel-lab-wipe-v1.1.2";
 function dOff(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
@@ -3352,7 +3352,7 @@ function restore(input){if(!guardEdit()){input.value="";return}var f=input.files
  }catch(e){toast("File backup tidak valid")}};r.readAsText(f)}
 function resetKosong(){if(!guardAdmin("Reset data"))return;openSheet('<h2>Reset Kosong?</h2><p>Semua data sampel, batch/surat, invoice, pembayaran, dan serah terima akan dihapus. <b>Pengaturan kop & lab termasuk rekening lab dan penghitung nomor bersama dipertahankan</b> sebagai konfigurasi agar nomor surat tidak dobel, termasuk penghitung bersama lintas sistem. Akun, sesi login, dan log aktivitas tidak ikut terhapus. Backup dulu bila perlu.</p><div class="row"><button class="btn-danger" id="okReset">Ya, Kosongkan</button><button class="btn2" onclick="closeSheet()">Batal</button></div>');
  document.getElementById('okReset').onclick=function(){if(!guardAdmin("Reset data"))return;var n=DB.sampel.length,nb=DB.batch.length;var pengaturan=DB.pengaturan,counters=DB.counters;DB=emptyDB();DB.pengaturan=pengaturan;DB.counters=counters;batchPilihan={};idbInv("keys").then(function(kunci){return Promise.all((kunci||[]).filter(function(k){return k!=="pengaturan|logo"}).map(function(k){return idbInv("delete",k)}))}).catch(function(){});save();addLog("Sistem","Reset data sampel",n+" sampel dan "+nb+" batch dikosongkan oleh admin. Pengaturan kop/lab, penghitung nomor, akun, sesi, dan log tetap tersimpan.");closeSheet();toast("Data sampel dan batch dikosongkan");go("dashboard")}}
-/* ================== AMBIL UPDATE + UPDATE SISTEM (v1.6.7) ==================
+/* ================== AMBIL UPDATE + UPDATE SISTEM (v1.6.8) ==================
    Ambil Update (khusus admin, tombol atas): SATU file JSON jenis
    "update-akun-data" berisi SEMUA akun (ID, nama, jabatan, hak
    akses, status, kunci login hash cara File Akun lama — tidak
@@ -3620,4 +3620,28 @@ function cekUpdate(){toast("Memeriksa update…");setTimeout(function(){toast("S
 render();
 </script><script>
 if('serviceWorker' in navigator){let refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!refreshing){refreshing=true;location.reload();}});window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('sw.js');const check=()=>reg.update().catch(()=>{});check();setInterval(check,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)w.postMessage({type:'SKIP_WAITING'});});});}catch(e){}});}
-</script></body></html>
+</script>
+<style id="tema-menyeluruh-v2">
+/* Tema menyeluruh (1 Jan 2027): header, nav, logo, ikon ikut tema terpilih.
+   Khusus layar; kop laporan cetak tidak berubah. */
+@media screen{
+ header,.topbar,header.top,.appbar,.topbar-in,.hero,.loginhero,.pv-head,aside{
+  background:linear-gradient(135deg,var(--primary,var(--green,#14532d)),var(--primary-2,var(--green2,#1d6b45)))!important;
+  color:#fff!important}
+ header *, .topbar *, header.top *{border-color:rgba(255,255,255,.35)}
+ .sidebrand,.loginLogo,.logo{color:#fff!important}
+ .sidebrand span,.sidebrand small{color:rgba(255,255,255,.82)!important}
+ nav.bottom,.bottomnav{
+  background:linear-gradient(135deg,var(--primary,var(--green,#14532d)),var(--primary-2,var(--green2,#1d6b45)))!important}
+ nav.bottom button,.bottomnav button{color:rgba(255,255,255,.85)!important;background:transparent}
+ nav.bottom button.on,.bottomnav button.on,nav.bottom button.aktif,.bottomnav button.aktif{color:#fff!important}
+ nav.side button.on{background:var(--primary,var(--green,#14532d))!important;color:#fff!important}
+ .navGrup{color:var(--accent-text,var(--primary,#14532d))!important}
+ nav button.aktif{background:var(--primary,var(--green,#14532d))!important;color:#fff!important}
+ .icon,.ic,.ikon,[class*="icon-"],[class*="-icon"]{color:var(--primary,var(--green,#14532d))}
+ header svg,.topbar svg,nav.bottom svg,.bottomnav svg,nav.side svg{color:inherit}
+ button svg,a svg{color:inherit}
+ .logoutbtn{color:var(--primary,var(--green,#14532d))!important}
+}
+</style>
+</body></html>
